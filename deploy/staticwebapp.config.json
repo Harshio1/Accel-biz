@@ -1,0 +1,12 @@
+{
+  "mimeTypes": {
+    ".gz": "application/octet-stream",
+    ".wasm": "application/wasm",
+    ".json": "application/json"
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(self), microphone=(self), geolocation=()"
+  }
+}

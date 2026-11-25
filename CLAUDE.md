@@ -71,3 +71,11 @@ Open decision for the user: may multi-site/manufacturer bundles go beyond the th
 - Do the work directly; avoid asking the user to run commands unless absolutely necessary.
 - Small, careful changes; re-run both tests after edits; explain results in simple words.
 - First task in a new session: start the local server and open the app in the preview.
+
+## Azure deployment (26 Nov 2026)
+- Subscription: "Azure subscription 1" on Manipriyaa's account, **Free Trial, spending limit On** (checked via API: quotaId FreeTrial_2014-09-01). Expires ~25 Dec 2026. Never click "Upgrade". Budget `accelbiz-budget` alerts at ₹500/₹2,000/₹5,000.
+- Resource group `rg-accelbiz` (Central India). PostgreSQL B1ms is NOT allowed in Central India on this trial (SkuNotAvailable), so the DB is `accelbiz-db-indiasouthcentral` in India South Central (Hyderabad). Pass `pgLocation=indiasouthcentral pgName=accelbiz-db-indiasouthcentral` on every redeploy.
+- Web app + console: https://wonderful-sea-09c2e5900.5.azurestaticapps.net (Static Web Apps Free, East Asia). API: https://accelbiz-api.agreeabletree-7a91b142.centralindia.azurecontainerapps.io (Container Apps, min 0 / max 1 replica: live hub is in memory until Web PubSub).
+- Infra as code: `deploy/main.bicep`; steps in `deploy/README.md`; web build `python deploy/build_web.py`; DB password in `deploy/.secrets.env` (git-ignored). Azure CLI: `C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd`, signed in as Manipriyaa.
+- Not deployed yet (code doesn't use them yet): Redis, Service Bus, Web PubSub, Key Vault, Azure OpenAI (likely blocked on free trial; Gemini via backend is the fallback). AI_PROVIDER=none on Azure for now.
+- Staff endpoints are open (no AGENT_API_KEY) and demo reset is on: anyone with the API URL can read masked journey events or reset the demo. Entra ID login is the planned fix.
