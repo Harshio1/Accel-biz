@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applicant flow test</title>
+<style>
+:root{--ln:#e5e7eb;--ok:#15803d;--bad:#b91c1c;--gr:#6b7280}
+body{font-family:Arial,Helvetica,sans-serif;margin:16px;color:#1f2937;background:#fff;font-size:13px}
+table{border-collapse:collapse;width:100%;margin-top:10px}th,td{border-bottom:1px solid var(--ln);padding:5px 6px;text-align:left;vertical-align:top}
+th{color:var(--gr);font-weight:normal;font-size:12px}.ok{color:var(--ok);font-weight:bold}.no{color:var(--bad);font-weight:bold}
+#sum{font-size:15px;margin:8px 0}small{color:var(--gr)}iframe{display:block;width:100%;height:calc(100vh - 70px);min-height:680px;border:1px solid var(--ln);border-radius:12px;margin-top:8px;background:#fff}h3{margin:22px 0 4px;font-size:17px}h2{margin:0 0 2px}
+</style></head><body>
+<h2>Applicant flow test: K01 to K12</h2>
+<p style="margin:2px 0 0;color:#6b7280">The real app, loaded fresh (no cached files), driven by this page. Results are below.</p><iframe id="app" title="Accel Biz app under test"></iframe>
+<h3>Results</h3>
+<p>Runs every sample applicant through the real app (<code>../index.html</code>, in the frame below): advisor with the suggested answers, price, consent, document check. If a check fails it re-uploads once: the synthetic retake when one exists, otherwise the same sample again. Then it pays if everything passed. The result is compared with the expected-results table in the brief. Your event, consent and pilot-metrics logs are saved before the run and put back after it.</p>
+<div id="sum">Loading the app…</div>
+<table><thead><tr><th>Applicant</th><th>Expected</th><th>First check</th><th>Re-upload</th><th>After re-upload</th><th>Hand-off</th><th>Ordered</th><th>Console events</th><th>Result</th></tr></thead><tbody id="tb"></tbody></table>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* expected results (brief, section 4, Task 3); first = rows that must fail on the first check */
+const EXP={
+ K01:{txt:'Fails; fails again; hand-off',first:['gst','udyam'],handoff:true,order:false},
+ K02:{txt:'Passes with a tilt warning',first:[],warn:'gst',order:true},
+ K03:{txt:'Passes (happy path)',first:[],order:true},
+ K04:{txt:'Fails on blur; passes with the retake',first:['gst'],blur:true,order:true},
+ K05:{txt:'Fails (missing); passes with the retake',first:['udyam'],order:true},
+ K06:{txt:'Fails; fails again; hand-off',first:['gst'],handoff:true,order:false},
+ K07:{txt:'Fails; fails again; hand-off',first:['gst'],handoff:true,order:false},
+ K08:{txt:'Passes',first:[],order:true},K09:{txt:'Passes',first:[],order:true},K10:{txt:'Passes',first:[],order:true},
+ K11:{txt:'Fails (bill over 90 days); passes with the retake',first:['bill'],order:true},
+ K12:{txt:'Passes',first:[],order:true}};
+const LS=['accel_events','accel_consents'],saved={};
+/* load the app with fresh copies of every file, so an old cached version is never tested */
+async function loadFresh(){
+ try{const html=await (await fetch('../index.html',{cache:'reload'})).text();
+  const urls=[...html.matchAll(/(?:src|href)="((?:js|css|docs)\/[^"]+)"/g)].map(m=>'../'+m[1]);
+  await Promise.all(urls.map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));}catch(e){}
+ const f=$('app');await new Promise(ok=>{f.onload=ok;f.src='../index.html?test='+Date.now()});
+ /* on this page show the phone first, then the applicant list: hide the live-journey column */
+ try{const d=f.contentDocument,st=d.createElement('style');
+  st.textContent='.dc-right{display:none!important}.dc-main{grid-template-columns:auto minmax(260px,1fr)!important;gap:28px!important;padding-left:40px!important}.dc-center{order:-1}';
+  d.head.appendChild(st);f.contentWindow.dispatchEvent(new Event('resize'));}catch(e){}
+}
+window.addEventListener('load',async()=>{
+ $('sum').textContent='Loading a fresh copy of the app…';await loadFresh();
+ const W=$('app').contentWindow;for(let i=0;i<100&&!(W.kycChecks&&W.fit);i++)await wait(200);
+ /* S, D and M are let/const in the app's script, so they are not properties of window */
+ const g=n=>W.eval(n),until=async(f,ms)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await wait(200)};
+ const settled=()=>{const S=g('S');return !S.reading&&S.run>=W.checks().length};
+ LS.forEach(k=>{try{saved[k]=localStorage.getItem(k)}catch(e){}});const savedM=JSON.stringify(g('M'));
+ let pass=0;const out=[];window.OUT=out;
+ for(const id of Object.keys(EXP)){const e=EXP[id];$('sum').textContent='Running '+id+'…';
+  try{localStorage.removeItem('accel_events')}catch(x){}
+  g('$')('sheet').style.display='none';W.fresh(g('D').apps.find(a=>a.id==id));W.go('chat');for(let q=0;q<4;q++)g('S').ans[q]=W.sug(q);W.tap();W.go('price');W.go('consent');W.go('kyc');
+  await W.scan();await until(settled,60000);await wait(600);
+  const C1=W.checks(),f1=[...new Set(C1.filter(c=>c.s=='no').map(c=>c.doc))],w1=C1.filter(c=>c.s=='wn').map(c=>c.doc);
+  let how='',C2=null,f2=[];
+  if(f1.length){const d=W.kycFailDoc();how=(W.kycRetake(d)?'retake':'same')+' ('+d+')';await W.fix(W.kycRetake(d)?'retake':'same');await until(settled,60000);if(f1.length&&g('S').fails>=2)await until(()=>g('$')('sheet').style.display=='flex',5000);else await wait(600);C2=W.checks();f2=[...new Set(C2.filter(c=>c.s=='no').map(c=>c.doc))]}
+  const ho=g('$')('sheet').style.display=='flex';let ordered=false;
+  if(!W.checks().some(c=>c.s=='no')){W.go('pay');W.pay();await until(()=>g('S').paid,8000);ordered=g('S').scr=='track'&&!!g('S').paid}
+  let ev=[];try{ev=JSON.parse(localStorage.getItem('accel_events')||'[]')}catch(x){}
+  const raw=JSON.stringify(ev),leak=/\b\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]\b|UDYAM-[A-Z]{2}-\d{2}-\d{7}|SYN-ID-\d+/.test(raw);
+  const evTypes=ev.map(v=>v.type+(v.data.trigger?':'+v.data.trigger:''));
+  const sameSet=(a,b)=>a.length==b.length&&a.every(v=>b.includes(v));
+  const ok=sameSet(f1,e.first)&&(!e.warn||w1.includes(e.warn))&&(!e.blur||C1.some(c=>c.s=='no'&&c.doc=='gst'&&new RegExp(W.KYC.BLUR_MIN).test(c.d||'')))&&ho==!!e.handoff&&ordered==e.order&&!leak
+   &&(!e.handoff||evTypes.includes('handoff_requested:failed_twice'))&&(!e.order||evTypes.includes('order_placed'));
+  if(ok)pass++;out.push({id,ok,f1,w1,how,f2,ho,ordered,events:evTypes,leak});
+  $('tb').insertAdjacentHTML('beforeend',`<tr><td>${id} ${esc(g('D').apps.find(a=>a.id==id).name)}</td><td>${esc(e.txt)}</td><td>${f1.length?'fail: '+f1.join(', '):'pass'}${w1.length?'<br><small>warning: '+w1.join(', ')+'</small>':''}</td><td>${esc(how)||'–'}</td><td>${C2?(f2.length?'fail: '+f2.join(', '):'pass'):'–'}</td><td>${ho?'yes':'no'}</td><td>${ordered?'yes':'no'}</td><td><small>${ev.length} events${leak?' <b class="no">full ID found</b>':''}<br>${esc(evTypes.filter(t=>/handoff|verified|order/.test(t)).join(', '))}</small></td><td class="${ok?'ok':'no'}">${ok?'pass':'FAIL'}</td></tr>`)}
+ g('$')('sheet').style.display='none';
+ LS.forEach(k=>{try{saved[k]==null?localStorage.removeItem(k):localStorage.setItem(k,saved[k])}catch(e){}});
+ try{const m=JSON.parse(savedM);const M=g('M');Object.keys(M).forEach(k=>delete M[k]);Object.assign(M,m)}catch(e){}
+ $('sum').innerHTML=`<b class="${pass==12?'ok':'no'}">${pass} of 12 applicants match the expected results.</b> Your logs were restored.`;window.DONE={pass}});
+</script></body></html>

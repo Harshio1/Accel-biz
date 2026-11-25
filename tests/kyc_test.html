@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KYC pipeline test</title>
+<style>
+:root{--ln:#e5e7eb;--ok:#15803d;--bad:#b91c1c;--gr:#6b7280}
+body{font-family:Arial,Helvetica,sans-serif;margin:16px;color:#1f2937;background:#fff;font-size:13px}
+table{border-collapse:collapse;width:100%;margin-top:10px}th,td{border-bottom:1px solid var(--ln);padding:5px 6px;text-align:left;vertical-align:top}
+th{color:var(--gr);font-weight:normal;font-size:12px}.ok{color:var(--ok);font-weight:bold}.no{color:var(--bad);font-weight:bold}
+#sum{font-size:15px;margin:8px 0}small{color:var(--gr)}code{font-size:12px}
+</style></head><body>
+<h2>KYC pipeline test: all specimen images</h2>
+<p>Runs <code>js/kyc.js</code> on every image in <code>docs/</code> (and <code>docs/retakes/</code>) and compares what it reads with the answer-key values stored in <code>data.js</code> (<code>certGstin</code>, <code>certLegal</code>, <code>udyam</code>, <code>bill</code>, <code>contact</code>). The answer key is used only here, never by the app.</p>
+<div id="sum">Starting OCR…</div>
+<table><thead><tr><th>Image</th><th>Type read</th><th>Field</th><th>Extracted</th><th>Answer key</th><th>Sharpness</th><th>Rotation</th><th>OCR conf.</th><th>ms</th><th>Result</th></tr></thead><tbody id="tb"></tbody></table>
+<script src="../data.js"></script>
+<script src="../docs/manifest.js"></script>
+<script>window.KYC_ROOT='../';const TODAY=new Date('2026-07-15');</script>
+<script src="../js/kyc.js"></script>
+<script>
+const D=DATA,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RETAKE={K04_gst:{blurry:false},K05_udyam:{udyam:'UDYAM-KL-00-5521886'},K11_bill:{bill:'2026-07-08'}};
+function expected(id,slot,retake){const a=D.apps.find(y=>y.id==id),r=retake?RETAKE[id+'_'+slot]||{}:{};
+ if(slot=='gst')return{field:'GSTIN / legal name',val:[a.certGstin,a.certLegal],blurry:r.blurry!=null?r.blurry:id=='K04',tilted:id=='K02'&&!retake};
+ if(slot=='udyam'){const blank=/\?$/.test(a.udyam);return{field:'Udyam number',val:[blank?'(blank)':(r.udyam||a.udyam)],blurry:false,tilted:false}}
+ if(slot=='id')return{field:'Name / ID no.',val:[a.contact,'(masked)'],blurry:false,tilted:false};
+ return{field:'Bill date',val:[r.bill||a.bill],blurry:false,tilted:false}}
+function got(slot,r){const f=r.fields||{};
+ if(slot=='gst')return[f.gstin||'',f.legal||''];if(slot=='udyam')return[f.udyam||(f.blank?'(blank)':'')];
+ if(slot=='id')return[f.name||'',f.idMasked||''];return[f.billDate||'']}
+const cc=s=>String(s).replace(/O$/,'0');  /* the GSTIN check character: O and 0 count as the same */
+function match(slot,e,g){
+ if(slot=='gst')return cc(e.val[0])==cc(g[0])&&KYC.sameName(e.val[1],g[1]);
+ if(slot=='id')return KYC.sameName(e.val[0],g[0])&&/\*/.test(g[1]);
+ return e.val[0]==g[0]}
+(async()=>{const files=window.DOC_FILES.slice(),R=[];let pass=0,t0=Date.now();window.RESULTS=R;
+ for(const fn of files){const m=fn.match(/(?:retakes\/)?(K\d\d)_(\w+)\.jpg/);if(!m)continue;const id=m[1],slot=m[2],retake=/retakes/.test(fn);
+  $('sum').textContent=`Reading ${fn} (${R.length+1} of ${files.length})…`;
+  const s=Date.now(),r=await KYC.read('../docs/'+fn,slot),ms=Date.now()-s,e=expected(id,slot,retake),g=got(slot,r);
+  const okF=r.readable||e.blurry?match(slot,e,g)||(e.blurry&&r.blurry):false,okB=r.blurry==e.blurry,okT=r.tilted==e.tilted,okType=r.docType==slot;
+  const ok=(e.blurry?r.blurry:okF&&okType)&&okB&&okT;if(ok)pass++;
+  R.push({file:fn,docType:r.docType,extracted:g,answer:e.val,sharpness:r.sharpness,whole:r.sharpnessWhole,rotation:r.rotation,conf:r.ocrConfidence,ms,ok,okFields:okF,okBlur:okB,okTilt:okT,okType});
+  $('tb').insertAdjacentHTML('beforeend',`<tr><td>${esc(fn)}</td><td>${esc(r.docType||'?')}${okType?'':' <span class="no">≠ '+slot+'</span>'}</td><td>${e.field}</td><td>${g.map(esc).join('<br>')}</td><td>${e.val.map(esc).join('<br>')}</td><td>${r.sharpness}${r.blurry?' <span class="no">blurry</span>':''}<br><small>whole page ${r.sharpnessWhole}</small></td><td>${r.rotation}°${r.tilted?' <b>tilt</b>':''}</td><td>${r.ocrConfidence}</td><td>${ms}</td><td class="${ok?'ok':'no'}">${ok?'match':'differs'}${!okF&&!e.blurry?'<br><small>fields</small>':''}${!okB?'<br><small>blur</small>':''}${!okT?'<br><small>tilt</small>':''}</td></tr>`)}
+ const sh=R.map(r=>r.sharpness).sort((a,b)=>a-b);
+ $('sum').innerHTML=`<b class="${pass==R.length?'ok':'no'}">${pass} of ${R.length} images match their answer key.</b> Blur threshold ${KYC.BLUR_MIN}; tilt warning above ${KYC.TILT_WARN}°. Lowest sharpness scores: ${sh.slice(0,4).join(', ')}. Total ${Math.round((Date.now()-t0)/1000)} s.`;
+ window.DONE={pass,total:R.length}})();
+</script></body></html>

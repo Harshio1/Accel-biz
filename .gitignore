@@ -1,0 +1,16 @@
+# secrets
+.env
+*.env
+!.env.example
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# node / android builds
+node_modules/
+android/app/build/
+*.apk
+# local tools
+.claude/settings.local.json

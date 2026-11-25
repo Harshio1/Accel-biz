@@ -1,0 +1,112 @@
+[
+ {
+  "n": "01",
+  "biz": "Modern General Store",
+  "person": "Amit Nair",
+  "gstin": "03ARVXM3530L1Z1",
+  "udyam": "UDYAM-KR-00-8761064",
+  "bill": "2026-07-03",
+  "city": "Amritsar",
+  "expect": "All 4 documents pass",
+  "slug": "modern-general-store"
+ },
+ {
+  "n": "02",
+  "biz": "Amrit Pharma Retail",
+  "person": "Abdul Mishra",
+  "gstin": "03BOMXA7819S1ZX",
+  "udyam": "UDYAM-GJ-00-9882981",
+  "bill": "2026-06-20",
+  "city": "Amritsar",
+  "expect": "All 4 documents pass",
+  "slug": "amrit-pharma-retail"
+ },
+ {
+  "n": "03",
+  "biz": "Annapurna Medicals",
+  "person": "Rekha Menon",
+  "gstin": "03CBXXA7553N1ZN",
+  "udyam": "UDYAM-TS-00-5158288",
+  "bill": "2026-06-05",
+  "city": "Amritsar",
+  "expect": "GST certificate is blurry: fails the image check; upload a clear photo",
+  "slug": "annapurna-medicals"
+ },
+ {
+  "n": "04",
+  "biz": "Lakshmi Boutique",
+  "person": "Shalini Pandey",
+  "gstin": "03DIYXL7482Z1Z3",
+  "udyam": "UDYAM-MH-00-1081526",
+  "bill": "2026-07-07",
+  "city": "Amritsar",
+  "expect": "All 4 documents pass",
+  "slug": "lakshmi-boutique"
+ },
+ {
+  "n": "05",
+  "biz": "Riddhi Hardware",
+  "person": "Naveen Gupta",
+  "gstin": "03DWZXR2983F1ZD",
+  "udyam": "UDYAM-PB-00-1171639",
+  "bill": "2026-05-21",
+  "city": "Amritsar",
+  "expect": "All 4 documents pass",
+  "slug": "riddhi-hardware"
+ },
+ {
+  "n": "06",
+  "biz": "Apex Bakers",
+  "person": "Anjali Gowda",
+  "gstin": "03EYMXA1177Z1Z5",
+  "udyam": "UDYAM-KR-00-2770678",
+  "bill": "2026-02-05",
+  "city": "Amritsar",
+  "expect": "Electricity bill is 160 days old: fails the 90-day check",
+  "slug": "apex-bakers"
+ },
+ {
+  "n": "07",
+  "biz": "Krishna Diagnostics",
+  "person": "Rajesh Das",
+  "gstin": "03FHFXK0912R1ZR",
+  "udyam": "UDYAM-MP-00-5208315",
+  "bill": "2026-06-15",
+  "city": "Amritsar",
+  "expect": "All 4 documents pass",
+  "slug": "krishna-diagnostics"
+ },
+ {
+  "n": "08",
+  "biz": "Sahyadri Stationers",
+  "person": "Deepak Gupta",
+  "gstin": "03LAQXS2648P1Z7",
+  "udyam": "UDYAM-PB-00-0917941",
+  "bill": "2026-06-27",
+  "city": "Amritsar",
+  "expect": "GST certificate is tilted 6 degrees: straightened automatically, shows a warning, passes",
+  "slug": "sahyadri-stationers"
+ },
+ {
+  "n": "09",
+  "biz": "Metro Classes",
+  "person": "Venkat Gowda",
+  "gstin": "03ONLXM9635U1Z5",
+  "udyam": "UDYAM-MH-00-8789884",
+  "bill": "2026-05-06",
+  "city": "Amritsar",
+  "expect": "All 4 documents pass",
+  "slug": "metro-classes"
+ },
+ {
+  "n": "10",
+  "biz": "Silver Oak Textiles",
+  "person": "Sunita Gupta",
+  "gstin": "07DYIXS5558H1ZC",
+  "udyam": "UDYAM-DL-00-0019302",
+  "bill": "2026-05-31",
+  "city": "New Delhi",
+  "expect": "Signatory ID is blurry: fails the image check",
+  "slug": "silver-oak-textiles"
+ }
+]

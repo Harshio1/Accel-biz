@@ -1,0 +1,68 @@
+# Project context: Accel Biz (Team Nebula, VIT) — Airtel Sync 2026, Digital Track
+
+Read this first. It summarises everything decided so far, so the user does not have to explain it again.
+
+## Who and when
+- Team Nebula, Vellore Institute of Technology: Harshini J S (user) and teammate Manipriyaa.
+- Grand Finalists, Airtel Sync 2026 – Digital Track. **Grand Finale: 30 November 2026** at Airtel HQ.
+- Competition theme: **"Where ingenuity meets scale"**. Judges want ideas that work for lakhs of MSMEs.
+- Mentor: Vivek Kumar Ojha (Airtel). Call booked 24 Nov 2026, 5 PM IST. His advice may change priorities — ask the user what he said.
+
+## The case (Project Udyam Digital)
+- Fictional operator **Accel Telecom** / **Accel Business** (stands in for Airtel). All data synthetic.
+- Goal: digital-first journey where a small business owner discovers the right bundle, buys it and gets activated on a phone, in their language, with minimal human effort.
+- Required build: **Advisor** (GenAI, recommends a bundle from the catalogue, explains why), **Quote & checkout** (one monthly price, toggleable add-ons), **Smart KYC** (document upload, extraction, validation, mock GSTIN/Udyam lookups, consent screen), **Tracker** (order status).
+- Stretch: voice/WhatsApp front end, back-office view for leads the advisor could not close, propensity score.
+- Judges have a private pack: **15 advisor test scenarios run live during the demo**, a KYC answer key, planted signals in the leads data.
+- Case data pack `YTL_TrackA_Udyam_Digital_Data` (smb_leads.csv 5,000 leads; product_catalogue.csv 25 products; mock GSTIN and Udyam registries; 47 KYC images). It is NOT inside this folder — ask the user to attach it if analysis needs it. Use 2026-07-15 as "today" for date checks.
+- Funnel: 5,000 → 3,406 → 1,974 → 861 → 588 → 368 activated (7.4%). 17.6 days to activate, ~3 chase calls, ~₹15,000 cost per activated SMB.
+- Segments: Micro retail & services 55%, Professional offices 25%, Small multi-site 15%, Small manufacturers 5%.
+
+## This project (the app)
+- Plain HTML, CSS and JavaScript. No framework, no build step, no backend.
+- Customer app: `index.html` (phone-shaped app inside a demo console), `data.js` (12 sample applicants K01–K12, registries, catalogue).
+- Key scripts: `js/kyc.js` (OCR pipeline, Tesseract.js self-hosted in `vendor/tesseract/`), `js/kyc_flow.js` (8 KYC checks), `js/events.js` (live events + consent log in localStorage), `js/genai.js` and `js/voice.js` (optional Gemini/Claude key, offline fallbacks), `js/propensity.js` + `js/propensity_model.js` (lead score), `js/i18n.js` + `js/lang/` (10 languages), `js/layout.js` (demo console around the phone), `js/newlead.js`, `js/payment.js`, `js/consent.js`.
+- Company console: `console/` (live journeys, hand-offs, lead scoring, funnel, drop-off, win-back, what-if), reads `localStorage.accel_events`.
+- Analysis: `analysis/funnel.py`, `analysis/propensity.py` (+ `FUNNEL.md`, `PROPENSITY.md`).
+- Docs: `README.md`, `HANDOVER.md`, `REPORT.md`, `GENAI_AND_VOICE.md`.
+
+### How to run
+- Static site: `python -m http.server 8080` in this folder, then open `http://localhost:8080/` (app) and `http://localhost:8080/console/`.
+- OCR worker does not run on `file://`, so always use the server.
+- Tests: `http://localhost:8080/tests/applicants_test.html` (expect 12/12) and `http://localhost:8080/tests/kyc_test.html` (expect 50/50). **Keep both passing after every change.**
+
+## Weaknesses found (analysis done in the previous session)
+
+### 1. Advisor (highest priority — judges test it live)
+`plan()` in `index.html` (around line 234) picks Office Lite / Standard / Plus almost only by staff count (≤8, 9–15, 16+). It ignores segment, number of sites, `products_of_interest`, and most catalogue rules. Compared with what activated customers in smb_leads.csv actually bought:
+
+| Segment | Activated | Median monthly bundle | What they actually bought (share of customers) |
+|---|---|---|---|
+| Micro retail & services | 110 | ₹2,480 | P07 SIM 100%, P01 Fibre 100 92%, P19 POS 34%, P22 Wi-Fi 31%, P23 CCTV 30%, P15 WhatsApp 25% |
+| Professional offices | 138 | ₹6,580 | P16 Email 100%, P08 52%, P20 Endpoint 49%, P07 48%, P02 44%, P17 Backup 41% |
+| Small manufacturers | 37 | ₹15,910 | P08 100%, P16 100%, P05 Leased line 51%, P20 43%, P21 Firewall 38%, P23 35%, P24 IoT 32% |
+| Small multi-site | 83 | ₹28,080 | P08 100%, P09 Failover 57%, P01 52%, P19 POS 52%, P02 48%, P23 46%, P10 SD-WAN 46% |
+
+Today: multi-site (K11 8 sites, K12 11 sites) get one single-site Office Plus (~₹10,775); micro retail gets email + antivirus but no POS/CCTV/WhatsApp; manufacturers get office bundles. Suggested fix: segment-aware, per-site, catalogue-rule-driven bundles (respect available_city_tiers, min_employees, min_sites, requires_gstin, requires_one_of), using products_of_interest, still with one clear monthly price. Keep the rule: **AI for language, rules for money and compliance.**
+Open decision for the user: may multi-site/manufacturer bundles go beyond the three fixed tiers? (If yes, deck slide 4 needs updating.)
+
+### 2. Lead score in the app (secondary)
+- Full model (analysis/propensity.py): AUC 0.705 on June leads, top 20% convert 1.9× average. Fine.
+- App model (fields in data.js only): AUC 0.667, l2=300 so weights are near zero; its top 10% converts worse than its top 20% (10.6% vs 11.7%). It lacks `lead_source`, one of the strongest signals — the "+ New customer" form could collect it.
+
+## Decisions and direction so far
+- User has not yet chosen which model to improve first; recommended order: advisor, then lead score.
+- Do not rebuild in Flutter/React Native before the finale. Optional: wrap the existing web app as an Android APK with Capacitor (voice needs a speech plugin; camera via file input capture).
+- Phone ↔ console live sync needs a small backend (today they only share one browser's localStorage). Options: small Azure VM backend (user has used Azure) or Firebase. Never ship an AI key in code.
+- Present **Airtel Cloud** (Xtelify, sovereign, Nxtra data centres) as the production platform on the architecture slide; demo can run on Azure/free hosting.
+- User does NOT want the site deployed online right now — only run locally.
+
+## Other open points (from HANDOVER.md / REPORT.md)
+- Consent screen says IDs are "encrypted"; the demo does not encrypt (rollout commitment).
+- Deck's 11.1% conversion is the professional-offices base, not all leads (7.4%).
+- Test voice in Chrome and AI features with a real key before the finale.
+
+## Working style the user wants
+- Do the work directly; avoid asking the user to run commands unless absolutely necessary.
+- Small, careful changes; re-run both tests after edits; explain results in simple words.
+- First task in a new session: start the local server and open the app in the preview.
