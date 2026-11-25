@@ -14,3 +14,4 @@ android/app/build/
 *.apk
 # local tools
 .claude/settings.local.json
+backend/accel_local.db

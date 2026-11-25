@@ -1,0 +1,42 @@
+# Local copy of the Azure setup: API + PostgreSQL + Azurite (Microsoft's Blob Storage emulator).
+# Start:  docker compose up -d --build      Stop:  docker compose down
+# Each container has a memory cap so the laptop stays responsive.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: accel
+      POSTGRES_PASSWORD: accel_local_only
+      POSTGRES_DB: accel
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U accel -d accel"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: azurite-blob --blobHost 0.0.0.0 --loose
+    ports: ["10000:10000"]
+    mem_limit: 256m
+
+  api:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+      azurite: { condition: service_started }
+    environment:
+      DATABASE_URL: postgresql+asyncpg://accel:accel_local_only@db:5432/accel
+      # Azurite's published development account (not a secret)
+      BLOB_CONNECTION_STRING: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;"
+      BLOB_PUBLIC_ENDPOINT: http://127.0.0.1:10000/devstoreaccount1
+      AI_PROVIDER: ${AI_PROVIDER:-none}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports: ["8000:8000"]
+    mem_limit: 384m
+
+volumes:
+  pgdata:
