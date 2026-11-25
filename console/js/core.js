@@ -86,6 +86,7 @@ function readEvents() { try { const v = JSON.parse(localStorage.getItem(EV_KEY) 
 function writeEvent(ev) {                       // only case_assigned and case_resolved (and demo events)
   const list = readEvents(); list.push(ev);
   try { localStorage.setItem(EV_KEY, JSON.stringify(list.slice(-500))); } catch (e) { STORAGE_OK = false; toast('Browser storage is unavailable, so this was not saved.'); }
+  if (window.AccelSync) AccelSync.send(ev);      // to the backend, so other devices see it (js/backend.js)
   liveRefresh();                                 // the storage event does not fire in the tab that wrote
 }
 const CASE_INFO = Object.fromEntries((window.ACCEL_CASES || []).map(c => [c.id, c]));

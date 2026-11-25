@@ -55,7 +55,7 @@ window.addEventListener('load',async()=>{
   let how='',C2=null,f2=[];
   if(f1.length){const d=W.kycFailDoc();how=(W.kycRetake(d)?'retake':'same')+' ('+d+')';await W.fix(W.kycRetake(d)?'retake':'same');await until(settled,60000);if(f1.length&&g('S').fails>=2)await until(()=>g('$')('sheet').style.display=='flex',5000);else await wait(600);C2=W.checks();f2=[...new Set(C2.filter(c=>c.s=='no').map(c=>c.doc))]}
   const ho=g('$')('sheet').style.display=='flex';let ordered=false;
-  if(!W.checks().some(c=>c.s=='no')){W.go('pay');W.pay();await until(()=>g('S').paid,8000);ordered=g('S').scr=='track'&&!!g('S').paid}
+  if(!W.checks().some(c=>c.s=='no')){W.go('pay');W.pay();if(W.payConfirm)W.payConfirm();/* the owner taps "I have paid" (js/payment.js) */await until(()=>g('S').paid,8000);ordered=g('S').scr=='track'&&!!g('S').paid}
   let ev=[];try{ev=JSON.parse(localStorage.getItem('accel_events')||'[]')}catch(x){}
   const raw=JSON.stringify(ev),leak=/\b\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]\b|UDYAM-[A-Z]{2}-\d{2}-\d{7}|SYN-ID-\d+/.test(raw);
   const evTypes=ev.map(v=>v.type+(v.data.trigger?':'+v.data.trigger:''));

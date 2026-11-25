@@ -19,7 +19,10 @@ Read this first. It summarises everything decided so far, so the user does not h
 - Segments: Micro retail & services 55%, Professional offices 25%, Small multi-site 15%, Small manufacturers 5%.
 
 ## This project (the app)
-- Plain HTML, CSS and JavaScript. No framework, no build step, no backend.
+- Frontend: plain HTML, CSS and JavaScript. No framework, no build step.
+- Backend (added 25 Nov 2026): `backend/`, Python FastAPI + SQLAlchemy (SQLite locally, PostgreSQL in Docker/Azure), Azurite for Blob. Modules: events (shared journey log + WebSocket live feed), orders (tracking token, status steps), reference (catalogue, GSTIN/Udyam lookups), journey (advisor with server-side AI key, consent register, document upload links refused without consent, funnel). 17 pytest tests: `backend/.venv/Scripts/python -m pytest -q` in `backend/`.
+- Frontend ↔ backend: `js/config.js` (API address) + `js/backend.js` (`window.AccelSync`: outbox in localStorage, retries, console merges the live feed). Hooks: `logEvent` in `js/events.js`, `writeEvent` in `console/js/core.js`, `ACT.lvReset`, `askAI` in `index.html`. With no backend, everything works as before (this browser only).
+- Agreed plan: Azure (Container Apps, PostgreSQL, Redis, Service Bus, Web PubSub, Blob, Key Vault, Azure OpenAI), Android app via Capacitor (describe it as "installable Android app", not "native"), web link + app from one codebase, Razorpay test mode, WhatsApp Cloud API test number, Firebase push. Azure credits: Microsoft for Startups $200 on Manipriyaa's account (LinkedIn verification pending as of 25 Nov); Azure for Students as backup.
 - Customer app: `index.html` (phone-shaped app inside a demo console), `data.js` (12 sample applicants K01–K12, registries, catalogue).
 - Key scripts: `js/kyc.js` (OCR pipeline, Tesseract.js self-hosted in `vendor/tesseract/`), `js/kyc_flow.js` (8 KYC checks), `js/events.js` (live events + consent log in localStorage), `js/genai.js` and `js/voice.js` (optional Gemini/Claude key, offline fallbacks), `js/propensity.js` + `js/propensity_model.js` (lead score), `js/i18n.js` + `js/lang/` (10 languages), `js/layout.js` (demo console around the phone), `js/newlead.js`, `js/payment.js`, `js/consent.js`.
 - Company console: `console/` (live journeys, hand-offs, lead scoring, funnel, drop-off, win-back, what-if), reads `localStorage.accel_events`.
@@ -29,7 +32,9 @@ Read this first. It summarises everything decided so far, so the user does not h
 ### How to run
 - Static site: `python -m http.server 8080` in this folder, then open `http://localhost:8080/` (app) and `http://localhost:8080/console/`.
 - OCR worker does not run on `file://`, so always use the server.
-- Tests: `http://localhost:8080/tests/applicants_test.html` (expect 12/12) and `http://localhost:8080/tests/kyc_test.html` (expect 50/50). **Keep both passing after every change.**
+- Tests: `http://localhost:8080/tests/applicants_test.html` (expect 12/12) and `http://localhost:8080/tests/kyc_test.html` (expect 50/50). **Keep both passing after every change.** Add `?v=N` to the test URL after editing a test page: the browser caches it.
+- Backend: `cd backend && docker compose up -d` (API on :8000, docs at /docs; Postgres on :5433; Azurite on :10000). Or without Docker: `backend/.venv/Scripts/uvicorn app.main:app --port 8000` (SQLite).
+- **Laptop froze once when Docker started (25 Nov).** `C:\Users\Harsh\.wslconfig` now caps the Docker/WSL VM at 4 GB RAM, 4 CPUs, 2 GB swap; containers have mem limits in docker-compose.yml. Docker Desktop does not auto-start. Prefer the no-Docker run for quick work; stop Docker when done (`docker desktop stop`).
 
 ## Weaknesses found (analysis done in the previous session)
 

@@ -42,6 +42,10 @@
 <script src="js/m8_alerts.js"></script>
 <script src="js/m0_live.js"></script>
 <script src="js/m9_funnel.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/backend.js"></script>
+<script>/* the console shows journeys from every device: merge the server's live feed into this log */
+AccelSync.merge = true; addEventListener('accel:remote', () => liveRefresh());</script>
 <script>route();</script>
 </body>
 </html>

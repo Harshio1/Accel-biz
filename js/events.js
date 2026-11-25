@@ -55,6 +55,7 @@
         data: clean(data || {})
       };
       var list = read(KEY_E); list.push(evt); write(KEY_E, list); count();
+      if (window.AccelSync) AccelSync.send(evt);   /* to the backend, when there is one (js/backend.js) */
       return evt;
     } catch (e) { return null; }
   };
@@ -63,6 +64,7 @@
      restarts the current applicant. Choosing another applicant never deletes anything. */
   window.resetDemo = function () {
     try { localStorage.removeItem(KEY_E); localStorage.removeItem(KEY_C); } catch (e) {}
+    if (window.AccelSync) AccelSync.reset();
     try { Object.keys(M).forEach(function (k) { delete M[k]; }); } catch (e) {}
     try { if (typeof S !== 'undefined' && S && S.a) fresh(S.a); } catch (e) {}
     count();

@@ -84,6 +84,7 @@ ACT.lvDemo = () => {
 ACT.lvReset = () => {
   if (!confirm('Reset demo: delete every event and consent record in this browser? This clears the app’s log too.')) return;
   try { localStorage.removeItem(EV_KEY); localStorage.removeItem('accel_consents'); } catch (e) {}
+  if (window.AccelSync) AccelSync.reset();      // clears the server too, and every open console
   LV.sel = null; liveRefresh(); toast('Demo reset: event log cleared');
 };
 ACT.lvImport = () => {
