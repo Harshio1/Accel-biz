@@ -94,6 +94,25 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 .day { white-space: nowrap; font-weight: 600; }
 td ul { margin: 0; padding-left: 18px; }
 td li { margin: 2px 0; }
+/* PDF / print: A4 portrait, light colours, figures kept whole */
+@media print {
+  @page { size: A4 portrait; margin: 12mm 10mm; }
+  :root { --bg: #ffffff; --surface: #ffffff; --panel: #eef0f4; --fg: #15181e; --muted: #5a6170;
+    --line: #c9ced8; --accent: #d1121b; --accent-soft: #fbe6e7; --ok: #1f7a4d; --warn: #9a5b00; color-scheme: light; }
+  body { background: #fff; font-size: 11.5px; }
+  .wrap { padding: 0; max-width: none; }
+  .scroll { overflow: visible; padding: 8px; }
+  .scroll svg { min-width: 0; width: 100%; }
+  .tbl { overflow: visible; }
+  section { padding-top: 18px; gap: 8px; }
+  .part { padding-top: 24px; break-before: page; }
+  figure, .rule, tr, section:has(figure) { break-inside: avoid; }
+  h2, .eyebrow { break-after: avoid; }
+  h2 { font-size: 17px; }
+  figcaption { font-size: 11px; padding: 8px 12px 10px; }
+  th, td { padding: 6px 9px; font-size: 11px; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 </style>
 
 <div class="wrap">
