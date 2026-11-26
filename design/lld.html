@@ -74,13 +74,38 @@ td code, p code, li code { font-family: var(--f-mono); font-size: 12.5px; backgr
 .rule h3 { font-size: 15px; }
 .rule p { margin: 0; color: var(--muted); font-size: 14px; }
 footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { display: inline-block; width: 26px; height: 14px; border-radius: 4px; background: var(--surface); }
+.sw.run { border: 1.6px solid var(--ok); }
+.sw.nov { border: 1.6px dashed var(--accent); }
+.sw.roll { border: 1.4px dotted var(--muted); }
+.dg .box.run { stroke: var(--ok); stroke-width: 1.6; }
+.dg .box.nov { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.dg .box.roll { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 2 3; }
+.dg .tag { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }
+.dg .tag.run { fill: var(--ok); }
+.dg .tag.nov { fill: var(--accent); }
+.dg .tag.roll { fill: var(--muted); }
+.dg .t2 { fill: var(--fg); font-size: 12.5px; font-weight: 600; }
+.part { padding-top: 56px; display: grid; gap: 6px; }
+.part h2 { font-size: 26px; }
+.part p { margin: 0; color: var(--muted); max-width: 70ch; }
+.day { white-space: nowrap; font-weight: 600; }
+td ul { margin: 0; padding-left: 18px; }
+td li { margin: 2px 0; }
 </style>
 
 <div class="wrap">
 <header>
-  <span class="eyebrow">Low-level design · Team Nebula, VIT</span>
-  <h1>Accel Biz: how it works inside</h1>
-  <p class="lede">The customer app, the company console and the API, as built and running on Azure on 26 November 2026. Each figure shows one mechanism: which code talks to which, what is stored where, and what happens step by step when an owner orders or gives consent.</p>
+  <span class="eyebrow">Architecture and low-level design · Team Nebula, VIT</span>
+  <h1>Accel Biz: built and planned</h1>
+  <p class="lede">The whole system we are building for the 30 November finale: what already runs on Azure (26 November 2026), what we add before the finale, and what changes at an Airtel rollout. Figure 1 shows every component; the figures after it show how each mechanism works step by step.</p>
+  <div class="legend">
+    <span><i class="sw run"></i>Running on Azure now</span>
+    <span><i class="sw nov"></i>Building before 30 Nov</span>
+    <span><i class="sw roll"></i>At rollout (after the finale)</span>
+  </div>
   <div class="meta">
     <span class="chip"><b>Frontend</b> HTML, CSS, JavaScript · web link + Android</span>
     <span class="chip"><b>API</b> Python FastAPI · Azure Container Apps</span>
@@ -89,8 +114,123 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
   </div>
 </header>
 
-<section id="modules">
+<section id="target">
   <span class="eyebrow">Figure 1</span>
+  <h2>The full system: every component and its status</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1190 730" role="img" aria-label="Full architecture: owners, partners and staff reach Accel Biz through Front Door and Static Web Apps; the FastAPI service on Container Apps holds events, advisor, rules engine, KYC, consent, orders, payments, notifications and roles; it uses PostgreSQL, Blob Storage, Redis, Service Bus, Key Vault, AI services and monitoring; outside it calls Razorpay, WhatsApp, Firebase and the registries; at rollout these move to Airtel Cloud, Airtel IQ and Airtel Payments Bank.">
+      <defs>
+        <marker id="m0" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <!-- who uses it -->
+      <rect class="grp" x="10" y="30" width="240" height="320" rx="10"/>
+      <text class="tb" x="24" y="52">Who uses it</text>
+      <rect class="box run" x="22" y="62" width="216" height="46" rx="6"/><text class="t2" x="32" y="81">Owner · web link</text><text class="tag run" x="230" y="81" text-anchor="end">NOW</text><text class="tm" x="32" y="98">opens from WhatsApp, QR, referral</text>
+      <rect class="box nov" x="22" y="116" width="216" height="46" rx="6"/><text class="t2" x="32" y="135">Owner · Android app</text><text class="tag nov" x="230" y="135" text-anchor="end">30 NOV</text><text class="tm" x="32" y="152">camera, voice, push, offline</text>
+      <rect class="box nov" x="22" y="170" width="216" height="46" rx="6"/><text class="t2" x="32" y="189">Partner / field agent</text><text class="tag nov" x="230" y="189" text-anchor="end">30 NOV</text><text class="tm" x="32" y="206">assisted mode in the same app</text>
+      <rect class="box run" x="22" y="224" width="216" height="46" rx="6"/><text class="t2" x="32" y="243">Agents and managers</text><text class="tag run" x="230" y="243" text-anchor="end">NOW</text><text class="tm" x="32" y="260">company console, live</text>
+      <rect class="box run" x="22" y="278" width="216" height="46" rx="6"/><text class="t2" x="32" y="297">Referral + resume links</text><text class="tag run" x="230" y="297" text-anchor="end">NOW</text><text class="tm" x="32" y="314">share on WhatsApp, continue later</text>
+
+      <!-- front door -->
+      <rect class="grp" x="290" y="30" width="220" height="320" rx="10"/>
+      <text class="tb" x="304" y="52">Front door</text>
+      <rect class="box nov" x="302" y="62" width="196" height="46" rx="6"/><text class="t2" x="312" y="81">Front Door + WAF</text><text class="tag nov" x="490" y="81" text-anchor="end">30 NOV</text><text class="tm" x="312" y="98">India edge, bot filter</text>
+      <rect class="box run" x="302" y="116" width="196" height="46" rx="6"/><text class="t2" x="312" y="135">Static Web Apps</text><text class="tag run" x="490" y="135" text-anchor="end">NOW</text><text class="tm" x="312" y="152">app + console files</text>
+      <rect class="box nov" x="302" y="170" width="196" height="46" rx="6"/><text class="t2" x="312" y="189">Sign-in</text><text class="tag nov" x="490" y="189" text-anchor="end">30 NOV</text><text class="tm" x="312" y="206">OTP owners · Entra ID staff</text>
+      <rect class="box nov" x="302" y="224" width="196" height="46" rx="6"/><text class="t2" x="312" y="243">Web PubSub</text><text class="tag nov" x="490" y="243" text-anchor="end">30 NOV</text><text class="tm" x="312" y="260">live feed, many API copies</text>
+      <rect class="box run" x="302" y="278" width="196" height="46" rx="6"/><text class="t2" x="312" y="297">Bicep + GitHub</text><text class="tag run" x="490" y="297" text-anchor="end">NOW</text><text class="tm" x="312" y="314">auto-deploy added by 30 Nov</text>
+
+      <!-- API -->
+      <rect class="grp" x="560" y="30" width="290" height="580" rx="10"/>
+      <text class="tb" x="574" y="52">Accel Biz API</text>
+      <text class="tm" x="574" y="70">FastAPI on Container Apps, Central India</text>
+      <rect class="box run" x="574" y="84" width="262" height="46" rx="6"/><text class="t2" x="584" y="103">events · journey log</text><text class="tag run" x="828" y="103" text-anchor="end">NOW</text><text class="tm" x="584" y="120">outbox in, one transaction</text>
+      <rect class="box run" x="574" y="138" width="262" height="46" rx="6"/><text class="t2" x="584" y="157">advisor · reads owner's words</text><text class="tag run" x="828" y="157" text-anchor="end">NOW</text><text class="tm" x="584" y="174">AI or keyword reader</text>
+      <rect class="box nov" x="574" y="192" width="262" height="46" rx="6"/><text class="t2" x="584" y="211">rules engine on server</text><text class="tag nov" x="828" y="211" text-anchor="end">30 NOV</text><text class="tm" x="584" y="228">segment, per-site, catalogue rules</text>
+      <rect class="box run" x="574" y="246" width="262" height="46" rx="6"/><text class="t2" x="584" y="265">KYC lookups + upload links</text><text class="tag run" x="828" y="265" text-anchor="end">NOW</text><text class="tm" x="584" y="282">GSTIN checksum, Udyam, consent gate</text>
+      <rect class="box run" x="574" y="300" width="262" height="46" rx="6"/><text class="t2" x="584" y="319">consent register</text><text class="tag run" x="828" y="319" text-anchor="end">NOW</text><text class="tm" x="584" y="336">given, withdrawn, photos deleted</text>
+      <rect class="box run" x="574" y="354" width="262" height="46" rx="6"/><text class="t2" x="584" y="373">orders + tracking link</text><text class="tag run" x="828" y="373" text-anchor="end">NOW</text><text class="tm" x="584" y="390">5 steps, private token</text>
+      <rect class="box nov" x="574" y="408" width="262" height="46" rx="6"/><text class="t2" x="584" y="427">payments</text><text class="tag nov" x="828" y="427" text-anchor="end">30 NOV</text><text class="tm" x="584" y="444">Razorpay order, signed webhook</text>
+      <rect class="box nov" x="574" y="462" width="262" height="46" rx="6"/><text class="t2" x="584" y="481">notification worker</text><text class="tag nov" x="828" y="481" text-anchor="end">30 NOV</text><text class="tm" x="584" y="498">WhatsApp, push, retries</text>
+      <rect class="box nov" x="574" y="516" width="262" height="46" rx="6"/><text class="t2" x="584" y="535">roles + partner view</text><text class="tag nov" x="828" y="535" text-anchor="end">30 NOV</text><text class="tm" x="584" y="552">agent · partner · manager</text>
+      <text class="tm" x="574" y="590">tracking page and photo upload in the app: 30 Nov</text>
+
+      <!-- data and platform -->
+      <rect class="grp" x="890" y="30" width="290" height="580" rx="10"/>
+      <text class="tb" x="904" y="52">Data and platform</text>
+      <rect class="box run" x="902" y="62" width="266" height="46" rx="6"/><text class="t2" x="912" y="81">PostgreSQL 16 (Hyderabad)</text><text class="tag run" x="1160" y="81" text-anchor="end">NOW</text><text class="tm" x="912" y="98">orders, consents, events, leads</text>
+      <rect class="box run" x="902" y="116" width="266" height="46" rx="6"/><text class="t2" x="912" y="135">Blob Storage</text><text class="tag run" x="1160" y="135" text-anchor="end">NOW</text><text class="tm" x="912" y="152">KYC photos, encrypted, 90-day delete</text>
+      <rect class="box nov" x="902" y="170" width="266" height="46" rx="6"/><text class="t2" x="912" y="189">Azure Managed Redis</text><text class="tag nov" x="1160" y="189" text-anchor="end">30 NOV</text><text class="tm" x="912" y="206">OTP limits, no double charge, cache</text>
+      <rect class="box nov" x="902" y="224" width="266" height="46" rx="6"/><text class="t2" x="912" y="243">Service Bus</text><text class="tag nov" x="1160" y="243" text-anchor="end">30 NOV</text><text class="tm" x="912" y="260">queued jobs, retries, dead-letter</text>
+      <rect class="box nov" x="902" y="278" width="266" height="46" rx="6"/><text class="t2" x="912" y="297">Key Vault + managed identity</text><text class="tag nov" x="1160" y="297" text-anchor="end">30 NOV</text><text class="tm" x="912" y="314">no secrets in code or settings</text>
+      <rect class="box nov" x="902" y="332" width="266" height="46" rx="6"/><text class="t2" x="912" y="351">Azure OpenAI or Gemini</text><text class="tag nov" x="1160" y="351" text-anchor="end">30 NOV</text><text class="tm" x="912" y="368">language only, masked text</text>
+      <rect class="box nov" x="902" y="386" width="266" height="46" rx="6"/><text class="t2" x="912" y="405">Document Intelligence</text><text class="tag nov" x="1160" y="405" text-anchor="end">30 NOV</text><text class="tm" x="912" y="422">OCR fallback for poor photos</text>
+      <rect class="box run" x="902" y="440" width="266" height="46" rx="6"/><text class="t2" x="912" y="459">Log Analytics + App Insights</text><text class="tag run" x="1160" y="459" text-anchor="end">NOW</text><text class="tm" x="912" y="476">logs now, traces and alerts next</text>
+      <rect class="box roll" x="902" y="494" width="266" height="46" rx="6"/><text class="t2" x="912" y="513">Event Hubs → Data Lake</text><text class="tag roll" x="1160" y="513" text-anchor="end">ROLLOUT</text><text class="tm" x="912" y="530">every journey event, for analysis</text>
+      <rect class="box roll" x="902" y="548" width="266" height="46" rx="6"/><text class="t2" x="912" y="567">Azure Machine Learning</text><text class="tag roll" x="1160" y="567" text-anchor="end">ROLLOUT</text><text class="tm" x="912" y="584">lead score retrained monthly</text>
+
+      <!-- rollout -->
+      <rect class="box roll" x="10" y="380" width="500" height="230" rx="10"/>
+      <text class="tb" x="26" y="406">At an Airtel rollout</text>
+      <text class="tag roll" x="494" y="406" text-anchor="end">ROLLOUT</text>
+      <text class="t" x="26" y="436">Hosting</text><text class="tm" x="150" y="436">→ Airtel Cloud (sovereign, Nxtra data centres)</text>
+      <text class="t" x="26" y="458">WhatsApp + SMS</text><text class="tm" x="150" y="458">→ Airtel IQ</text>
+      <text class="t" x="26" y="480">UPI payments</text><text class="tm" x="150" y="480">→ Airtel Payments Bank</text>
+      <text class="t" x="26" y="502">GST lookup</text><text class="tm" x="150" y="502">→ licensed GST provider (GSP)</text>
+      <text class="t" x="26" y="524">KYC documents</text><text class="tm" x="150" y="524">→ DigiLocker + Aadhaar eSign</text>
+      <text class="t" x="26" y="546">Staff sign-in</text><text class="tm" x="150" y="546">→ Airtel's own Entra ID / single sign-on</text>
+      <text class="t" x="26" y="568">App</text><text class="tm" x="150" y="568">→ Play Store, plus the same web link</text>
+      <text class="t" x="26" y="590">Resilience</text><text class="tm" x="150" y="590">→ second region (South India) for recovery</text>
+
+      <!-- outside services -->
+      <rect class="grp" x="10" y="636" width="1170" height="80" rx="10"/>
+      <text class="tb" x="24" y="664">Outside</text>
+      <text class="tb" x="24" y="682">services</text>
+      <rect class="box nov" x="150" y="652" width="196" height="48" rx="6"/><text class="t2" x="160" y="671">Razorpay (test mode)</text><text class="tag nov" x="338" y="671" text-anchor="end">30 NOV</text><text class="tm" x="160" y="689">UPI checkout, webhooks</text>
+      <rect class="box nov" x="358" y="652" width="196" height="48" rx="6"/><text class="t2" x="368" y="671">WhatsApp Cloud API</text><text class="tag nov" x="546" y="671" text-anchor="end">30 NOV</text><text class="tm" x="368" y="689">test number, 5 phones</text>
+      <rect class="box nov" x="566" y="652" width="196" height="48" rx="6"/><text class="t2" x="576" y="671">Firebase</text><text class="tag nov" x="754" y="671" text-anchor="end">30 NOV</text><text class="tm" x="576" y="689">push, OTP test numbers</text>
+      <rect class="box run" x="774" y="652" width="196" height="48" rx="6"/><text class="t2" x="784" y="671">GST + Udyam registry</text><text class="tag run" x="962" y="671" text-anchor="end">NOW</text><text class="tm" x="784" y="689">case-pack mock data</text>
+      <rect class="box roll" x="982" y="652" width="190" height="48" rx="6"/><text class="t2" x="992" y="671">DigiLocker + eSign</text><text class="tm" x="992" y="689">needs partner onboarding</text>
+
+      <!-- layer edges -->
+      <path class="e" d="M250,190 H288" marker-end="url(#m0)"/><text class="lbl" x="270" y="182" text-anchor="middle">HTTPS</text>
+      <path class="e" d="M510,190 H558" marker-end="url(#m0)"/><text class="lbl" x="534" y="182" text-anchor="middle">REST</text>
+      <path class="e" d="M852,190 H888" marker-start="url(#m0)" marker-end="url(#m0)"/><text class="lbl" x="870" y="182" text-anchor="middle">data</text>
+      <path class="e" d="M720,610 V650" marker-end="url(#m0)"/><text class="lbl" x="728" y="628">calls</text>
+      <path class="e" d="M650,650 V612" marker-end="url(#m0)"/><text class="lbl" x="642" y="628" text-anchor="end">webhooks</text>
+    </svg>
+    </div>
+    <figcaption><b>Green is running on Azure today; red dashed is what we add before the finale; grey dotted is what changes at an Airtel rollout.</b> Every request goes owner or staff → front door → one API → data services, and the API is the only part that talks to payment, WhatsApp and push providers. Nothing in the app holds a key or a password.</figcaption>
+  </figure>
+</section>
+
+<section id="plan">
+  <span class="eyebrow">Plan</span>
+  <h2>Day by day to the finale</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Day</th><th>What we build</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td class="day">Done</td><td><ul><li>Backend API with 17 tests, PostgreSQL, document storage, consent register, tracking links</li><li>App and console synced live through the API, with an outbox that survives network drops</li><li>Deployed to Azure with Bicep; budget alerts at ₹500, ₹2,000, ₹5,000</li></ul></td><td>Live journey tested end to end on the Azure link; 12/12 applicants, 50/50 KYC images</td></tr>
+      <tr><td class="day">26 Nov</td><td><ul><li>Android app: phone layout, home screen, camera, back button, splash, icon</li><li>Packaged from the same code; talks to the Azure API</li></ul></td><td>APK installs on a phone; a journey from the phone shows live on the console</td></tr>
+      <tr><td class="day">27 Nov</td><td><ul><li>Advisor upgrade: rules engine on the server, bundles by segment and per site, every catalogue rule checked</li><li>New questions: number of sites, current internet, needs (POS, CCTV, WhatsApp)</li><li>15 judge-style scenarios as automated tests; Gemini key on the server</li><li>Lead score: add lead source, retrain</li></ul></td><td>All 15 scenarios give a valid, sensible bundle with one monthly price</td></tr>
+      <tr><td class="day">28 Nov</td><td><ul><li>Razorpay test payments with signed webhook; order paid only after the webhook</li><li>Service Bus and a notification worker: WhatsApp template updates and push</li><li>Owner's tracking page; photos uploaded from the app to private storage</li></ul></td><td>Paying on the phone sends a WhatsApp update and a push, and the tracker moves</td></tr>
+      <tr><td class="day">29 Nov</td><td><ul><li>Web PubSub, Redis, Key Vault, Front Door</li><li>Staff sign-in with roles; partner sees only their own leads</li><li>Full test on 2 phones + laptop; backup demo video; deck updates (bundles, 7.4% base, encryption wording)</li></ul></td><td>Dress rehearsal passes; API kept always on for the day</td></tr>
+      <tr><td class="day">30 Nov</td><td>Grand Finale at Airtel HQ</td><td>Demo from the phone and the console</td></tr>
+      <tr><td class="day">After</td><td>Event Hubs, Data Lake and monthly model retraining; second region; delete Azure resources before the free trial ends (about 25 Dec)</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<div class="part">
+  <span class="eyebrow">Part 2</span>
+  <h2>Built and running: how it works</h2>
+  <p>The figures below show what runs on Azure today, step by step.</p>
+</div>
+
+<section id="modules">
+  <span class="eyebrow">Figure 2</span>
   <h2>Modules and how they call each other</h2>
   <figure>
     <div class="scroll">
@@ -188,7 +328,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 </section>
 
 <section id="data">
-  <span class="eyebrow">Figure 2</span>
+  <span class="eyebrow">Figure 3</span>
   <h2>Database tables</h2>
   <figure>
     <div class="scroll">
@@ -270,7 +410,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 </section>
 
 <section id="order-flow">
-  <span class="eyebrow">Figure 3</span>
+  <span class="eyebrow">Figure 4</span>
   <h2>Step by step: an owner places an order</h2>
   <figure>
     <div class="scroll">
@@ -306,7 +446,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 </section>
 
 <section id="consent-flow">
-  <span class="eyebrow">Figure 4</span>
+  <span class="eyebrow">Figure 5</span>
   <h2>Step by step: consent, documents and withdrawal</h2>
   <figure>
     <div class="scroll">
@@ -335,8 +475,8 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 </section>
 
 <section id="advisor">
-  <span class="eyebrow">Figure 5</span>
-  <h2>The advisor: AI for language, rules for money</h2>
+  <span class="eyebrow">Figure 6</span>
+  <h2>The advisor today: AI for language, rules for money</h2>
   <figure>
     <div class="scroll">
     <svg class="dg" viewBox="0 0 1100 230" role="img" aria-label="Advisor flow: the owner's words are masked, read by the AI if a key is set on the server or by the keyword reader otherwise, turned into four answers, and the rules engine picks the bundle and price.">
@@ -364,7 +504,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 </section>
 
 <section id="orders">
-  <span class="eyebrow">Figure 6</span>
+  <span class="eyebrow">Figure 7</span>
   <h2>Order status</h2>
   <figure>
     <div class="scroll">
@@ -385,6 +525,122 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
   </figure>
 </section>
 
+<div class="part">
+  <span class="eyebrow">Part 3</span>
+  <h2>Planned before the finale: how it will work</h2>
+  <p>Designs for the pieces we build between 26 and 29 November. They use the same API, database and event log as Part 2.</p>
+</div>
+
+<section id="payments">
+  <span class="eyebrow">Figure 8 · planned</span>
+  <h2>Step by step: payment, WhatsApp update and push</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1040 520" role="img" aria-label="Planned payment sequence: the app asks the API for a payment, the API creates a Razorpay order, the owner pays in a UPI app, Razorpay sends a signed webhook, the API verifies it and marks the order paid together with a job row in one transaction, Service Bus delivers the job to a worker with retries, and the worker sends a WhatsApp template message and a push notification.">
+      <defs><marker id="m8" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="m8a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="box" x="10" y="14" width="120" height="36" rx="6"/><text class="tb" x="70" y="37" text-anchor="middle">Owner's app</text>
+      <rect class="box nov" x="150" y="14" width="120" height="36" rx="6"/><text class="tb" x="210" y="37" text-anchor="middle">Razorpay</text>
+      <rect class="box nov" x="295" y="14" width="120" height="36" rx="6"/><text class="tb" x="355" y="37" text-anchor="middle">payments API</text>
+      <rect class="box" x="440" y="14" width="120" height="36" rx="6"/><text class="tb" x="500" y="37" text-anchor="middle">PostgreSQL</text>
+      <rect class="box nov" x="585" y="14" width="120" height="36" rx="6"/><text class="tb" x="645" y="37" text-anchor="middle">Service Bus</text>
+      <rect class="box nov" x="730" y="14" width="120" height="36" rx="6"/><text class="tb" x="790" y="37" text-anchor="middle">Worker</text>
+      <rect class="box nov" x="880" y="14" width="150" height="36" rx="6"/><text class="tb" x="955" y="37" text-anchor="middle">WhatsApp · Push</text>
+      <path class="life" d="M70,50 V510 M210,50 V510 M355,50 V510 M500,50 V510 M645,50 V510 M790,50 V510 M955,50 V510"/>
+
+      <path class="e" d="M70,92 H353" marker-end="url(#m8)"/><text class="lbl" x="212" y="85" text-anchor="middle">create payment · idempotency key</text>
+      <path class="e" d="M355,128 H212" marker-end="url(#m8)"/><text class="lbl" x="282" y="121" text-anchor="middle">create order</text>
+      <path class="e ret" d="M355,164 H72" marker-end="url(#m8)"/><text class="lbl" x="212" y="157" text-anchor="middle">order id</text>
+      <path class="e" d="M70,200 H208" marker-end="url(#m8)"/><text class="lbl" x="140" y="193" text-anchor="middle">pays in UPI app</text>
+      <path class="e acc" d="M210,238 H353" marker-end="url(#m8a)"/><text class="lbl acc" x="282" y="231" text-anchor="middle">signed webhook</text>
+      <path class="e" d="M355,256 H385 V280 H357" marker-end="url(#m8)"/><text class="lbl" x="348" y="274" text-anchor="end">check signature · skip repeats</text>
+      <path class="e acc" d="M355,318 H498" marker-end="url(#m8a)"/><text class="lbl acc" x="427" y="311" text-anchor="middle">paid + job, 1 transaction</text>
+      <path class="e" d="M355,356 H643" marker-end="url(#m8)"/><text class="lbl" x="500" y="349" text-anchor="middle">send job: notify owner</text>
+      <path class="e" d="M645,394 H788" marker-end="url(#m8)"/><text class="lbl" x="717" y="387" text-anchor="middle">deliver · retry</text>
+      <path class="e acc" d="M790,432 H953" marker-end="url(#m8a)"/><text class="lbl acc" x="872" y="425" text-anchor="middle">WhatsApp: paid + link</text>
+      <path class="e" d="M790,470 H953" marker-end="url(#m8)"/><text class="lbl" x="872" y="463" text-anchor="middle">push: order placed</text>
+      <path class="e ret" d="M645,500 H502" marker-end="url(#m8)"/><text class="lbl" x="572" y="493" text-anchor="middle">failed 5 times → dead-letter</text>
+    </svg>
+    </div>
+    <figcaption><b>The order is paid only when Razorpay's signed webhook says so</b>, never because the app says so. The idempotency key and the stored webhook id stop a double tap or a repeated webhook from charging or notifying twice. Messages go through a queue, so if WhatsApp is down they wait and retry; the console sees "Paid" live through the event log. Razorpay runs in test mode for the demo; Airtel Payments Bank at rollout.</figcaption>
+  </figure>
+</section>
+
+<section id="android">
+  <span class="eyebrow">Figure 9 · planned</span>
+  <h2>The Android app</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1040 300" role="img" aria-label="Planned Android app: the same screens as the web link, a bridge that adds camera, speech recognition, push and local notifications, back button, status bar and splash, vibration and the offline outbox, running on Android; it calls the same Azure API, receives push through Firebase, and opens from WhatsApp links when installed.">
+      <defs><marker id="m9" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="box nov" x="20" y="20" width="680" height="56" rx="8"/>
+      <text class="t2" x="36" y="44">Same screens as the web link</text>
+      <text class="tm" x="36" y="62">HTML, CSS, JavaScript, with a full-screen phone layout and a home screen (new customer / try a sample)</text>
+      <rect class="box nov" x="20" y="92" width="680" height="118" rx="8"/>
+      <text class="t2" x="36" y="114">Bridge to native phone features (Capacitor plugins)</text>
+      <rect class="box" x="36" y="126" width="156" height="32" rx="16"/><text class="t" x="114" y="147" text-anchor="middle">Camera</text>
+      <rect class="box" x="200" y="126" width="156" height="32" rx="16"/><text class="t" x="278" y="147" text-anchor="middle">Speech, Indian langs</text>
+      <rect class="box" x="364" y="126" width="156" height="32" rx="16"/><text class="t" x="442" y="147" text-anchor="middle">Local notifications</text>
+      <rect class="box" x="528" y="126" width="156" height="32" rx="16"/><text class="t" x="606" y="147" text-anchor="middle">Push notifications</text>
+      <rect class="box" x="36" y="166" width="156" height="32" rx="16"/><text class="t" x="114" y="187" text-anchor="middle">Back button</text>
+      <rect class="box" x="200" y="166" width="156" height="32" rx="16"/><text class="t" x="278" y="187" text-anchor="middle">Status bar + splash</text>
+      <rect class="box" x="364" y="166" width="156" height="32" rx="16"/><text class="t" x="442" y="187" text-anchor="middle">Vibration</text>
+      <rect class="box" x="528" y="166" width="156" height="32" rx="16"/><text class="t" x="606" y="187" text-anchor="middle">Offline outbox</text>
+      <rect class="box" x="20" y="226" width="680" height="56" rx="8"/>
+      <text class="t2" x="36" y="250">Android (WebView, permissions asked once)</text>
+      <text class="tm" x="36" y="268">installs from an APK file for the demo; Play Store at rollout; about 10–15 MB</text>
+
+      <rect class="box run" x="790" y="20" width="230" height="64" rx="8"/><text class="t2" x="806" y="44">Accel Biz API on Azure</text><text class="tm" x="806" y="64">same endpoints as the web link</text>
+      <rect class="box nov" x="790" y="118" width="230" height="64" rx="8"/><text class="t2" x="806" y="142">App Links</text><text class="tm" x="806" y="162">WhatsApp link opens the app</text>
+      <rect class="box nov" x="790" y="218" width="230" height="64" rx="8"/><text class="t2" x="806" y="242">Firebase Cloud Messaging</text><text class="tm" x="806" y="262">delivers push to the phone</text>
+      <path class="e" d="M700,48 H788" marker-end="url(#m9)"/><text class="lbl" x="744" y="41" text-anchor="middle">HTTPS</text>
+      <path class="e" d="M788,134 H760 V64 H702" marker-end="url(#m9)"/><text class="lbl" x="766" y="100">opens app</text>
+      <path class="e" d="M788,250 H740 V142 H686" marker-end="url(#m9)"/><text class="lbl" x="748" y="232">push</text>
+    </svg>
+    </div>
+    <figcaption><b>One codebase gives the web link and the installable app.</b> Owners buy from the link without installing anything; the app is for tracking, bills, support and add-ons after buying, and for partners who sign up owners in their shops, including where the signal is poor. If the app is installed, the same WhatsApp link opens it; if not, it opens the web version.</figcaption>
+  </figure>
+</section>
+
+<section id="advisor-next">
+  <span class="eyebrow">Figure 10 · planned</span>
+  <h2>The advisor upgrade</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1100 270" role="img" aria-label="Planned advisor: the owner's answers (type, staff, sites, city tier, GST, current internet, needs) pick a segment, then a base bundle from what similar customers bought, scaled per site, checked against every catalogue rule, priced as one monthly figure, and explained by AI in the owner's language; 15 judge-style scenarios run as tests.">
+      <defs><marker id="m10" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="box" x="10" y="20" width="170" height="182" rx="8"/>
+      <text class="t2" x="24" y="42">Owner's answers</text>
+      <text class="tm" x="24" y="64">business type</text>
+      <text class="tm" x="24" y="82">staff</text>
+      <text class="tm" x="24" y="100">number of sites · new</text>
+      <text class="tm" x="24" y="118">city tier</text>
+      <text class="tm" x="24" y="136">GST yes / no</text>
+      <text class="tm" x="24" y="154">current internet · new</text>
+      <text class="tm" x="24" y="172">needs: POS, CCTV,</text>
+      <text class="tm" x="24" y="188">WhatsApp · new</text>
+      <rect class="box nov" x="210" y="76" width="130" height="72" rx="8"/><text class="t2" x="275" y="100" text-anchor="middle">Pick segment</text><text class="tm" x="275" y="118" text-anchor="middle">shop · office ·</text><text class="tm" x="275" y="134" text-anchor="middle">multi-site · factory</text>
+      <rect class="box nov" x="360" y="76" width="130" height="72" rx="8"/><text class="t2" x="425" y="100" text-anchor="middle">Base bundle</text><text class="tm" x="425" y="118" text-anchor="middle">what similar</text><text class="tm" x="425" y="134" text-anchor="middle">customers bought</text>
+      <rect class="box nov" x="510" y="76" width="130" height="72" rx="8"/><text class="t2" x="575" y="100" text-anchor="middle">Scale per site</text><text class="tm" x="575" y="118" text-anchor="middle">fibre, failover,</text><text class="tm" x="575" y="134" text-anchor="middle">POS, CCTV per site</text>
+      <rect class="box nov" x="660" y="76" width="130" height="72" rx="8"/><text class="t2" x="725" y="100" text-anchor="middle">Catalogue check</text><text class="tm" x="725" y="118" text-anchor="middle">tier · staff · sites</text><text class="tm" x="725" y="134" text-anchor="middle">GST · needs-one-of</text>
+      <rect class="box nov" x="810" y="76" width="130" height="72" rx="8"/><text class="t2" x="875" y="100" text-anchor="middle">One price</text><text class="tm" x="875" y="118" text-anchor="middle">per month, with</text><text class="tm" x="875" y="134" text-anchor="middle">add-on toggles</text>
+      <rect class="box nov" x="960" y="76" width="130" height="72" rx="8"/><text class="t2" x="1025" y="100" text-anchor="middle">AI explains</text><text class="tm" x="1025" y="118" text-anchor="middle">plain words, in the</text><text class="tm" x="1025" y="134" text-anchor="middle">owner's language</text>
+      <path class="e" d="M180,112 H208" marker-end="url(#m10)"/>
+      <path class="e" d="M340,112 H358" marker-end="url(#m10)"/>
+      <path class="e" d="M490,112 H508" marker-end="url(#m10)"/>
+      <path class="e" d="M640,112 H658" marker-end="url(#m10)"/>
+      <path class="e" d="M790,112 H808" marker-end="url(#m10)"/>
+      <path class="e" d="M940,112 H958" marker-end="url(#m10)"/>
+      <text class="tl" x="210" y="62">RULES ENGINE ON THE SERVER · DECIDES MONEY AND ELIGIBILITY</text>
+      <text class="tl" x="960" y="62">AI · LANGUAGE</text>
+      <rect class="box dash" x="210" y="214" width="880" height="40" rx="8"/>
+      <text class="t" x="226" y="239">Tested with 15 judge-style scenarios: 3-outlet bakery, 8-site retailer, dental clinic, CA firm, textile unit, shop without GST, tier-2 town …</text>
+    </svg>
+    </div>
+    <figcaption><b>Today the bundle depends almost only on staff count; the upgrade fits it to the business.</b> In the case data, activated customers paid a median of ₹2,480 a month (micro retail), ₹6,580 (professional offices), ₹15,910 (small manufacturers) and ₹28,080 (multi-site), and bought different products: POS and CCTV for shops, email and endpoint security for offices, leased line and firewall for factories, failover and SD-WAN for multi-site. The rules move to the server so the app, the Android app and partners all get the same price.</figcaption>
+  </figure>
+</section>
+
 <section id="api">
   <span class="eyebrow">Interfaces</span>
   <h2>API endpoints</h2>
@@ -392,6 +648,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
   <div class="tbl"><table>
     <thead><tr><th>Endpoint</th><th>Used by</th><th>What it does</th></tr></thead>
     <tbody>
+      <tr><td colspan="3"><span class="pill live">Running now</span></td></tr>
       <tr><td><code>POST /events</code></td><td class="who">App, console</td><td>Saves one event or up to 200; skips ids it already has; rejects data over 8 KB; updates lead, consent and order records; pushes each new event live.</td></tr>
       <tr><td><code>GET /events</code></td><td class="who">Console</td><td>Newest events, optionally after a time or for one case. Used to fill the console on load.</td></tr>
       <tr><td><code>WS /events/stream</code></td><td class="who">Console</td><td>Live feed: <code>{kind: "event"}</code> for each new event, <code>{kind: "reset"}</code> after a demo reset.</td></tr>
@@ -407,6 +664,13 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
       <tr><td><code>GET /orders</code></td><td class="who">Staff</td><td>Recent orders with their status.</td></tr>
       <tr><td><code>GET /metrics/funnel</code></td><td class="who">Staff</td><td>How many journeys reached each stage: the live version of the case's funnel.</td></tr>
       <tr><td><code>GET /health</code></td><td class="who">Azure, app</td><td>Database, live feed, AI mode and storage status.</td></tr>
+      <tr><td colspan="3"><span class="pill plan">Planned before 30 Nov</span></td></tr>
+      <tr><td><code>POST /advisor/quote</code></td><td class="who">App, partners</td><td>Rules engine on the server: answers in, bundle with every product, quantity, one monthly price and add-ons out.</td></tr>
+      <tr><td><code>POST /payments/order</code></td><td class="who">App</td><td>Creates a Razorpay order for the quote; an idempotency key stops a double tap creating two.</td></tr>
+      <tr><td><code>POST /payments/webhook</code></td><td class="who">Razorpay</td><td>Checks the signature, skips repeats, marks the order paid and queues the WhatsApp and push messages.</td></tr>
+      <tr><td><code>POST /auth/otp</code>, <code>/auth/verify</code></td><td class="who">Owner</td><td>Mobile sign-in; Redis limits how often a number can ask for a code.</td></tr>
+      <tr><td><code>POST /devices</code></td><td class="who">Android app</td><td>Saves the phone's push token for that case.</td></tr>
+      <tr><td><code>GET /leads</code></td><td class="who">Staff, partners</td><td>Leads with score and stage; a partner sees only leads where they are the partner of record.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -421,6 +685,12 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
     <div class="rule"><h3>Masked twice</h3><p>Identifiers are masked in the app and again in the API; text sent to the AI also loses phone, Aadhaar and PAN numbers.</p></div>
     <div class="rule"><h3>Consent-gated storage</h3><p>No upload link without consent; withdrawal deletes the photos; storage deletes old photos by itself after 90 days.</p></div>
     <div class="rule"><h3>Stateless API</h3><p>Requests keep nothing in memory, so Container Apps can add copies. The one exception is the live hub, which is why the app is capped at one copy until Azure Web PubSub replaces it.</p></div>
+    <div class="rule"><h3>AI for language, rules for money</h3><p>AI only understands and explains. Prices and eligibility come from the catalogue rules, so a bad AI answer can never promise a wrong price.</p></div>
+    <div class="rule"><h3>Paid only by webhook</h3><p>An order becomes paid when the payment provider's signed message arrives, never because the app says so.</p></div>
+    <div class="rule"><h3>Queues between services</h3><p>WhatsApp, push and payment follow-ups go through Service Bus with retries, so an outage delays a message instead of losing it.</p></div>
+    <div class="rule"><h3>Phone does the heavy work</h3><p>OCR runs on the phone: instant feedback, documents checked before upload, and no server cost per document as users grow.</p></div>
+    <div class="rule"><h3>Least access for staff</h3><p>Agents, partners and managers sign in with roles; a partner sees only their own leads, which protects both privacy and commission.</p></div>
+    <div class="rule"><h3>Portable to Airtel</h3><p>Containers, PostgreSQL and infrastructure as code, so the same system can move to Airtel Cloud, Airtel IQ and Airtel Payments Bank.</p></div>
   </div>
 </section>
 
@@ -434,11 +704,18 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
       <tr><td>API, events, orders, KYC lookups, consent register</td><td><span class="pill live">Running</span></td><td>Container Apps (Central India), scales to zero when idle</td></tr>
       <tr><td>PostgreSQL</td><td><span class="pill live">Running</span></td><td>India South Central; the smallest size was not offered in Central India on this subscription</td></tr>
       <tr><td>Document storage with auto-delete</td><td><span class="pill live">Running</span></td><td>API ready; uploading from the app is the next step</td></tr>
-      <tr><td>AI advisor on the server</td><td><span class="pill plan">Key needed</span></td><td>Code ready for Gemini or Azure OpenAI; keyword reader answers until a key is set</td></tr>
-      <tr><td>Azure Web PubSub</td><td><span class="pill plan">Planned</span></td><td>Lets the live feed run across many API copies</td></tr>
-      <tr><td>Service Bus, Redis, Key Vault</td><td><span class="pill plan">Planned</span></td><td>Queued WhatsApp and payment messages, OTP rate limits, secrets with managed identity</td></tr>
-      <tr><td>Staff sign-in (Entra ID)</td><td><span class="pill plan">Planned</span></td><td>Staff endpoints are open in the demo</td></tr>
-      <tr><td>Android app, Razorpay, WhatsApp, push</td><td><span class="pill plan">Planned</span></td><td>Same API; the app is packaged from the same code</td></tr>
+      <tr><td>Budget alerts, logs, infrastructure as code</td><td><span class="pill live">Running</span></td><td>Alerts at ₹500, ₹2,000, ₹5,000; Bicep recreates everything</td></tr>
+      <tr><td>AI advisor on the server</td><td><span class="pill plan">30 Nov</span></td><td>Code ready for Gemini or Azure OpenAI; keyword reader answers until a key is set</td></tr>
+      <tr><td>Advisor upgrade (rules engine on server, segments, per site)</td><td><span class="pill plan">30 Nov</span></td><td>With 15 judge-style scenarios as tests</td></tr>
+      <tr><td>Android app</td><td><span class="pill plan">30 Nov</span></td><td>Camera, voice, push, back button, splash, App Links</td></tr>
+      <tr><td>Razorpay test payments, WhatsApp updates, push</td><td><span class="pill plan">30 Nov</span></td><td>Through Service Bus and a notification worker</td></tr>
+      <tr><td>Tracking page and photo upload from the app</td><td><span class="pill plan">30 Nov</span></td><td>Uses the running tracking and upload-link endpoints</td></tr>
+      <tr><td>Web PubSub, Redis, Key Vault, Front Door, Document Intelligence</td><td><span class="pill plan">30 Nov</span></td><td>Many API copies, OTP limits, secrets, edge protection, OCR fallback</td></tr>
+      <tr><td>Staff and partner sign-in with roles</td><td><span class="pill plan">30 Nov</span></td><td>Staff endpoints are open in the demo until then</td></tr>
+      <tr><td>Lead score with lead source</td><td><span class="pill plan">30 Nov</span></td><td>Lead source is one of the strongest signals; the app model lacks it today</td></tr>
+      <tr><td>Privacy wording</td><td><span class="pill plan">30 Nov</span></td><td>Consent screen promises encryption: now true for stored photos; privacy note gains a line on AI and voice</td></tr>
+      <tr><td>Event Hubs, Data Lake, monthly retraining, second region</td><td><span class="pill plan">Rollout</span></td><td>Analytics at scale and disaster recovery</td></tr>
+      <tr><td>Airtel Cloud, Airtel IQ, Airtel Payments Bank, GSP, DigiLocker, eSign, Play Store</td><td><span class="pill plan">Rollout</span></td><td>Same design, Airtel's own services</td></tr>
     </tbody>
   </table></div>
 </section>
