@@ -1,0 +1,447 @@
+<title>Accel Biz LLD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; each diagram sits in its own scrollable figure, tables below. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --panel: #eef0f4; --fg: #15181e; --muted: #5a6170;
+  --line: #c9ced8; --accent: #d1121b; --accent-soft: #fbe6e7; --ok: #1f7a4d; --warn: #9a5b00;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #101217; --surface: #181b22; --panel: #1f232c; --fg: #e7e9ee; --muted: #9ba2af;
+  --line: #3a404c; --accent: #ff545a; --accent-soft: #3b1618; --ok: #5ccf94; --warn: #f0b45a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #101217; --surface: #181b22; --panel: #1f232c; --fg: #e7e9ee; --muted: #9ba2af;
+  --line: #3a404c; --accent: #ff545a; --accent-soft: #3b1618; --ok: #5ccf94; --warn: #f0b45a; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--f-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.01em; }
+h2 { font-size: 22px; margin-top: 8px; }
+.eyebrow { font: 600 12px/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lede { max-width: 68ch; color: var(--muted); margin: 12px 0 0; }
+header { display: grid; gap: 10px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chip { font: 500 12.5px/1 var(--f-body); padding: 7px 10px; border-radius: 999px; background: var(--panel); color: var(--fg); }
+.chip b { color: var(--accent); font-weight: 600; }
+section { display: grid; gap: 14px; padding-top: 40px; }
+section > p { max-width: 70ch; margin: 0; color: var(--muted); }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.scroll { overflow-x: auto; padding: 16px; }
+.scroll svg { display: block; min-width: 860px; width: 100%; height: auto; }
+figcaption { padding: 12px 16px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; max-width: 90ch; }
+figcaption b { color: var(--fg); font-weight: 600; }
+
+/* diagram parts, styled from the page so both themes work */
+.dg { color: var(--fg); font-family: var(--f-body); }
+.dg .grp { fill: var(--panel); stroke: var(--line); }
+.dg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.dg .box.acc { stroke: var(--accent); stroke-width: 1.6; fill: var(--accent-soft); }
+.dg .box.dash { stroke-dasharray: 5 4; }
+.dg .t { fill: var(--fg); font-size: 12.5px; }
+.dg .tb { fill: var(--fg); font-size: 13px; font-weight: 600; font-family: var(--f-display); }
+.dg .tm { fill: var(--muted); font-size: 11.5px; }
+.dg .tl { fill: var(--muted); font-size: 10.5px; letter-spacing: .08em; font-weight: 600; }
+.dg .mono { font-family: var(--f-mono); font-size: 11.5px; fill: var(--fg); }
+.dg .lbl { fill: var(--fg); font-size: 11.5px; }
+.dg .lbl.acc { fill: var(--accent); font-weight: 600; }
+.dg .e { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+.dg .e.acc { stroke: var(--accent); stroke-width: 1.8; }
+.dg .e.ret { stroke-dasharray: 5 4; }
+.dg .life { stroke: var(--line); stroke-dasharray: 4 4; stroke-width: 1.2; }
+.dg .ah { fill: var(--fg); }
+.dg .ah.acc { fill: var(--accent); }
+.dg .div { stroke: var(--line); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px/1.3 var(--f-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--panel); }
+tr:last-child td { border-bottom: 0; }
+td code, p code, li code { font-family: var(--f-mono); font-size: 12.5px; background: var(--panel); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.pill { display: inline-block; font: 600 11.5px/1 var(--f-body); padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
+.live { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.plan { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.who { color: var(--muted); white-space: nowrap; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; min-width: 0; }
+.rule h3 { font-size: 15px; }
+.rule p { margin: 0; color: var(--muted); font-size: 14px; }
+footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Low-level design · Team Nebula, VIT</span>
+  <h1>Accel Biz: how it works inside</h1>
+  <p class="lede">The customer app, the company console and the API, as built and running on Azure on 26 November 2026. Each figure shows one mechanism: which code talks to which, what is stored where, and what happens step by step when an owner orders or gives consent.</p>
+  <div class="meta">
+    <span class="chip"><b>Frontend</b> HTML, CSS, JavaScript · web link + Android</span>
+    <span class="chip"><b>API</b> Python FastAPI · Azure Container Apps</span>
+    <span class="chip"><b>Data</b> PostgreSQL 16 · Blob Storage</span>
+    <span class="chip"><b>Tests</b> 17 API · 12/12 applicants · 50/50 KYC images</span>
+  </div>
+</header>
+
+<section id="modules">
+  <span class="eyebrow">Figure 1</span>
+  <h2>Modules and how they call each other</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1120 580" role="img" aria-label="Module diagram: the customer app sends advisor text and batched journey events to the API; the console sends assign and resolve events and receives every new event over a WebSocket; inside the API, routers call services that write to PostgreSQL in one transaction, mask text sent to the AI service, and create upload links for Blob Storage.">
+      <defs>
+        <marker id="m1" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="m1a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah acc" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <!-- customer app -->
+      <rect class="grp" x="10" y="28" width="280" height="282" rx="10"/>
+      <text class="tb" x="26" y="54">Customer app</text>
+      <text class="tm" x="26" y="72">web link + Android, one codebase</text>
+      <rect class="box" x="28" y="84" width="244" height="36" rx="6"/><text class="t" x="40" y="107">Screens: advise, price, pay, track</text>
+      <rect class="box" x="28" y="128" width="244" height="36" rx="6"/><text class="t" x="40" y="151">On-device OCR + 8 KYC checks</text>
+      <rect class="box" x="28" y="172" width="244" height="36" rx="6"/><text class="t" x="40" y="195">logEvent() masks GSTIN, Udyam</text>
+      <rect class="box acc" x="28" y="216" width="244" height="36" rx="6"/><text class="t" x="40" y="239">Outbox in browser · retries</text>
+      <rect class="box" x="28" y="260" width="244" height="36" rx="6"/><text class="t" x="40" y="283">Tracking token kept per case</text>
+
+      <!-- console -->
+      <rect class="grp" x="10" y="330" width="280" height="188" rx="10"/>
+      <text class="tb" x="26" y="356">Company console</text>
+      <rect class="box" x="28" y="366" width="244" height="36" rx="6"/><text class="t" x="40" y="389">Live journeys · hand-offs · funnel</text>
+      <rect class="box" x="28" y="410" width="244" height="36" rx="6"/><text class="t" x="40" y="433">writeEvent(): assign, resolve</text>
+      <rect class="box" x="28" y="464" width="244" height="36" rx="6"/><text class="t" x="40" y="487">Live listener · merges feed</text>
+
+      <!-- API -->
+      <rect class="grp" x="420" y="28" width="300" height="532" rx="10"/>
+      <text class="tb" x="436" y="54">Accel Biz API</text>
+      <text class="tm" x="436" y="72">FastAPI · Container Apps, Central India</text>
+      <rect class="box" x="438" y="84" width="264" height="36" rx="6"/><text class="t" x="450" y="107">journey: advisor · consents · uploads</text>
+      <rect class="box" x="438" y="128" width="264" height="36" rx="6"/><text class="t" x="450" y="151">reference: catalogue · GSTIN · Udyam</text>
+      <rect class="box" x="438" y="172" width="264" height="36" rx="6"/><text class="t" x="450" y="195">orders: track · advance status</text>
+      <rect class="box acc" x="438" y="216" width="264" height="36" rx="6"/><text class="t" x="450" y="239">events: POST · GET · WebSocket</text>
+      <text class="tl" x="438" y="279">SERVICES</text>
+      <rect class="box acc" x="438" y="288" width="264" height="36" rx="6"/><text class="t" x="450" y="311">journeys.apply_event()</text>
+      <rect class="box" x="438" y="332" width="264" height="36" rx="6"/><text class="t" x="450" y="355">privacy: mask phone, IDs, tax nos.</text>
+      <rect class="box" x="438" y="376" width="264" height="36" rx="6"/><text class="t" x="450" y="399">advisor: AI or keyword reader</text>
+      <rect class="box" x="438" y="420" width="264" height="36" rx="6"/><text class="t" x="450" y="443">storage: upload links · delete</text>
+      <rect class="box" x="438" y="464" width="264" height="36" rx="6"/><text class="t" x="450" y="487">realtime hub (in memory)</text>
+      <rect class="box" x="438" y="508" width="264" height="36" rx="6"/><text class="t" x="450" y="531">security: staff check</text>
+      <path class="e acc" d="M640,252 V286" marker-end="url(#m1a)"/>
+      <text class="lbl acc" x="632" y="275" text-anchor="end">one transaction</text>
+
+      <!-- data and services -->
+      <rect class="box" x="830" y="28" width="280" height="302" rx="8"/>
+      <text class="tb" x="846" y="54">PostgreSQL 16</text>
+      <text class="tm" x="846" y="72">Hyderabad (India South Central)</text>
+      <text class="mono" x="846" y="100">leads</text>
+      <text class="mono" x="846" y="120">events</text>
+      <text class="mono" x="846" y="140">consents</text>
+      <text class="mono" x="846" y="160">orders</text>
+      <text class="mono" x="846" y="180">documents</text>
+      <line class="div" x1="846" y1="194" x2="1094" y2="194"/>
+      <text class="mono" x="846" y="216">products</text>
+      <text class="mono" x="846" y="236">gstin_registry</text>
+      <text class="mono" x="846" y="256">udyam_registry</text>
+      <text class="tm" x="846" y="314">Burstable B1ms · SSL required</text>
+
+      <rect class="box dash" x="830" y="354" width="280" height="66" rx="8"/>
+      <text class="tb" x="846" y="380">AI service</text>
+      <text class="tm" x="846" y="400">Gemini / Azure OpenAI · key on server</text>
+      <rect class="box" x="830" y="430" width="280" height="66" rx="8"/>
+      <text class="tb" x="846" y="456">Blob Storage · kyc-documents</text>
+      <text class="tm" x="846" y="476">private · encrypted · 90-day delete</text>
+      <rect class="box" x="830" y="510" width="280" height="50" rx="8"/>
+      <text class="tb" x="846" y="540">Log Analytics</text>
+      <text class="tm" x="960" y="540">capped 0.2 GB/day</text>
+
+      <!-- edges: app and console to API -->
+      <path class="e" d="M272,102 H436" marker-end="url(#m1)"/>
+      <text class="lbl" x="354" y="95" text-anchor="middle">POST /advisor/read</text>
+      <path class="e acc" d="M272,234 H436" marker-end="url(#m1a)"/>
+      <text class="lbl acc" x="354" y="227" text-anchor="middle">POST /events · batched</text>
+      <path class="e" d="M272,428 H320 V246 H436" marker-end="url(#m1)"/>
+      <text class="lbl" x="328" y="340">assign · resolve</text>
+      <path class="e acc" d="M436,482 H274" marker-end="url(#m1a)"/>
+      <text class="lbl acc" x="354" y="475" text-anchor="middle">WebSocket · new events</text>
+
+      <!-- edges: API to data -->
+      <path class="e" d="M702,146 H828" marker-end="url(#m1)"/>
+      <text class="lbl" x="765" y="139" text-anchor="middle">lookups</text>
+      <path class="e acc" d="M702,306 H828" marker-end="url(#m1a)"/>
+      <text class="lbl acc" x="765" y="299" text-anchor="middle">insert · update</text>
+      <path class="e ret" d="M702,394 H828" marker-end="url(#m1)"/>
+      <text class="lbl" x="765" y="387" text-anchor="middle">masked text</text>
+      <path class="e" d="M702,438 H828" marker-end="url(#m1)"/>
+      <text class="lbl" x="765" y="431" text-anchor="middle">link · delete</text>
+      <path class="e" d="M702,526 H828" marker-end="url(#m1)"/>
+      <text class="lbl" x="765" y="519" text-anchor="middle">logs</text>
+    </svg>
+    </div>
+    <figcaption><b>Red marks the path every journey takes:</b> the app writes each event to an outbox in the browser, sends it in batches, and the API saves it and updates the business records in one database transaction before telling every open console over a WebSocket. Routers only check input; the work lives in services. The AI box is dashed because no AI key is set on Azure yet, so the keyword reader answers.</figcaption>
+  </figure>
+</section>
+
+<section id="data">
+  <span class="eyebrow">Figure 2</span>
+  <h2>Database tables</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1040 470" role="img" aria-label="Database diagram: every journey table (events, consents, orders, documents) belongs to one lead by case_id; the reference tables from the case pack are only looked up and are not linked to journeys.">
+      <!-- events -->
+      <rect class="box" x="20" y="20" width="290" height="190" rx="8"/>
+      <rect class="grp" x="20.5" y="20.5" width="289" height="30" rx="8"/>
+      <text class="tb" x="34" y="41">events</text><text class="tm" x="296" y="41" text-anchor="end">the shared journey log</text>
+      <text class="mono" x="34" y="72">id  PK (set by the app)</text>
+      <text class="mono" x="34" y="92">ts  indexed</text>
+      <text class="mono" x="34" y="112">case_id → leads</text>
+      <text class="mono" x="34" y="132">type  indexed</text>
+      <text class="mono" x="34" y="152">lang · advisor_mode</text>
+      <text class="mono" x="34" y="172">data  JSON, IDs masked</text>
+      <text class="mono" x="34" y="192">received_at</text>
+      <!-- consents -->
+      <rect class="box" x="20" y="240" width="290" height="190" rx="8"/>
+      <rect class="grp" x="20.5" y="240.5" width="289" height="30" rx="8"/>
+      <text class="tb" x="34" y="261">consents</text><text class="tm" x="296" y="261" text-anchor="end">DPDP register</text>
+      <text class="mono" x="34" y="292">id  PK</text>
+      <text class="mono" x="34" y="312">case_id → leads</text>
+      <text class="mono" x="34" y="332">action  given | withdrawn</text>
+      <text class="mono" x="34" y="352">purpose</text>
+      <text class="mono" x="34" y="372">notice_version</text>
+      <text class="mono" x="34" y="392">language</text>
+      <text class="mono" x="34" y="412">ts</text>
+      <!-- leads -->
+      <rect class="box acc" x="395" y="110" width="250" height="190" rx="8"/>
+      <text class="tb" x="409" y="131">leads</text><text class="tm" x="631" y="131" text-anchor="end">one per journey</text>
+      <line class="div" x1="395" y1="141" x2="645" y2="141"/>
+      <text class="mono" x="409" y="162">case_id  PK</text>
+      <text class="mono" x="409" y="182">business · city · staff</text>
+      <text class="mono" x="409" y="202">lead_score · lead_tier</text>
+      <text class="mono" x="409" y="222">stage</text>
+      <text class="tm" x="409" y="242">started → advised → priced →</text>
+      <text class="tm" x="409" y="258">consented → verified → ordered</text>
+      <text class="mono" x="409" y="282">first_seen · last_seen</text>
+      <!-- orders -->
+      <rect class="box" x="730" y="20" width="290" height="210" rx="8"/>
+      <rect class="grp" x="730.5" y="20.5" width="289" height="30" rx="8"/>
+      <text class="tb" x="744" y="41">orders</text><text class="tm" x="1006" y="41" text-anchor="end">one open order per case</text>
+      <text class="mono" x="744" y="72">id  PK</text>
+      <text class="mono" x="744" y="92">tracking_token  UNIQUE, random</text>
+      <text class="mono" x="744" y="112">case_id → leads</text>
+      <text class="mono" x="744" y="132">bundle · monthly_price</text>
+      <text class="mono" x="744" y="152">install_slot</text>
+      <text class="mono" x="744" y="172">status</text>
+      <text class="mono" x="744" y="192">history  JSON (status, time)</text>
+      <text class="mono" x="744" y="212">created_at · updated_at</text>
+      <!-- documents -->
+      <rect class="box" x="730" y="260" width="290" height="150" rx="8"/>
+      <rect class="grp" x="730.5" y="260.5" width="289" height="30" rx="8"/>
+      <text class="tb" x="744" y="281">documents</text><text class="tm" x="1006" y="281" text-anchor="end">where each photo is</text>
+      <text class="mono" x="744" y="312">id  PK</text>
+      <text class="mono" x="744" y="332">case_id → leads</text>
+      <text class="mono" x="744" y="352">doc_type  gst|udyam|id|bill</text>
+      <text class="mono" x="744" y="372">blob_name  case_id/…jpg</text>
+      <text class="mono" x="744" y="392">created_at</text>
+      <!-- relations -->
+      <path class="e" d="M310,115 H352 V180 H395"/>
+      <text class="lbl" x="318" y="108">many</text><text class="lbl" x="381" y="173">1</text>
+      <path class="e" d="M310,335 H352 V250 H395"/>
+      <text class="lbl" x="318" y="328">many</text><text class="lbl" x="381" y="243">1</text>
+      <path class="e" d="M730,115 H688 V180 H645"/>
+      <text class="lbl" x="722" y="108" text-anchor="end">many</text><text class="lbl" x="652" y="173">1</text>
+      <path class="e" d="M730,335 H688 V250 H645"/>
+      <text class="lbl" x="722" y="328" text-anchor="end">many</text><text class="lbl" x="652" y="243">1</text>
+      <!-- reference -->
+      <rect class="box dash" x="365" y="340" width="310" height="110" rx="8"/>
+      <text class="tb" x="381" y="364">Reference data (case pack)</text>
+      <text class="mono" x="381" y="390">products  25</text>
+      <text class="mono" x="381" y="410">gstin_registry  3,534</text>
+      <text class="mono" x="381" y="430">udyam_registry  2,723</text>
+      <text class="tm" x="659" y="430" text-anchor="end">lookups only</text>
+    </svg>
+    </div>
+    <figcaption><b>Full GSTIN, Udyam and ID numbers never sit next to a customer's journey.</b> They exist only in the registry tables, which stand in for the government lookups; event data is masked by the app and again by the API. An event's id is its primary key, so an event sent twice is saved once.</figcaption>
+  </figure>
+</section>
+
+<section id="order-flow">
+  <span class="eyebrow">Figure 3</span>
+  <h2>Step by step: an owner places an order</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1040 500" role="img" aria-label="Sequence: the app logs order_placed into its outbox, the outbox posts it to the API, the API skips known ids and masks identifiers, apply_event updates the lead and creates the order with a random tracking token, everything commits in one transaction, the hub pushes the event to the console, and the API returns the tracking token to the app.">
+      <defs><marker id="m3" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="m3a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <g>
+        <rect class="box" x="10" y="14" width="120" height="36" rx="6"/><text class="tb" x="70" y="37" text-anchor="middle">App screen</text>
+        <rect class="box acc" x="140" y="14" width="120" height="36" rx="6"/><text class="tb" x="200" y="37" text-anchor="middle">Outbox</text>
+        <rect class="box" x="285" y="14" width="120" height="36" rx="6"/><text class="tb" x="345" y="37" text-anchor="middle">events API</text>
+        <rect class="box" x="435" y="14" width="120" height="36" rx="6"/><text class="tb" x="495" y="37" text-anchor="middle">apply_event</text>
+        <rect class="box" x="585" y="14" width="120" height="36" rx="6"/><text class="tb" x="645" y="37" text-anchor="middle">PostgreSQL</text>
+        <rect class="box" x="740" y="14" width="120" height="36" rx="6"/><text class="tb" x="800" y="37" text-anchor="middle">Live hub</text>
+        <rect class="box" x="895" y="14" width="120" height="36" rx="6"/><text class="tb" x="955" y="37" text-anchor="middle">Console</text>
+      </g>
+      <path class="life" d="M70,50 V490 M200,50 V490 M345,50 V490 M495,50 V490 M645,50 V490 M800,50 V490 M955,50 V490"/>
+
+      <path class="e" d="M70,92 H198" marker-end="url(#m3)"/><text class="lbl" x="135" y="85" text-anchor="middle">logEvent(order_placed)</text>
+      <path class="e acc" d="M200,130 H343" marker-end="url(#m3a)"/><text class="lbl acc" x="272" y="123" text-anchor="middle">POST /api/events</text>
+      <path class="e" d="M345,152 H375 V176 H347" marker-end="url(#m3)"/><text class="lbl" x="338" y="170" text-anchor="end">skip known ids · mask</text>
+      <path class="e" d="M345,210 H493" marker-end="url(#m3)"/><text class="lbl" x="420" y="203" text-anchor="middle">apply_event()</text>
+      <path class="e" d="M495,248 H643" marker-end="url(#m3)"/><text class="lbl" x="570" y="241" text-anchor="middle">lead stage = ordered</text>
+      <path class="e" d="M495,286 H643" marker-end="url(#m3)"/><text class="lbl" x="570" y="279" text-anchor="middle">insert order + random token</text>
+      <path class="e acc" d="M345,324 H643" marker-end="url(#m3a)"/><text class="lbl acc" x="420" y="317" text-anchor="middle">commit, one transaction</text>
+      <path class="e" d="M345,366 H798" marker-end="url(#m3)"/><text class="lbl" x="575" y="359" text-anchor="middle">broadcast(event)</text>
+      <path class="e acc" d="M800,404 H953" marker-end="url(#m3a)"/><text class="lbl acc" x="877" y="397" text-anchor="middle">WebSocket: "Ordered"</text>
+      <path class="e ret" d="M345,442 H202" marker-end="url(#m3)"/><text class="lbl" x="272" y="435" text-anchor="middle">200 · trackingToken</text>
+      <path class="e ret" d="M200,476 H72" marker-end="url(#m3)"/><text class="lbl" x="135" y="469" text-anchor="middle">drop sent · keep token</text>
+    </svg>
+    </div>
+    <figcaption><b>No event is lost and none is counted twice.</b> If the phone is offline or the API is down, the event stays in the outbox and is retried with growing gaps (1 s up to 30 s, plus a 15-second safety check). The API skips ids it already has, and the order, the lead's stage and the event are saved together or not at all.</figcaption>
+  </figure>
+</section>
+
+<section id="consent-flow">
+  <span class="eyebrow">Figure 4</span>
+  <h2>Step by step: consent, documents and withdrawal</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1040 440" role="img" aria-label="Sequence: consent_given is recorded; an upload link is issued only if the latest consent is given; the photo goes straight to Blob Storage; consent_withdrawn deletes every photo of the case and its document rows and records the withdrawal.">
+      <defs><marker id="m4" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="m4a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="box" x="40" y="14" width="140" height="36" rx="6"/><text class="tb" x="110" y="37" text-anchor="middle">Owner's app</text>
+      <rect class="box" x="310" y="14" width="140" height="36" rx="6"/><text class="tb" x="380" y="37" text-anchor="middle">journey API</text>
+      <rect class="box" x="590" y="14" width="140" height="36" rx="6"/><text class="tb" x="660" y="37" text-anchor="middle">PostgreSQL</text>
+      <rect class="box" x="850" y="14" width="140" height="36" rx="6"/><text class="tb" x="920" y="37" text-anchor="middle">Blob Storage</text>
+      <path class="life" d="M110,50 V430 M380,50 V430 M660,50 V430 M920,50 V430"/>
+
+      <path class="e" d="M110,90 H378" marker-end="url(#m4)"/><text class="lbl" x="245" y="83" text-anchor="middle">event consent_given</text>
+      <path class="e" d="M380,124 H658" marker-end="url(#m4)"/><text class="lbl" x="520" y="117" text-anchor="middle">insert consent: given, notice v1, language</text>
+      <path class="e" d="M110,168 H378" marker-end="url(#m4)"/><text class="lbl" x="245" y="161" text-anchor="middle">POST /documents/upload-url</text>
+      <path class="e acc" d="M380,202 H658" marker-end="url(#m4a)"/><text class="lbl acc" x="520" y="195" text-anchor="middle">is the latest consent "given"?</text>
+      <path class="e ret" d="M380,240 H112" marker-end="url(#m4)"/><text class="lbl" x="245" y="233" text-anchor="middle">10-min write-only link · else 409</text>
+      <path class="e ret" d="M110,278 H918" marker-end="url(#m4)"/><text class="lbl" x="515" y="271" text-anchor="middle">PUT photo straight to storage (API ready; app upload is the next step)</text>
+      <path class="e" d="M110,322 H378" marker-end="url(#m4)"/><text class="lbl" x="245" y="315" text-anchor="middle">event consent_withdrawn</text>
+      <path class="e acc" d="M380,360 H918" marker-end="url(#m4a)"/><text class="lbl acc" x="650" y="353" text-anchor="middle">delete every photo under case_id/</text>
+      <path class="e" d="M380,404 H658" marker-end="url(#m4)"/><text class="lbl" x="520" y="397" text-anchor="middle">delete document rows · insert consent: withdrawn</text>
+    </svg>
+    </div>
+    <figcaption><b>Consent comes before any document, and withdrawing it deletes the photos.</b> Upload links last 10 minutes and can only write one file. Photos go from the phone to private storage without passing through the API; storage also deletes any photo older than 90 days on its own. The withdrawal path was tested end to end with real storage.</figcaption>
+  </figure>
+</section>
+
+<section id="advisor">
+  <span class="eyebrow">Figure 5</span>
+  <h2>The advisor: AI for language, rules for money</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1100 230" role="img" aria-label="Advisor flow: the owner's words are masked, read by the AI if a key is set on the server or by the keyword reader otherwise, turned into four answers, and the rules engine picks the bundle and price.">
+      <defs><marker id="m5" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="box" x="10" y="84" width="160" height="60" rx="8"/><text class="t" x="90" y="110" text-anchor="middle">Owner's words</text><text class="tm" x="90" y="128" text-anchor="middle">typed or spoken</text>
+      <rect class="box" x="200" y="84" width="180" height="60" rx="8"/><text class="t" x="290" y="110" text-anchor="middle">Mask before sending</text><text class="tm" x="290" y="128" text-anchor="middle">phone · GSTIN · Aadhaar · PAN</text>
+      <polygon class="box" points="480,64 560,114 480,164 400,114"/><text class="t" x="480" y="111" text-anchor="middle">AI key on</text><text class="t" x="480" y="127" text-anchor="middle">server?</text>
+      <rect class="box" x="600" y="20" width="180" height="60" rx="8"/><text class="t" x="690" y="46" text-anchor="middle">AI reads it</text><text class="tm" x="690" y="64" text-anchor="middle">JSON: q0–q3 + reply</text>
+      <rect class="box" x="600" y="148" width="180" height="60" rx="8"/><text class="t" x="690" y="174" text-anchor="middle">Keyword reader</text><text class="tm" x="690" y="192" text-anchor="middle">offline, never fails</text>
+      <rect class="box" x="810" y="84" width="130" height="60" rx="8"/><text class="t" x="875" y="110" text-anchor="middle">Four answers</text><text class="tm" x="875" y="128" text-anchor="middle">type · staff · SIMs · GST</text>
+      <rect class="box acc" x="960" y="84" width="130" height="60" rx="8"/><text class="t" x="1025" y="110" text-anchor="middle">Rules engine</text><text class="tm" x="1025" y="128" text-anchor="middle">bundle + price</text>
+
+      <path class="e" d="M170,114 H198" marker-end="url(#m5)"/>
+      <path class="e" d="M380,114 H398" marker-end="url(#m5)"/>
+      <path class="e" d="M480,64 V50 H598" marker-end="url(#m5)"/><text class="lbl" x="490" y="42">yes</text>
+      <path class="e" d="M480,164 V178 H598" marker-end="url(#m5)"/><text class="lbl" x="490" y="198">no</text>
+      <path class="e ret" d="M690,80 V146" marker-end="url(#m5)"/><text class="lbl" x="698" y="118">failed or invalid</text>
+      <path class="e" d="M780,50 H795 V104 H808" marker-end="url(#m5)"/>
+      <path class="e" d="M780,178 H795 V124 H808" marker-end="url(#m5)"/>
+      <path class="e" d="M940,114 H958" marker-end="url(#m5)"/>
+    </svg>
+    </div>
+    <figcaption><b>The AI never names a product or a price.</b> It only turns the owner's words into four answers; the rules engine applies the catalogue (city tier, staff, sites, GST needed, product dependencies) and sets the price. Today that rules engine runs in the app (<code>plan()</code>); moving it to the API with segment-aware bundles is the next advisor upgrade.</figcaption>
+  </figure>
+</section>
+
+<section id="orders">
+  <span class="eyebrow">Figure 6</span>
+  <h2>Order status</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="dg" viewBox="0 0 1040 110" role="img" aria-label="Order status moves one step at a time: placed, documents approved, installation booked, engineer on the way, live.">
+      <defs><marker id="m6" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="box acc" x="10" y="34" width="180" height="44" rx="22"/><text class="t" x="100" y="61" text-anchor="middle">placed</text>
+      <rect class="box" x="220" y="34" width="180" height="44" rx="22"/><text class="t" x="310" y="61" text-anchor="middle">docs_approved</text>
+      <rect class="box" x="430" y="34" width="180" height="44" rx="22"/><text class="t" x="520" y="61" text-anchor="middle">install_booked</text>
+      <rect class="box" x="640" y="34" width="180" height="44" rx="22"/><text class="t" x="730" y="61" text-anchor="middle">engineer_on_way</text>
+      <rect class="box" x="850" y="34" width="180" height="44" rx="22"/><text class="t" x="940" y="61" text-anchor="middle">live</text>
+      <path class="e" d="M190,56 H218" marker-end="url(#m6)"/><path class="e" d="M400,56 H428" marker-end="url(#m6)"/>
+      <path class="e" d="M610,56 H638" marker-end="url(#m6)"/><path class="e" d="M820,56 H848" marker-end="url(#m6)"/>
+      <text class="tm" x="100" y="22" text-anchor="middle">created by order_placed</text>
+      <text class="tm" x="625" y="100" text-anchor="middle">each step: POST /api/orders/{token}/advance → saves history → sends order_status to the console</text>
+    </svg>
+    </div>
+    <figcaption><b>The owner checks this on a private link instead of calling support.</b> <code>GET /api/track/{token}</code> returns the bundle, price, install date and the five steps with their times, and nothing personal. Moving past <code>live</code> returns 409.</figcaption>
+  </figure>
+</section>
+
+<section id="api">
+  <span class="eyebrow">Interfaces</span>
+  <h2>API endpoints</h2>
+  <p>All under <code>/api</code>. Interactive documentation is generated from the code at <code>/docs</code> on the API address.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Endpoint</th><th>Used by</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST /events</code></td><td class="who">App, console</td><td>Saves one event or up to 200; skips ids it already has; rejects data over 8 KB; updates lead, consent and order records; pushes each new event live.</td></tr>
+      <tr><td><code>GET /events</code></td><td class="who">Console</td><td>Newest events, optionally after a time or for one case. Used to fill the console on load.</td></tr>
+      <tr><td><code>WS /events/stream</code></td><td class="who">Console</td><td>Live feed: <code>{kind: "event"}</code> for each new event, <code>{kind: "reset"}</code> after a demo reset.</td></tr>
+      <tr><td><code>DELETE /events</code></td><td class="who">Staff</td><td>Demo reset: clears journeys, consents, orders and photos. Can be switched off.</td></tr>
+      <tr><td><code>POST /advisor/read</code></td><td class="who">App</td><td>Owner's sentence in, four answers plus a reply out; says whether AI or the keyword reader answered.</td></tr>
+      <tr><td><code>GET /catalogue</code></td><td class="who">App</td><td>The 25 products with prices and eligibility rules.</td></tr>
+      <tr><td><code>GET /kyc/gstin/{gstin}</code></td><td class="who">App</td><td>Format, checksum, found, active, legal name and status (including cancelled and suspended).</td></tr>
+      <tr><td><code>GET /kyc/udyam/{number}</code></td><td class="who">App</td><td>Found, enterprise name, type, activity and place.</td></tr>
+      <tr><td><code>POST /documents/upload-url</code></td><td class="who">App</td><td>10-minute write-only upload link for one photo; 409 without active consent.</td></tr>
+      <tr><td><code>GET /consents</code></td><td class="who">Staff</td><td>The consent register, newest first, optionally for one case.</td></tr>
+      <tr><td><code>GET /track/{token}</code></td><td class="who">Owner</td><td>Order status for the private tracking link.</td></tr>
+      <tr><td><code>POST /orders/{token}/advance</code></td><td class="who">Staff</td><td>Moves the order one step and notifies the console.</td></tr>
+      <tr><td><code>GET /orders</code></td><td class="who">Staff</td><td>Recent orders with their status.</td></tr>
+      <tr><td><code>GET /metrics/funnel</code></td><td class="who">Staff</td><td>How many journeys reached each stage: the live version of the case's funnel.</td></tr>
+      <tr><td><code>GET /health</code></td><td class="who">Azure, app</td><td>Database, live feed, AI mode and storage status.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="decisions">
+  <span class="eyebrow">Design choices</span>
+  <h2>Why it is built this way</h2>
+  <div class="rules">
+    <div class="rule"><h3>Events are idempotent</h3><p>The event id is the primary key, so retries from a weak phone network never double-count a step or create a second order.</p></div>
+    <div class="rule"><h3>Outbox on the phone</h3><p>Events are kept in the browser until the API confirms them, so a dropped connection delays the console but loses nothing.</p></div>
+    <div class="rule"><h3>One transaction per batch</h3><p>The event, the lead's stage, the consent record and the order are saved together, so the log and the records always agree.</p></div>
+    <div class="rule"><h3>Masked twice</h3><p>Identifiers are masked in the app and again in the API; text sent to the AI also loses phone, Aadhaar and PAN numbers.</p></div>
+    <div class="rule"><h3>Consent-gated storage</h3><p>No upload link without consent; withdrawal deletes the photos; storage deletes old photos by itself after 90 days.</p></div>
+    <div class="rule"><h3>Stateless API</h3><p>Requests keep nothing in memory, so Container Apps can add copies. The one exception is the live hub, which is why the app is capped at one copy until Azure Web PubSub replaces it.</p></div>
+  </div>
+</section>
+
+<section id="status">
+  <span class="eyebrow">Status</span>
+  <h2>Running today and planned next</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Web app and console</td><td><span class="pill live">Running</span></td><td>Azure Static Web Apps</td></tr>
+      <tr><td>API, events, orders, KYC lookups, consent register</td><td><span class="pill live">Running</span></td><td>Container Apps (Central India), scales to zero when idle</td></tr>
+      <tr><td>PostgreSQL</td><td><span class="pill live">Running</span></td><td>India South Central; the smallest size was not offered in Central India on this subscription</td></tr>
+      <tr><td>Document storage with auto-delete</td><td><span class="pill live">Running</span></td><td>API ready; uploading from the app is the next step</td></tr>
+      <tr><td>AI advisor on the server</td><td><span class="pill plan">Key needed</span></td><td>Code ready for Gemini or Azure OpenAI; keyword reader answers until a key is set</td></tr>
+      <tr><td>Azure Web PubSub</td><td><span class="pill plan">Planned</span></td><td>Lets the live feed run across many API copies</td></tr>
+      <tr><td>Service Bus, Redis, Key Vault</td><td><span class="pill plan">Planned</span></td><td>Queued WhatsApp and payment messages, OTP rate limits, secrets with managed identity</td></tr>
+      <tr><td>Staff sign-in (Entra ID)</td><td><span class="pill plan">Planned</span></td><td>Staff endpoints are open in the demo</td></tr>
+      <tr><td>Android app, Razorpay, WhatsApp, push</td><td><span class="pill plan">Planned</span></td><td>Same API; the app is packaged from the same code</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>All data is synthetic (Accel Telecom case pack, Airtel Sync 2026). Source: the Accel Biz repository, <code>backend/app</code>, <code>js/backend.js</code>, <code>deploy/main.bicep</code>.</footer>
+</div>
