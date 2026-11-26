@@ -1,0 +1,11 @@
+{
+  "appId": "com.nebula.accelbiz",
+  "appName": "Accel Biz",
+  "webDir": "www",
+  "android": { "allowMixedContent": false, "captureInput": true, "webContentsDebuggingEnabled": true },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1500, "launchAutoHide": true, "backgroundColor": "#E40000", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "backgroundColor": "#E40000", "style": "DARK", "overlaysWebView": false },
+    "LocalNotifications": { "iconColor": "#E40000" }
+  }
+}

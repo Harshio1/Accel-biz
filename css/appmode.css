@@ -1,0 +1,40 @@
+/* Accel Biz phone app mode (Android app, or any page opened with ?app=1).
+   Only the phone screen shows, full screen; the laptop demo panels and the drawn phone frame are hidden.
+   Every rule is under body.app, so the laptop demo is unchanged. */
+body.app { margin: 0 !important; padding: 0 !important; display: block !important; background: #fff !important;
+  min-height: 0 !important; height: 100%; overflow: hidden; overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.app input, body.app textarea { -webkit-user-select: text; user-select: text; }
+body.app > *:not(.dc-main):not(#wrap):not(#mx):not(#ap-home):not(#ap-toast) { display: none !important; }
+body.app .dc-main, body.app .dc-center { display: block !important; padding: 0 !important; margin: 0 !important; gap: 0 !important;
+  grid-template-columns: none !important; height: 100% !important; min-height: 0 !important; width: 100% !important; }
+body.app .dc-left, body.app .dc-right, body.app .dc-top, body.app #side, body.app #accel-sync { display: none !important; }
+body.app #wrap { width: 100vw !important; height: 100dvh !important; position: fixed; inset: 0; }
+body.app #phone { width: 100% !important; height: 100% !important; transform: none !important; padding: 0 !important;
+  border-radius: 0 !important; box-shadow: none !important; background: #fff !important; }
+body.app #scr { border-radius: 0 !important; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body.app #sb { display: none !important; }
+body.app #top { padding-top: 12px; }
+body.app #foot { padding-bottom: 16px; }
+body.app .chip, body.app .btn, body.app .sw, body.app .doc { touch-action: manipulation; }
+
+/* home screen */
+#ap-home { position: fixed; inset: 0; z-index: 20; background: #fff; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  font-family: Arial, Helvetica, sans-serif; color: #1f2937; overflow-y: auto; }
+#ap-home[hidden] { display: none; }
+#ap-home .brand { font-size: 15px; color: #6b7280; }
+#ap-home .brand b { color: #e40000; }
+#ap-home h1 { font-size: 30px; line-height: 1.15; margin: 18px 0 8px; }
+#ap-home h1 span { color: #e40000; }
+#ap-home p { color: #6b7280; font-size: 14.5px; margin: 0 0 22px; line-height: 1.45; }
+#ap-home .go { display: block; width: 100%; border: 0; background: #e40000; color: #fff; font-weight: bold; font-size: 16px;
+  padding: 15px; border-radius: 14px; }
+#ap-home h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #6b7280; margin: 28px 0 10px; }
+#ap-home .list { display: grid; gap: 8px; }
+#ap-home .s { text-align: left; border: 1px solid #e5e7eb; background: #fff; border-radius: 12px; padding: 11px 13px; font-size: 14px; color: #1f2937; }
+#ap-home .s small { display: block; color: #6b7280; font-size: 12px; margin-top: 2px; }
+#ap-home .foot { margin-top: auto; padding-top: 22px; font-size: 11.5px; color: #9ca3af; }
+#ap-toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); transform: translateX(-50%); z-index: 30;
+  background: #1f2937; color: #fff; font: 13px Arial, sans-serif; padding: 8px 14px; border-radius: 18px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#ap-toast.on { opacity: .92; }

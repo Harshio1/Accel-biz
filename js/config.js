@@ -5,6 +5,7 @@
    With no backend the app and console work exactly as before, in this browser only. */
 window.ACCEL_API_AZURE = 'https://accelbiz-api.agreeabletree-7a91b142.centralindia.azurecontainerapps.io';
 window.ACCEL_API_DEFAULT =
-  (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port) ? 'http://localhost:8000'
+  (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? window.ACCEL_API_AZURE  /* Android app */
+  : (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port) ? 'http://localhost:8000'
   : /\.azurestaticapps\.net$/.test(location.hostname) ? window.ACCEL_API_AZURE
   : '';

@@ -83,6 +83,7 @@
   }
 
   function wantSim() {
+    if (window.ACCEL_PAY_SIM) return true;   /* the Android demo app: simulated until Razorpay test mode is wired */
     var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     return !mobile && !/[?&]realpay=1/.test(location.search);
   }
