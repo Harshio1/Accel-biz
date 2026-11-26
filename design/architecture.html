@@ -1,0 +1,165 @@
+<title>Accel Biz Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one slide-shaped (16:9) diagram, read left to right: people, front door, API, data; outside services below. */
+:root {
+  --bg: #f4f5f7; --surface: #ffffff; --panel: #eceef2; --fg: #14171c; --muted: #596070;
+  --line: #c8cdd6; --accent: #d1121b; --accent-soft: #fbe7e8; --ok: #1f7a4d;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1115; --surface: #181b22; --panel: #1e222a; --fg: #e8eaee; --muted: #9ba2ae;
+  --line: #3a404b; --accent: #ff555b; --accent-soft: #3a1618; --ok: #5ccf94; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1115; --surface: #181b22; --panel: #1e222a; --fg: #e8eaee; --muted: #9ba2ae;
+  --line: #3a404b; --accent: #ff555b; --accent-soft: #3a1618; --ok: #5ccf94; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1440px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; min-width: 980px; width: 100%; height: auto; }
+figcaption { padding: 14px 20px 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 20px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+.flows li { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.flows b { color: var(--fg); font-weight: 600; }
+.n { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font: 600 12px/1 var(--f-body); }
+.note { margin: 0; color: var(--muted); font-size: 14px; max-width: 110ch; }
+
+.dg { color: var(--fg); font-family: var(--f-body); }
+.dg .bg { fill: var(--surface); }
+.dg .grp { fill: var(--panel); stroke: var(--line); }
+.dg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.3; }
+.dg .run { stroke: var(--ok); stroke-width: 1.8; }
+.dg .nov { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 7 5; }
+.dg .roll { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 2 4; }
+.dg .h1 { fill: var(--fg); font-family: var(--f-display); font-size: 30px; font-weight: 700; }
+.dg .h2 { fill: var(--muted); font-size: 15px; }
+.dg .col { fill: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .09em; }
+.dg .tt { fill: var(--fg); font-family: var(--f-display); font-size: 16px; font-weight: 600; }
+.dg .ts { fill: var(--muted); font-size: 13px; }
+.dg .lbl { fill: var(--fg); font-size: 13px; font-weight: 500; }
+.dg .e { stroke: var(--fg); stroke-width: 1.6; fill: none; }
+.dg .ah { fill: var(--fg); }
+.dg .badge { fill: var(--accent); }
+.dg .bn { fill: #ffffff; font-size: 12.5px; font-weight: 700; }
+.dg .lg { fill: var(--muted); font-size: 13px; }
+</style>
+
+<div class="wrap">
+<figure>
+  <div class="scroll">
+  <svg class="dg" viewBox="0 0 1600 900" role="img" aria-label="Accel Biz solution architecture. Business owners, partners and Airtel staff reach the system through Azure Front Door and Static Web Apps. One API on Azure Container Apps holds consent, orders, events, payments, the advisor, smart KYC, lead scoring and a notification worker. It stores data in PostgreSQL, Redis and Blob Storage, queues messages in Service Bus and keeps secrets in Key Vault. AI services read the owner's words; Razorpay takes UPI payments; WhatsApp and Firebase send updates; the console gets live updates through Web PubSub. At rollout the same design runs on Airtel Cloud, Airtel IQ and Airtel Payments Bank.">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+    <rect class="bg" x="0" y="0" width="1600" height="900"/>
+
+    <!-- title and legend -->
+    <text class="h1" x="40" y="58">Accel Biz · solution architecture</text>
+    <text class="h2" x="40" y="86">One app for small businesses to get advice, a price, verified documents, payment and tracking, on a phone, in their language</text>
+    <rect class="box run" x="1176" y="40" width="30" height="16" rx="4"/><text class="lg" x="1214" y="53">Running on Azure now</text>
+    <rect class="box nov" x="1376" y="40" width="30" height="16" rx="4"/><text class="lg" x="1414" y="53">Added by 30 Nov</text>
+    <rect class="box roll" x="1176" y="68" width="30" height="16" rx="4"/><text class="lg" x="1214" y="81">At Airtel rollout</text>
+
+    <!-- AI and insight services (top row) -->
+    <text class="col" x="660" y="122">AI AND INSIGHTS</text>
+    <rect class="box nov" x="660" y="132" width="250" height="64" rx="8"/><text class="tt" x="676" y="158">Document Intelligence</text><text class="ts" x="676" y="180">OCR fallback for poor photos</text>
+    <rect class="box nov" x="926" y="132" width="250" height="64" rx="8"/><text class="tt" x="942" y="158">Azure OpenAI / Gemini</text><text class="ts" x="942" y="180">reads words; never sets price</text>
+    <rect class="box run" x="1192" y="132" width="180" height="64" rx="8"/><text class="tt" x="1208" y="158">App Insights</text><text class="ts" x="1208" y="180">logs, errors, alerts</text>
+    <rect class="box roll" x="1388" y="132" width="172" height="64" rx="8"/><text class="tt" x="1404" y="158">Event Hubs · ML</text><text class="ts" x="1404" y="180">lead score retrained</text>
+
+    <!-- people -->
+    <text class="col" x="40" y="214">PEOPLE</text>
+    <rect class="box run" x="40" y="224" width="250" height="104" rx="8"/>
+    <text class="tt" x="56" y="250">Business owner</text>
+    <text class="ts" x="56" y="272">web link, no install · Android app</text>
+    <text class="ts" x="56" y="292">10 languages, voice, camera</text>
+    <text class="ts" x="56" y="312">documents checked on the phone</text>
+    <rect class="box nov" x="40" y="344" width="250" height="72" rx="8"/><text class="tt" x="56" y="372">Partner / field agent</text><text class="ts" x="56" y="394">assisted mode, same app</text>
+    <rect class="box run" x="40" y="432" width="250" height="72" rx="8"/><text class="tt" x="56" y="460">Airtel sales and ops</text><text class="ts" x="56" y="482">company console, live</text>
+
+    <!-- front door -->
+    <text class="col" x="350" y="214">FRONT DOOR</text>
+    <rect class="box nov" x="350" y="230" width="250" height="70" rx="8"/><text class="tt" x="366" y="258">Azure Front Door + WAF</text><text class="ts" x="366" y="280">India edge, bot protection</text>
+    <rect class="box run" x="350" y="316" width="250" height="70" rx="8"/><text class="tt" x="366" y="344">Static Web Apps</text><text class="ts" x="366" y="366">app + console, one codebase</text>
+    <rect class="box nov" x="350" y="402" width="250" height="70" rx="8"/><text class="tt" x="366" y="430">Sign-in</text><text class="ts" x="366" y="452">OTP owners · Entra ID staff roles</text>
+    <rect class="box nov" x="350" y="488" width="250" height="70" rx="8"/><text class="tt" x="366" y="516">Web PubSub</text><text class="ts" x="366" y="538">live updates to every console</text>
+
+    <!-- API -->
+    <rect class="grp" x="660" y="220" width="420" height="380" rx="12"/>
+    <text class="tt" x="676" y="248">Accel Biz API</text>
+    <text class="ts" x="676" y="268">Python FastAPI · Azure Container Apps, auto-scaling</text>
+    <rect class="box run" x="676" y="284" width="186" height="64" rx="8"/><text class="tt" x="690" y="310">Consent (DPDP)</text><text class="ts" x="690" y="332">record · withdraw · delete</text>
+    <rect class="box run" x="878" y="284" width="186" height="64" rx="8"/><text class="tt" x="892" y="310">Advisor</text><text class="ts" x="892" y="332">AI reads, rules price</text>
+    <rect class="box run" x="676" y="362" width="186" height="64" rx="8"/><text class="tt" x="690" y="388">Orders + tracking</text><text class="ts" x="690" y="410">private link, 5 steps</text>
+    <rect class="box run" x="878" y="362" width="186" height="64" rx="8"/><text class="tt" x="892" y="388">Smart KYC</text><text class="ts" x="892" y="410">GSTIN, Udyam, uploads</text>
+    <rect class="box run" x="676" y="440" width="186" height="64" rx="8"/><text class="tt" x="690" y="466">Events + hand-offs</text><text class="ts" x="690" y="488">journey log, agent brief</text>
+    <rect class="box run" x="878" y="440" width="186" height="64" rx="8"/><text class="tt" x="892" y="466">Lead scoring</text><text class="ts" x="892" y="488">who to call first</text>
+    <rect class="box nov" x="676" y="518" width="186" height="64" rx="8"/><text class="tt" x="690" y="544">Payments</text><text class="ts" x="690" y="566">UPI, signed webhook</text>
+    <rect class="box nov" x="878" y="518" width="186" height="64" rx="8"/><text class="tt" x="892" y="544">Notification worker</text><text class="ts" x="892" y="566">WhatsApp, push, retries</text>
+
+    <!-- data -->
+    <text class="col" x="1140" y="214">DATA</text>
+    <rect class="box run" x="1140" y="230" width="420" height="64" rx="8"/><text class="tt" x="1156" y="256">Azure Database for PostgreSQL</text><text class="ts" x="1156" y="278">orders, consent register, journeys · in India</text>
+    <rect class="box nov" x="1140" y="306" width="420" height="64" rx="8"/><text class="tt" x="1156" y="332">Azure Managed Redis</text><text class="ts" x="1156" y="354">cache, OTP limits, no double charge</text>
+    <rect class="box run" x="1140" y="382" width="420" height="64" rx="8"/><text class="tt" x="1156" y="408">Blob Storage</text><text class="ts" x="1156" y="430">KYC photos: private, encrypted, auto-deleted</text>
+    <rect class="box nov" x="1140" y="458" width="420" height="64" rx="8"/><text class="tt" x="1156" y="484">Service Bus</text><text class="ts" x="1156" y="506">queued messages, retries, nothing lost</text>
+    <rect class="box nov" x="1140" y="534" width="420" height="64" rx="8"/><text class="tt" x="1156" y="560">Key Vault</text><text class="ts" x="1156" y="582">secrets, read by managed identity</text>
+
+    <!-- Airtel rollout -->
+    <rect class="box roll" x="40" y="626" width="560" height="84" rx="10"/>
+    <text class="tt" x="56" y="654">At rollout: Airtel's own stack</text>
+    <text class="ts" x="56" y="678">Airtel Cloud hosting · Airtel IQ for WhatsApp and SMS</text>
+    <text class="ts" x="56" y="698">Airtel Payments Bank for UPI · DigiLocker + eSign · Play Store</text>
+
+    <!-- outside services -->
+    <rect class="grp" x="40" y="744" width="1520" height="124" rx="12"/>
+    <text class="col" x="56" y="772">OUTSIDE</text>
+    <text class="col" x="56" y="790">SERVICES</text>
+    <rect class="box run" x="200" y="770" width="250" height="72" rx="8"/><text class="tt" x="216" y="798">GST + Udyam lookup</text><text class="ts" x="216" y="820">mock registry now, GSP later</text>
+    <rect class="box roll" x="470" y="770" width="250" height="72" rx="8"/><text class="tt" x="486" y="798">DigiLocker + eSign</text><text class="ts" x="486" y="820">instant documents, signing</text>
+    <rect class="box nov" x="740" y="770" width="250" height="72" rx="8"/><text class="tt" x="756" y="798">Razorpay · UPI</text><text class="ts" x="756" y="820">test mode for the demo</text>
+    <rect class="box nov" x="1010" y="770" width="250" height="72" rx="8"/><text class="tt" x="1026" y="798">WhatsApp Business API</text><text class="ts" x="1026" y="820">order updates, resume link</text>
+    <rect class="box nov" x="1280" y="770" width="250" height="72" rx="8"/><text class="tt" x="1296" y="798">Firebase</text><text class="ts" x="1296" y="820">push to the Android app</text>
+
+    <!-- flows -->
+    <path class="e" d="M290,265 H348" marker-end="url(#a)"/>
+    <path class="e" d="M600,265 H658" marker-end="url(#a)"/><text class="lbl" x="629" y="256" text-anchor="middle">HTTPS</text>
+    <circle class="badge" cx="319" cy="248" r="11"/><text class="bn" x="319" y="252.5" text-anchor="middle">1</text>
+
+    <path class="e" d="M1080,262 H1138" marker-end="url(#a)"/><text class="lbl" x="1109" y="253" text-anchor="middle">SQL</text>
+    <path class="e" d="M1064,394 H1138" marker-end="url(#a)"/>
+    <circle class="badge" cx="1101" cy="377" r="11"/><text class="bn" x="1101" y="381.5" text-anchor="middle">2</text>
+    <path class="e" d="M1040,284 V198" marker-end="url(#a)"/><text class="lbl" x="1048" y="228">masked text</text>
+
+    <path class="e" d="M800,582 V768" marker-start="url(#a)" marker-end="url(#a)"/>
+    <circle class="badge" cx="800" cy="660" r="11"/><text class="bn" x="800" y="664.5" text-anchor="middle">3</text>
+    <text class="lbl" x="818" y="690">pay · signed webhook</text>
+
+    <path class="e" d="M1140,490 H1110 V550 H1066" marker-end="url(#a)"/><text class="lbl" x="1104" y="528" text-anchor="end">queue</text>
+    <path class="e" d="M1040,582 V768" marker-end="url(#a)"/>
+    <path class="e" d="M1040,712 H1405 V768" marker-end="url(#a)"/>
+    <circle class="badge" cx="1040" cy="660" r="11"/><text class="bn" x="1040" y="664.5" text-anchor="middle">4</text>
+    <text class="lbl" x="1058" y="690">WhatsApp + push updates</text>
+
+    <path class="e" d="M660,523 H602" marker-end="url(#a)"/>
+    <path class="e" d="M350,523 H320 V468 H292" marker-end="url(#a)"/>
+    <circle class="badge" cx="631" cy="506" r="11"/><text class="bn" x="631" y="510.5" text-anchor="middle">5</text>
+  </svg>
+  </div>
+  <figcaption>
+    <ol class="flows">
+      <li><span class="n">1</span><span><b>Advise and price.</b> The owner opens a link or the app; the advisor reads their words and the rules engine sets one monthly price.</span></li>
+      <li><span class="n">2</span><span><b>Verify.</b> Documents are read on the phone, GSTIN and Udyam are checked, and photos go to private storage only after consent.</span></li>
+      <li><span class="n">3</span><span><b>Pay.</b> UPI through Razorpay; the order is paid only when the signed webhook arrives.</span></li>
+      <li><span class="n">4</span><span><b>Track.</b> Status changes queue a WhatsApp message and a push, with retries, instead of the owner calling support.</span></li>
+      <li><span class="n">5</span><span><b>Hand off.</b> Every step reaches the console live; a stuck case arrives with an AI-written brief for the agent.</span></li>
+    </ol>
+    <p class="note">All data is synthetic (Accel Telecom case pack). Built on Azure for the prototype; containers, PostgreSQL and infrastructure as code let the same design run on Airtel Cloud.</p>
+  </figcaption>
+</figure>
+</div>
