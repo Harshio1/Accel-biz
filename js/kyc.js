@@ -47,9 +47,11 @@
      (page requests are served), builds the worker from one in-memory script (core first, so
      the worker finds it already loaded) and hands the language data over directly.
      ?ocrinline=1 turns this on in a browser, to test it. */
-  var INLINE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
+  var INLINE = (!!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) &&
+                location.hostname === 'localhost') ||          /* only when the app serves its own copy */
                /[?&]ocrinline=1\b/.test(location.search);
-  function hasSimd() {   /* the small SIMD test module from wasm-feature-detect */
+  function hasSimd() {   /* the small SIMD test module from wasm-feature-detect; ?nosimd=1 forces the plain core */
+    if (/[?&]nosimd=1\b/.test(location.search)) return false;
     try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); }
     catch (e) { return false; }
   }
@@ -357,6 +359,7 @@
       if (k === 0 && !blurry && (best.q < 600 || best.ocrConfidence < 70)) angles.push(tilt + 3, tilt - 3);
     }
     best.sharpness = sh.score; best.sharpnessWhole = sh.whole;
+    best.dbg = 'image ' + img.naturalWidth + 'x' + img.naturalHeight + ', OCR at ' + w + 'x' + h + ', tries ' + tried.length;
     best.blurry = blurry;
     /* tilt warning comes from the measured tilt of the photo, not from the +-3 degree retries
        used to improve a poor read of a straight document */
@@ -376,7 +379,11 @@
     if (!src) return Promise.resolve({ missing: true });
     var k2 = slot + '|' + (typeof src === 'string' ? src : '');
     if (typeof src === 'string' && cache.has(k2) && !fresh) return cache.get(k2);
-    var p = readNow(src, slot).catch(function (e) { return { error: String(e && e.message || e), readable: false, failed: true }; });
+    var p = readNow(src, slot).catch(function (e) {
+      var msg = String(e && e.message || e);
+      console.warn('KYC read failed (' + slot + '):', msg);
+      return { error: msg, readable: false, failed: true };
+    });
     if (typeof src === 'string') cache.set(k2, p);
     return p;
   }

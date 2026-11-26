@@ -38,7 +38,13 @@ function kycChecks() {
   var a = S.a, R = S.res, L = [];
   function add(s, doc, t, d) { L.push({ s: s, t: t, d: d, doc: doc }); }
   function got(d) { var r = R[d]; return r && !r.missing && !r.blurry && !r.failed && r.readable && !r.wrongType ? r : null; }
-  function unread(d) { return x('d' + d) + ': ' + x('k2n'); }
+  function unread(d) {   /* in the Android app, also show why (helps fix a phone-only problem) */
+    var r = R[d], why = '';
+    if (window.ACCEL_APP && r) why = r.error ? ' [' + esc(String(r.error).slice(0, 140)) + ']'
+      : ' [read ' + String(r.text || '').replace(/\s/g, '').length + ' letters, confidence ' + r.ocrConfidence +
+        ', sharpness ' + r.sharpness + (r.dbg ? ', ' + esc(r.dbg) : '') + ']';
+    return x('d' + d) + ': ' + x('k2n') + why;
+  }
   var pn = function (s) { return esc(String(s).replace(/.*Prop\. |\)/gi, '')); };
 
   /* 0. every required document was provided */
