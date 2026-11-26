@@ -47,6 +47,22 @@ figcaption { padding: 14px 20px 18px; border-top: 1px solid var(--line); display
 .dg .badge { fill: var(--accent); }
 .dg .bn { fill: #ffffff; font-size: 12.5px; font-weight: 700; }
 .dg .lg { fill: var(--muted); font-size: 13px; }
+/* PDF / print: one landscape A4 page, light colours */
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  :root { --bg: #ffffff; --surface: #ffffff; --panel: #eceef2; --fg: #14171c; --muted: #596070;
+    --line: #c8cdd6; --accent: #d1121b; --accent-soft: #fbe7e8; --ok: #1f7a4d; color-scheme: light; }
+  body { background: #fff; font-size: 11px; }
+  .wrap { padding: 0; max-width: none; gap: 0; }
+  figure { border: 0; border-radius: 0; }
+  .scroll { overflow: visible; }
+  .scroll svg { min-width: 0; width: 100%; }
+  figcaption { padding: 6px 4px 0; gap: 4px; }
+  .flows { grid-template-columns: repeat(3, 1fr); gap: 3px 14px; font-size: 9.5px; line-height: 1.35; }
+  .n { width: 15px; height: 15px; font-size: 9px; }
+  .note { font-size: 9px; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 </style>
 
 <div class="wrap">
