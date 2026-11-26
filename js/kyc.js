@@ -33,21 +33,71 @@
       document.head.appendChild(s);
     });
   }
+  /* A step that never answers would leave "Reading documents…" on screen for ever, so every
+     slow step has a time limit; on timeout the document shows as "could not be read". */
+  function within(p, ms, what) {
+    return Promise.race([p, new Promise(function (_, no) {
+      setTimeout(function () { no(new Error(what + ' took too long')); }, ms);
+    })]);
+  }
+
+  /* Inside the Android app (Capacitor), requests made by a Web Worker are not served by the
+     app's built-in file server, so the OCR worker cannot fetch its own files and waits for ever.
+     There, the page fetches the worker script, the OCR core and the language data itself
+     (page requests are served), builds the worker from one in-memory script (core first, so
+     the worker finds it already loaded) and hands the language data over directly.
+     ?ocrinline=1 turns this on in a browser, to test it. */
+  var INLINE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ||
+               /[?&]ocrinline=1\b/.test(location.search);
+  function hasSimd() {   /* the small SIMD test module from wasm-feature-detect */
+    try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); }
+    catch (e) { return false; }
+  }
+  async function fetchOk(url) {
+    var r = await fetch(url);
+    if (!r.ok) throw new Error('could not load ' + url + ' (' + r.status + ')');
+    return r;
+  }
+  function base64(buf) {
+    var bytes = new Uint8Array(buf), out = '', step = 0x8000;
+    for (var i = 0; i < bytes.length; i += step) out += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+    return btoa(out);
+  }
+  async function inlineOptions() {
+    var core = VENDOR + (hasSimd() ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js');
+    var parts = await Promise.all([
+      fetchOk(core).then(function (r) { return r.text(); }),
+      fetchOk(VENDOR + 'worker.min.js').then(function (r) { return r.text(); }),
+      fetchOk(VENDOR + 'eng.traineddata.gz').then(function (r) { return r.arrayBuffer(); })
+    ]);
+    /* the worker asks for <langPath>/eng.traineddata.gz as usual; this answers it from memory */
+    var shim = '(function(){var b64="' + base64(parts[2]) + '",bin=null,nf=self.fetch.bind(self);' +
+      'self.fetch=function(u,o){if(String(u).indexOf("eng.traineddata")!==-1){if(!bin){var s=atob(b64);bin=new Uint8Array(s.length);' +
+      'for(var i=0;i<s.length;i++)bin[i]=s.charCodeAt(i);}return Promise.resolve(new Response(bin.slice(0)));}return nf(u,o);};})();';
+    var blob = new Blob([parts[0], '\n;\n', shim, '\n;\n', parts[1]], { type: 'application/javascript' });
+    return { workerPath: URL.createObjectURL(blob), workerBlobURL: false, langPath: abs(VENDOR), gzip: true, cacheMethod: 'none' };
+  }
+
   function getWorker() {
-    if (!workerP) workerP = (async function () {
+    if (!workerP) workerP = within((async function () {
       if (!window.Tesseract) await loadScript(VENDOR + 'tesseract.min.js');
-      var w = await Tesseract.createWorker('eng', 1, {
-        workerPath: abs(VENDOR + 'worker.min.js'),
-        corePath: abs(VENDOR),
-        langPath: abs(VENDOR),
-        gzip: true,
-        cacheMethod: 'none'
-      });
+      var w;
+      if (INLINE) {
+        w = await Tesseract.createWorker('eng', 1, await inlineOptions());
+      } else {
+        w = await Tesseract.createWorker('eng', 1, {
+          workerPath: abs(VENDOR + 'worker.min.js'),
+          corePath: abs(VENDOR),
+          langPath: abs(VENDOR),
+          gzip: true,
+          cacheMethod: 'none'
+        });
+      }
       /* PSM 6 = read the page as one block of text, so a label and its value stay on one line */
       await w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
       return w;
-    })();
-    workerP.catch(function () { workerP = null; });
+    })(), 90000, 'Starting the document reader');
+    workerP.catch(function (e) { console.warn('OCR worker:', e && e.message); workerP = null; });
     return workerP;
   }
 
@@ -283,7 +333,7 @@
   }
 
   async function ocrCanvas(cv, slot) {
-    var w = await getWorker(), d = (await w.recognize(cv)).data;
+    var w = await getWorker(), d = (await within(w.recognize(cv), 120000, 'Reading the document')).data;
     var text = d.text || '', type = docTypeOf(text);
     return { docType: type, fields: fieldsOf(type || slot, text, d.confidence), ocrConfidence: Math.round(d.confidence), text: text };
   }
