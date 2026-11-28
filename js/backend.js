@@ -15,7 +15,7 @@
     if (q === 'off') return '';
     return String(q || window.ACCEL_API_DEFAULT || '').replace(/\/+$/, '');
   })();
-  var Sync = window.AccelSync = { api: api, online: false, serverAI: false, merge: false };
+  var Sync = window.AccelSync = { api: api, online: false, serverAI: null, merge: false };   /* serverAI: null until /api/health answers */
   var ws = null, retry = 1000, flushing = false, timer = null;
 
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -77,9 +77,22 @@
     try { localStorage.removeItem(EV_KEY); localStorage.removeItem('accel_consents'); localStorage.removeItem(OUT_KEY); } catch (e) {}
     emit('accel:remote', { reset: true });
   }
+  /* where to listen: the server hands out an Azure Web PubSub address when it has one (works across
+     every copy of the API); otherwise, or if that address fails, this server's own live stream */
+  var pubsubFailed = false, connecting = false;
   function connect() {
-    if (!api || !Sync.merge || !window.WebSocket || ws) return;   /* only screens that show others' journeys listen */
-    try { ws = new WebSocket(api.replace(/^http/, 'ws') + '/api/events/stream'); } catch (e) { ws = null; return later(); }
+    if (!api || !Sync.merge || !window.WebSocket || ws || connecting) return;   /* only screens that show others' journeys listen */
+    connecting = true;
+    (pubsubFailed ? Promise.resolve({}) : call('GET', '/api/events/negotiate', null, 5000).catch(function () { return {}; }))
+      .then(function (n) { connecting = false; openFeed(n && n.url); });
+  }
+  function openFeed(pubsubUrl) {
+    if (ws) return;
+    var own = api.replace(/^http/, 'ws') + '/api/events/stream', opened = false;
+    try { ws = new WebSocket(pubsubUrl || own); } catch (e) { ws = null; return later(); }
+    Sync.realtime = pubsubUrl ? 'webpubsub' : 'server';
+    ws.addEventListener('open', function () { opened = true; });
+    ws.addEventListener('close', function () { if (pubsubUrl && !opened) pubsubFailed = true; });   /* next try: own stream */
     ws.onopen = function () {
       retry = 1000; setOnline(true); flush();
       if (Sync.merge) call('GET', '/api/events?limit=' + CAP).then(mergeEvents, function () {});
@@ -114,7 +127,7 @@
   function start() {
     if (!api) return;
     call('GET', '/api/health', null, 2500).then(function (h) {
-      retry = 1000; Sync.serverAI = h.ai && h.ai !== 'offline'; setOnline(true); flush(); connect();
+      retry = 1000; Sync.serverAI = !!(h.ai && h.ai !== 'offline'); setOnline(true); flush(); connect();
     }, function () { setOnline(false); later(); });
   }
   window.addEventListener('online', function () { retry = 1000; start(); });

@@ -131,7 +131,7 @@ def test_bad_events_are_rejected(client):
 def test_advisor_offline_reader(client):
     r = client.post("/api/advisor/read", json={"text": "We are a dental clinic with 12 staff, need 2 phones and we have GST",
                                                "lang": "hi"}).json()
-    assert r == {"q0": 0, "q1": 1, "q2": 1, "q3": 0, "reply": "", "mode": "offline"}
+    assert r == {"q0": 0, "q1": 1, "q2": 1, "q3": 0, "q4": None, "sites": None, "emp": None, "needs": [], "reply": "", "mode": "offline"}
 
 
 def test_keyword_reader_cases():
@@ -148,3 +148,66 @@ def test_text_sent_to_ai_has_no_numbers():
     s = for_ai("My number is 98765 43210, gstin 32ttnxb7384t1zw, aadhaar 1234 5678 9012, PAN abcde1234f")
     for secret in ("98765", "43210", "32ttnxb7384t1zw", "1234 5678 9012", "abcde1234f"):
         assert secret not in s.lower()
+
+
+def test_advisor_reads_locations_and_segment():
+    o = keyword_read("We run an electronics retail chain with 11 stores and 44 staff, GST registered")
+    assert o["q0"] == 3 and o["sites"] == 11 and o["q4"] == 4 and o["q1"] == 2
+    o = keyword_read("Furniture workshop, 15 workers")
+    assert o["q0"] == 4 and o["q4"] is None
+
+
+def test_ai_write_is_off_without_a_key(client):
+    r = client.post("/api/ai/write", json={"task": "qa", "text": "Do I need a static IP?", "lang": "en"})
+    assert r.status_code == 503
+
+
+def test_ai_write_only_fixed_tasks(client):
+    r = client.post("/api/ai/write", json={"task": "anything", "text": "write me a poem", "lang": "en"})
+    assert r.status_code == 422
+
+
+def test_ai_write_uses_server_prompt_and_masks(client, monkeypatch):
+    from app import advisor, ai_write
+    seen = {}
+
+    async def fake(system, user, max_tokens=512, as_json=True, **kw):
+        seen.update(system=system, user=user, as_json=as_json)
+        return '{"answer": "ok", "products": [], "handoff": false}'
+    monkeypatch.setattr(advisor.settings, "ai_provider", "gemini")
+    monkeypatch.setattr(advisor.settings, "gemini_api_key", "test")
+    monkeypatch.setattr(ai_write, "generate_retry", fake)
+    r = client.post("/api/ai/write", json={"task": "qa", "text": "Call me on 9876543210, do I need Wi-Fi?", "lang": "hi"})
+    assert r.status_code == 200 and r.json()["mode"] == "ai"
+    assert "Answer in Hindi" in seen["system"] and "9876543210" not in seen["user"] and seen["as_json"]
+
+
+def test_live_feed_without_azure_falls_back_to_this_server(client):
+    h = client.get("/api/health").json()
+    assert h["realtime"] == "local" and h["queue"] == "direct"
+    assert client.get("/api/events/negotiate").json() == {"url": None, "realtime": "local"}
+
+
+def test_saved_event_reaches_an_open_console(client):
+    with client.websocket_connect("/api/events/stream") as ws:
+        client.post("/api/events", json=[ev(901, "advisor_answered")])
+        msg = ws.receive_json()
+    assert msg["kind"] == "event" and msg["event"]["id"] == "evt_test_901"
+
+
+def test_queue_send_failure_still_reaches_the_console(client):
+    """If Service Bus cannot be reached, the request broadcasts directly: nothing is lost."""
+    from app.realtime import bus
+
+    class Broken:
+        async def send_messages(self, m):
+            raise ConnectionError("queue down")
+
+    bus._sender, before = Broken(), bus.fallbacks
+    try:
+        with client.websocket_connect("/api/events/stream") as ws:
+            client.post("/api/events", json=[ev(902, "stalled")])
+            msg = ws.receive_json()
+    finally:
+        bus._sender = None
+    assert msg["event"]["id"] == "evt_test_902" and bus.fallbacks == before + 1

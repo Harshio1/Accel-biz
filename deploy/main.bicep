@@ -5,6 +5,9 @@
 
 @description('Short name used in every resource name')
 param appName string = 'accelbiz'
+@secure()
+@description('Gemini API key for the advisor (server only). Empty = advisor uses the offline reader.')
+param geminiKey string = ''
 param location string = resourceGroup().location
 @description('Static Web Apps runs in a few regions only; content is served worldwide')
 param swaLocation string = 'eastasia'
@@ -158,10 +161,75 @@ resource cae 'Microsoft.App/managedEnvironments@2024-03-01' = {
 
 var webOrigin = 'https://${swa.properties.defaultHostname}'
 
+// ---------- Live updates, event queue and secrets ----------
+// Web PubSub holds the consoles' live connections, so the API can run several copies.
+resource wps 'Microsoft.SignalRService/webPubSub@2024-03-01' = {
+  name: 'wps-${appName}-${take(sfx, 6)}'
+  location: location
+  tags: tags
+  sku: { name: 'Free_F1', capacity: 1 }
+}
+
+// Service Bus queue between the API and the live broadcast: bursts wait, failures are retried,
+// then parked in the dead-letter queue.
+resource sb 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' = {
+  name: 'sb-${appName}-${take(sfx, 6)}'
+  location: location
+  tags: tags
+  sku: { name: 'Basic', tier: 'Basic' }
+}
+resource sbQueue 'Microsoft.ServiceBus/namespaces/queues@2022-10-01-preview' = {
+  parent: sb
+  name: 'journey-events'
+  properties: { maxDeliveryCount: 5, defaultMessageTimeToLive: 'PT1H', deadLetteringOnMessageExpiration: true }
+}
+resource sbApiRule 'Microsoft.ServiceBus/namespaces/queues/authorizationRules@2022-10-01-preview' = {
+  parent: sbQueue
+  name: 'api'
+  properties: { rights: [ 'Send', 'Listen' ] }   // this queue only, no manage rights
+}
+
+// Key Vault holds every secret the API uses. The API reads them with its own identity.
+resource apiId 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: '${appName}-api-id'
+  location: location
+  tags: tags
+}
+resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: 'kv-${appName}-${take(sfx, 6)}'
+  location: location
+  tags: tags
+  properties: {
+    tenantId: subscription().tenantId
+    sku: { family: 'A', name: 'standard' }
+    enableRbacAuthorization: false
+    softDeleteRetentionInDays: 7
+    accessPolicies: [
+      { tenantId: subscription().tenantId, objectId: apiId.properties.principalId, permissions: { secrets: [ 'get', 'list' ] } }
+    ]
+  }
+}
+var kvSecrets = {
+  'acr-pass': acr.listCredentials().passwords[0].value
+  'db-url': 'postgresql+asyncpg://acceladmin:${dbPassword}@${pg.properties.fullyQualifiedDomainName}:5432/accel?ssl=require'
+  'gemini-key': empty(geminiKey) ? 'unset' : geminiKey
+  'blob-conn': 'DefaultEndpointsProtocol=https;AccountName=${st.name};AccountKey=${st.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
+  'servicebus-conn': sbApiRule.listKeys().primaryConnectionString
+  'webpubsub-conn': wps.listKeys().primaryConnectionString
+}
+var kvNames = [ 'acr-pass', 'db-url', 'gemini-key', 'blob-conn', 'servicebus-conn', 'webpubsub-conn' ]
+resource kvSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = [for n in kvNames: {
+  parent: kv
+  name: n
+  properties: { value: kvSecrets[n] }
+}]
+var kvRef = [for n in kvNames: { name: n, keyVaultUrl: 'https://${kv.name}${environment().suffixes.keyvaultDns}/secrets/${n}', identity: apiId.id }]
+
 resource api 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
   name: '${appName}-api'
   location: location
   tags: tags
+  identity: { type: 'UserAssigned', userAssignedIdentities: { '${apiId.id}': {} } }
   properties: {
     managedEnvironmentId: cae.id
     configuration: {
@@ -169,11 +237,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
       registries: [
         { server: acr.properties.loginServer, username: acr.listCredentials().username, passwordSecretRef: 'acr-pass' }
       ]
-      secrets: [
-        { name: 'acr-pass', value: acr.listCredentials().passwords[0].value }
-        { name: 'db-url', value: 'postgresql+asyncpg://acceladmin:${dbPassword}@${pg.properties.fullyQualifiedDomainName}:5432/accel?ssl=require' }
-        { name: 'blob-conn', value: 'DefaultEndpointsProtocol=https;AccountName=${st.name};AccountKey=${st.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}' }
-      ]
+      secrets: kvRef   // every secret is a Key Vault reference, never a value
     }
     template: {
       containers: [
@@ -186,18 +250,22 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
             { name: 'BLOB_CONNECTION_STRING', secretRef: 'blob-conn' }
             { name: 'CORS_ORIGINS', value: '${webOrigin},http://localhost:8080,http://127.0.0.1:8080,https://localhost,capacitor://localhost' }
             { name: 'ALLOW_DEMO_RESET', value: 'true' }
-            { name: 'AI_PROVIDER', value: 'none' }
+            { name: 'AI_PROVIDER', value: empty(geminiKey) ? 'none' : 'gemini' }
+            { name: 'GEMINI_API_KEY', secretRef: 'gemini-key' }
+            { name: 'GEMINI_MODEL', value: 'gemini-3.5-flash-lite' }
+            { name: 'WEBPUBSUB_CONNECTION_STRING', secretRef: 'webpubsub-conn' }
+            { name: 'SERVICEBUS_CONNECTION_STRING', secretRef: 'servicebus-conn' }
           ]
           probes: [
             { type: 'Liveness', httpGet: { path: '/api/health', port: 8000 }, periodSeconds: 30 }
           ]
         }
       ]
-      // One copy for now: live updates are held in memory. Azure Web PubSub lifts this limit.
-      scale: { minReplicas: 0, maxReplicas: 1 }
+      // Live connections are in Web PubSub and events go through Service Bus, so it can run several copies.
+      scale: { minReplicas: 0, maxReplicas: 3 }
     }
   }
-  dependsOn: [ pgDb, pgAzure, kycContainer ]
+  dependsOn: [ pgDb, pgAzure, kycContainer, kvSecret ]
 }
 
 output acrName string = acr.name

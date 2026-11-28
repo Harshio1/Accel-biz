@@ -14,7 +14,7 @@ from ..db import get_session, parse_ts, utcnow
 from ..journeys import apply_event, event_out
 from ..models import Consent, Document, Event, Lead, Order
 from ..privacy import clean
-from ..realtime import hub
+from ..realtime import bus, hub
 from ..security import require_agent
 from ..storage import store
 
@@ -58,7 +58,7 @@ async def add_events(payload: Annotated[Union[list[EventIn], EventIn], Body()],
         saved.append(ev)
     await session.commit()
     for ev in saved:  # tell every open console and tracker
-        await hub.broadcast({"kind": "event", "event": event_out(ev)})
+        await bus.publish({"kind": "event", "event": event_out(ev)})
     return {"accepted": len(saved), "skipped": len(items) - len(saved), "results": extras}
 
 
@@ -86,8 +86,18 @@ async def reset_demo(session: AsyncSession = Depends(get_session)):
     for model in (Event, Consent, Order, Document, Lead):
         await session.execute(delete(model))
     await session.commit()
-    await hub.broadcast({"kind": "reset"})
+    await bus.publish({"kind": "reset"})
     return {"reset": True}
+
+
+@router.get("/events/negotiate")
+async def negotiate():
+    """Where a console listens for live events: a Web PubSub address, or null for /events/stream."""
+    try:
+        url = await hub.client_url()
+    except Exception:
+        url = None
+    return {"url": url, "realtime": hub.name if url else "local"}
 
 
 @router.websocket("/events/stream")

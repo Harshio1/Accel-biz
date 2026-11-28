@@ -32,13 +32,16 @@ Read this first. It summarises everything decided so far, so the user does not h
 ### How to run
 - Static site: `python -m http.server 8080` in this folder, then open `http://localhost:8080/` (app) and `http://localhost:8080/console/`.
 - OCR worker does not run on `file://`, so always use the server.
-- Tests: `http://localhost:8080/tests/applicants_test.html` (expect 12/12) and `http://localhost:8080/tests/kyc_test.html` (expect 50/50). **Keep both passing after every change.** Add `?v=N` to the test URL after editing a test page: the browser caches it.
+- Tests: `http://localhost:8080/tests/applicants_test.html` (expect 12/12), `http://localhost:8080/tests/kyc_test.html` (expect 50/50) and `http://localhost:8080/tests/advisor_test.html` (expect 15/15). **Keep both passing after every change.** Add `?v=N` to the test URL after editing a test page: the browser caches it.
 - Backend: `cd backend && docker compose up -d` (API on :8000, docs at /docs; Postgres on :5433; Azurite on :10000). Or without Docker: `backend/.venv/Scripts/uvicorn app.main:app --port 8000` (SQLite).
 - **Laptop froze once when Docker started (25 Nov).** `C:\Users\Harsh\.wslconfig` now caps the Docker/WSL VM at 4 GB RAM, 4 CPUs, 2 GB swap; containers have mem limits in docker-compose.yml. Docker Desktop does not auto-start. Prefer the no-Docker run for quick work; stop Docker when done (`docker desktop stop`).
 
 ## Weaknesses found (analysis done in the previous session)
 
-### 1. Advisor (highest priority — judges test it live)
+### 1. Advisor — DONE 26 Nov 2026
+Now `js/advisor.js` (rules engine) + `js/catalogue.js` (all 25 products with every rule, generated from the case CSV). Five questions (new q4: number of locations). Families: Shop Starter (micro), Office Lite/Standard/Plus (offices, unchanged prices), Factory Connect (leased line + firewall when 10+ staff and GST), Multi-site Pro (per location; 8-outlet bakery = ₹28,068 vs real median ₹28,080). Owner's words also switch on add-ons they ask for (CCTV, WhatsApp...). Test: `tests/advisor_test.html` (expect 15/15). Web redeployed. The API image was NOT rebuilt (ACR Tasks blocked on free trial; needs local Docker) — the app uses its own reader when the server has no AI, so nothing is lost.
+
+### 1 (old notes). Advisor (highest priority — judges test it live)
 `plan()` in `index.html` (around line 234) picks Office Lite / Standard / Plus almost only by staff count (≤8, 9–15, 16+). It ignores segment, number of sites, `products_of_interest`, and most catalogue rules. Compared with what activated customers in smb_leads.csv actually bought:
 
 | Segment | Activated | Median monthly bundle | What they actually bought (share of customers) |
@@ -77,5 +80,6 @@ Open decision for the user: may multi-site/manufacturer bundles go beyond the th
 - Resource group `rg-accelbiz` (Central India). PostgreSQL B1ms is NOT allowed in Central India on this trial (SkuNotAvailable), so the DB is `accelbiz-db-indiasouthcentral` in India South Central (Hyderabad). Pass `pgLocation=indiasouthcentral pgName=accelbiz-db-indiasouthcentral` on every redeploy.
 - Web app + console: https://wonderful-sea-09c2e5900.5.azurestaticapps.net (Static Web Apps Free, East Asia). API: https://accelbiz-api.agreeabletree-7a91b142.centralindia.azurecontainerapps.io (Container Apps, min 0 / max 1 replica: live hub is in memory until Web PubSub).
 - Infra as code: `deploy/main.bicep`; steps in `deploy/README.md`; web build `python deploy/build_web.py`; DB password in `deploy/.secrets.env` (git-ignored). Azure CLI: `C:\Program Files\Microsoft SDKs\Azure\CLI2\wbin\az.cmd`, signed in as Manipriyaa.
+- **Gemini on (26 Nov):** Container App secret `gemini-key`, env AI_PROVIDER=gemini, GEMINI_MODEL=gemini-3.5-flash-lite (2.5 models are retired for new users), revision `accelbiz-api--gemini1`. `main.bicep` now has a secure `geminiKey` param: pass it on every redeploy or the advisor goes back to offline. Never print the key. The app retries once if Gemini has a passing error, then falls back to the offline reader. API image is now **v3** (27 Nov, revision `accelbiz-api--v3`): advisor prompt with locations, exact staff and needs, enforced by a Gemini response schema; bands are computed from the exact numbers on the server. New route `POST /api/ai/write` (tasks fix / qa / brief / nudge, prompts kept on the server, 30 calls/min per caller) powers "Ask about this plan", the fix explainer, agent brief and come-back message when no key is typed in the app (`js/genai.js` → server). To redeploy the API: start Docker (`docker desktop start`), `docker build -t accel-api:vN backend`, push to the ACR, `az containerapp update --image ... --revision-suffix vN`, then `docker desktop stop`. ACR cloud builds are blocked on the free trial.
 - Not deployed yet (code doesn't use them yet): Redis, Service Bus, Web PubSub, Key Vault, Azure OpenAI (likely blocked on free trial; Gemini via backend is the fallback). AI_PROVIDER=none on Azure for now.
 - Staff endpoints are open (no AGENT_API_KEY) and demo reset is on: anyone with the API URL can read masked journey events or reset the demo. Entra ID login is the planned fix.

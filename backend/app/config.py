@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     # AI advisor. The key lives only on the server, never in the app.
     ai_provider: str = "none"  # none | gemini | azure_openai
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash-lite"
+    gemini_model: str = "gemini-3.5-flash-lite"
     azure_openai_endpoint: str = ""
     azure_openai_key: str = ""
     azure_openai_deployment: str = ""
@@ -39,6 +39,14 @@ class Settings(BaseSettings):
     blob_container: str = "kyc-documents"
     blob_public_endpoint: str = ""  # address the phone uses for uploads, if different
     upload_link_minutes: int = 10
+
+    # Live updates through Azure Web PubSub (empty = live connections stay inside this server).
+    webpubsub_connection_string: str = ""
+    webpubsub_hub: str = "accel"
+
+    # Event queue through Azure Service Bus (empty = broadcast straight from the request).
+    servicebus_connection_string: str = ""
+    servicebus_queue: str = "journey-events"
 
     data_dir: str = str(Path(__file__).resolve().parent.parent / "data")
 

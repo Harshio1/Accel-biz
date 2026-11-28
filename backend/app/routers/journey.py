@@ -1,11 +1,14 @@
 """Advisor, consent register, document upload links and funnel metrics."""
-from fastapi import APIRouter, Depends, HTTPException
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
-from ..advisor import LANG_NAMES, read_owner_text
+from ..advisor import LANG_NAMES, ai_enabled, read_owner_text
+from ..ai_write import allowed, write
 from ..db import get_session, iso, utcnow
 from ..journeys import STAGE_RANK
 from ..models import Consent, Document, Lead
@@ -13,6 +16,7 @@ from ..security import require_agent
 from ..storage import store
 
 router = APIRouter(tags=["journey"])
+log = logging.getLogger(__name__)
 
 
 # ---------- advisor ----------
@@ -26,6 +30,28 @@ async def advisor_read(body: AdvisorIn):
     """Understand the owner's sentence. Returns the four answers (or null), a reply and the mode."""
     lang = body.lang if body.lang in LANG_NAMES else "en"
     return await read_owner_text(body.text, lang)
+
+
+# ---------- AI writing for the app (explainer, plan questions, agent brief, come-back message) ----------
+class WriteIn(BaseModel):
+    task: str = Field(pattern="^(fix|qa|brief|nudge)$")
+    text: str = Field(min_length=1, max_length=20000)
+    lang: str = Field(default="en", max_length=5)
+
+
+@router.post("/ai/write")
+async def ai_write(body: WriteIn, request: Request):
+    """One of four fixed writing tasks. 503 when AI is off or fails: the app then uses its offline fallback."""
+    if not ai_enabled():
+        raise HTTPException(503, "AI is off on this server")
+    caller = request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip()
+    if not allowed(caller):
+        raise HTTPException(429, "Too many AI requests, try again in a minute")
+    try:
+        return {"text": await write(body.task, body.lang, body.text), "mode": "ai"}
+    except Exception as e:
+        log.warning("AI write (%s) failed: %s", body.task, type(e).__name__)
+        raise HTTPException(503, "AI could not answer") from e
 
 
 # ---------- consent register (staff) ----------

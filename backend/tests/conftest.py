@@ -11,6 +11,8 @@ os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{Path(_tmp) / 'test.db'}"
 os.environ["AI_PROVIDER"] = "none"
 os.environ["BLOB_CONNECTION_STRING"] = ""
 os.environ["AGENT_API_KEY"] = ""
+os.environ["WEBPUBSUB_CONNECTION_STRING"] = ""
+os.environ["SERVICEBUS_CONNECTION_STRING"] = ""
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from fastapi.testclient import TestClient  # noqa: E402

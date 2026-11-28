@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..db import get_session, iso, utcnow
 from ..journeys import event_out, new_event, next_status, tracking_view
 from ..models import Order
-from ..realtime import hub
+from ..realtime import bus
 from ..security import require_agent
 
 router = APIRouter(tags=["orders"])
@@ -38,7 +38,7 @@ async def advance(token: str, session: AsyncSession = Depends(get_session)):
     ev = new_event(o.case_id, "order_status", {"status": nxt, "bundle": o.bundle})
     session.add(ev)
     await session.commit()
-    await hub.broadcast({"kind": "event", "event": event_out(ev)})
+    await bus.publish({"kind": "event", "event": event_out(ev)})
     return tracking_view(o)
 
 

@@ -1,8 +1,8 @@
 """Accel Biz API.
 
 One service with clear modules (events, orders, reference data, advisor, consent and documents).
-It keeps no state in memory between requests apart from open live connections, so it can run
-as many copies as traffic needs.
+It keeps no state in memory between requests. With Web PubSub holding the live connections and
+Service Bus carrying events to them, it can run as many copies as traffic needs.
 
 Run locally:  uvicorn app.main:app --reload --port 8000   (API docs at /docs)
 """
@@ -17,7 +17,7 @@ from starlette.concurrency import run_in_threadpool
 from .advisor import ai_enabled
 from .config import settings
 from .db import Base, SessionLocal, engine
-from .realtime import hub
+from .realtime import bus, hub
 from .routers import events, journey, orders, reference
 from .seed import seed_reference_data
 from .storage import store
@@ -35,7 +35,10 @@ async def lifespan(app: FastAPI):
         await run_in_threadpool(store.ensure_container)
     except Exception as e:  # storage being down must not stop the API
         logging.getLogger(__name__).warning("Document storage unavailable: %s", type(e).__name__)
+    await bus.start()
     yield
+    await bus.close()
+    await hub.close()
     await engine.dispose()
 
 
@@ -57,5 +60,5 @@ async def health():
     except Exception:
         db_ok = False
     return {"status": "ok" if db_ok else "degraded", "database": db_ok,
-            "database_kind": engine.dialect.name, "realtime": hub.name, "live_clients": hub.count,
+            "database_kind": engine.dialect.name, "realtime": hub.name, "live_clients": hub.count, "queue": bus.name,
             "ai": settings.ai_provider if ai_enabled() else "offline", "documents": store.enabled}

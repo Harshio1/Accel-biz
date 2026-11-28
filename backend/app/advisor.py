@@ -9,6 +9,8 @@ Answer codes (same as the app):
   q1 staff: 0 for 1-8, 1 for 9-15, 2 for 16+
   q2 phone numbers: 0 one, 1 two, 2 three or more
   q3 GST number: 0 yes, 1 no, 2 not sure
+  q4 locations: 0 one, 1 two, 2 for 3-5, 3 for 6-10, 4 for 11+   (plus "sites", the exact number when said)
+  needs: short words for anything specific asked for (cctv, whatsapp, wifi, ...); the app maps them to add-ons
 """
 import json
 import logging
@@ -23,20 +25,32 @@ log = logging.getLogger(__name__)
 
 LANG_NAMES = {"en": "English", "hi": "Hindi", "mr": "Marathi", "ta": "Tamil", "kn": "Kannada",
               "gu": "Gujarati", "te": "Telugu", "bn": "Bengali", "pa": "Punjabi", "ml": "Malayalam"}
-LIMITS = {"q0": 5, "q1": 3, "q2": 3, "q3": 3}
+LIMITS = {"q0": 5, "q1": 3, "q2": 3, "q3": 3, "q4": 5}
+SITE_BANDS = [(1, 1), (2, 2), (3, 5), (6, 10), (11, 10**6)]
 TIMEOUT = httpx.Timeout(8.0)
+_INT = {"type": "integer", "nullable": True}
+ADVISOR_SCHEMA = {"type": "object", "properties": {
+    "q0": _INT, "q1": _INT, "q2": _INT, "q3": _INT, "q4": _INT, "staff": _INT, "sites": _INT,
+    "needs": {"type": "array", "items": {"type": "string"}}, "reply": {"type": "string"}},
+    "required": ["q0", "q1", "q2", "q3", "q4", "staff", "sites", "needs", "reply"],
+    "propertyOrdering": ["q0", "q1", "q2", "q3", "q4", "staff", "sites", "needs", "reply"]}
 
 
 def system_prompt(lang: str) -> str:
     return (
-        "You are the intake advisor for Accel Biz, a bundle of broadband, business SIMs, email and "
-        "security for small offices in India. Read the owner's message and return ONLY a JSON object, "
+        "You are the intake advisor for Accel Biz, a bundle of broadband, business SIMs, email, billing and "
+        "security for small businesses in India (shops, offices, workshops and chains). Read the owner's message and return ONLY a JSON object, "
         "no markdown, with integer fields (or null when the message does not say):\n"
         "q0 kind of business: 0 clinic/health, 1 CA/law/consulting, 2 realty/insurance/travel, "
-        "3 shop/retail, 4 factory/workshop\n"
+        "3 shop/retail/hotel/restaurant/salon, 4 factory/workshop/manufacturing\n"
         "q1 staff: 0 for 1-8 people, 1 for 9-15, 2 for 16 or more\n"
         "q2 phone numbers needed: 0 for one, 1 for two, 2 for three or more\n"
         "q3 has a GST number: 0 yes, 1 no, 2 not sure\n"
+        "q4 number of locations (shops, branches, outlets, sites): 0 for one, 1 for two, 2 for 3-5, 3 for 6-10, 4 for 11 or more\n"
+        "staff: the exact number of people working there if the message says it, else null\n"
+        "sites: the exact number of locations if the message says it, else null\n"
+        "needs: short words for anything specific they ask for (cctv, whatsapp, wifi, website, backup internet, "
+        "sd-wan, toll-free, machine sensors, fleet, firewall), or an empty list\n"
         f"reply: one or two warm sentences in {LANG_NAMES.get(lang, 'English')} that say what you "
         "understood and that the plan comes next. Never ask for or repeat phone numbers or ID numbers. "
         "Do not name prices or products; a rules engine picks the bundle from the catalogue."
@@ -62,10 +76,10 @@ def keyword_read(text: str) -> dict:
         o["q0"] = 1
     elif re.search(r"real ?estate|realty|propert|insur|travel|tour|stays", tx):
         o["q0"] = 2
-    elif re.search(r"factory|workshop|manufactur|wood|electronic|fabricat|mill", tx):
-        o["q0"] = 4
-    elif re.search(r"shop|store|retail|boutique|bakery|salon|showroom", tx):
+    elif re.search(r"retail|\bshops?\b|\bstores?\b|showroom|boutique|bakery|salon|hotel|restaurant|cafe|kirana|supermarket|outlets", tx):
         o["q0"] = 3
+    elif re.search(r"factory|workshop|manufactur|wood|electronic|fabricat|\bmill\b|plant", tx):
+        o["q0"] = 4
     else:
         o["q0"] = None
 
@@ -84,6 +98,12 @@ def keyword_read(text: str) -> dict:
         o["q3"] = 1 if re.search(r"no gst|not have gst|n.t have (a )?gst|without gst|no gstin|gst (is )?(not|pending)", tx) else 0
     else:
         o["q3"] = None
+
+    m = re.search(NUM + r"\s*(?:\+\s*)?(?:sites?|branch(?:es)?|outlets?|shops?|stores?|locations?|offices|hotels?|clinics|"
+                  r"showrooms?|factories|units|properties|cafes?|restaurants?)", tx)
+    st = _num(m.group(1)) if m else (1 if re.search(r"\b(single|one) (shop|store|office|location|outlet)\b", tx) else None)
+    o["sites"] = st
+    o["q4"] = None if st is None else next(i for i, (lo, hi) in enumerate(SITE_BANDS) if lo <= st <= hi)
     return o
 
 
@@ -93,6 +113,17 @@ def clean_answers(o: dict) -> dict:
     for k, lim in LIMITS.items():
         v = o.get(k)
         out[k] = v if isinstance(v, int) and not isinstance(v, bool) and 0 <= v < lim else None
+    def count(k):
+        v = o.get(k)
+        return v if isinstance(v, int) and not isinstance(v, bool) and 0 < v < 100000 else None
+    out["sites"], out["emp"] = count("sites"), count("staff") or count("emp")
+    # the bands follow from the exact numbers: rules, not the model, decide the band
+    if out["sites"]:
+        out["q4"] = next(i for i, (lo, hi) in enumerate(SITE_BANDS) if lo <= out["sites"] <= hi)
+    if out["emp"]:
+        out["q1"] = 0 if out["emp"] <= 8 else 1 if out["emp"] <= 15 else 2
+    nd = o.get("needs")
+    out["needs"] = [str(w)[:30] for w in nd[:10]] if isinstance(nd, list) else []
     return out
 
 
@@ -103,35 +134,55 @@ def _json_from(text: str) -> dict:
     return json.loads(text)
 
 
-async def _gemini(text: str, lang: str) -> str:
-    model = settings.gemini_model
-    gen: dict = {"responseMimeType": "application/json", "maxOutputTokens": 512}
-    if re.search(r"gemini-2\.5-flash", model):
-        gen["thinkingConfig"] = {"thinkingBudget": 0}
-    async with httpx.AsyncClient(timeout=TIMEOUT) as c:
-        r = await c.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            headers={"x-goog-api-key": settings.gemini_api_key},
-            json={"systemInstruction": {"parts": [{"text": system_prompt(lang)}]},
-                  "contents": [{"role": "user", "parts": [{"text": text}]}],
-                  "generationConfig": gen})
-        r.raise_for_status()
-        parts = r.json()["candidates"][0]["content"]["parts"]
-        return "".join(p.get("text", "") for p in parts)
-
-
-async def _azure_openai(text: str, lang: str) -> str:
-    url = (f"{settings.azure_openai_endpoint.rstrip('/')}/openai/deployments/"
-           f"{settings.azure_openai_deployment}/chat/completions")
-    async with httpx.AsyncClient(timeout=TIMEOUT) as c:
+async def generate(system: str, user: str, max_tokens: int = 512, as_json: bool = True, schema: dict | None = None,
+                   timeout: float = 8.0) -> str:
+    """One call to the configured AI service: system + user text -> text. Raises on failure."""
+    async with httpx.AsyncClient(timeout=httpx.Timeout(timeout)) as c:
+        if settings.ai_provider == "gemini":
+            model = settings.gemini_model
+            gen: dict = {"maxOutputTokens": max_tokens}
+            if as_json:
+                gen["responseMimeType"] = "application/json"
+            if schema:
+                gen["responseSchema"] = schema   # makes the model fill every field (Flash-Lite skips some otherwise)
+            if re.search(r"gemini-2\.5-flash", model):
+                gen["thinkingConfig"] = {"thinkingBudget": 0}
+            elif re.search(r"gemini-[3-9]", model):
+                gen["thinkingConfig"] = {"thinkingLevel": "minimal"}   # no long thinking needed: ~2.5 s instead of ~5 s
+            r = await c.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers={"x-goog-api-key": settings.gemini_api_key},
+                json={"systemInstruction": {"parts": [{"text": system}]},
+                      "contents": [{"role": "user", "parts": [{"text": user}]}],
+                      "generationConfig": gen})
+            r.raise_for_status()
+            parts = r.json()["candidates"][0]["content"]["parts"]
+            return "".join(p.get("text", "") for p in parts)
+        url = (f"{settings.azure_openai_endpoint.rstrip('/')}/openai/deployments/"
+               f"{settings.azure_openai_deployment}/chat/completions")
+        body: dict = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                      "temperature": 0.2, "max_tokens": max_tokens}
+        if as_json:
+            body["response_format"] = {"type": "json_object"}
         r = await c.post(url, params={"api-version": settings.azure_openai_api_version},
-                         headers={"api-key": settings.azure_openai_key},
-                         json={"messages": [{"role": "system", "content": system_prompt(lang)},
-                                            {"role": "user", "content": text}],
-                               "response_format": {"type": "json_object"},
-                               "temperature": 0.2, "max_tokens": 300})
+                         headers={"api-key": settings.azure_openai_key}, json=body)
         r.raise_for_status()
         return r.json()["choices"][0]["message"]["content"]
+
+
+async def generate_retry(system: str, user: str, max_tokens: int = 512, as_json: bool = True, schema: dict | None = None,
+                         timeout: float = 8.0, retry_slow: bool = False) -> str:
+    """generate(), tried once more after a passing 429/5xx from the AI service."""
+    try:
+        return await generate(system, user, max_tokens, as_json, schema, timeout)
+    except httpx.TimeoutException:
+        if not retry_slow:   # the advisor chat falls back to the offline reader instead of making the owner wait
+            raise
+        return await generate(system, user, max_tokens, as_json, schema, timeout)
+    except httpx.HTTPStatusError as e:
+        if e.response.status_code not in (429, 500, 502, 503, 504):
+            raise
+        return await generate(system, user, max_tokens, as_json, schema, timeout)
 
 
 def ai_enabled() -> bool:
@@ -146,10 +197,10 @@ async def read_owner_text(text: str, lang: str) -> dict:
     safe = for_ai(text)[:600]
     if ai_enabled():
         try:
-            raw = await (_gemini(safe, lang) if settings.ai_provider == "gemini" else _azure_openai(safe, lang))
+            raw = await generate_retry(system_prompt(lang), safe, schema=ADVISOR_SCHEMA)
             o = _json_from(raw)
             ans = clean_answers(o)
-            if any(v is not None for v in ans.values()):
+            if any(ans[k] is not None for k in LIMITS):
                 return {**ans, "reply": str(o.get("reply") or "")[:400], "mode": "ai"}
         except Exception as e:  # network, quota or a bad answer: fall back, never stop the journey
             log.warning("AI advisor failed, using offline reader: %s", type(e).__name__)
