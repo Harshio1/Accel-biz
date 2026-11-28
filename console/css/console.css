@@ -1,7 +1,7 @@
 /* Layout idea: white sidebar and white page header, one quiet working surface; KPIs as a single ruled strip, red reserved for action, selection and critical state. */
 :root{
   --bg:#F7F7F7;--surface:#FFFFFF;--surface2:#F1F1F1;--ink:#242424;--muted:#707070;--line:#E8E8E8;
-  --accent:#E32636;--accent-deep:#B91F2D;--accent-soft:#FFF0F1;--accent-ink:#FFFFFF;
+  --accent:#C40000;--accent-deep:#9A0000;--accent-soft:#FFF0F0;--accent-ink:#FFFFFF;
   --good:#277A62;--good-soft:#E7F2EE;--warn:#B98239;--warn-ink:#8A5A1B;--warn-soft:#FAF1E3;
   --bad:#B91F2D;--bad-soft:#FFF0F1;--info:#4A4A4A;--info-soft:#F1F1F1;
   --grey-bar:#C9C9C9;--font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:system-ui,sans-serif;
@@ -236,3 +236,132 @@ td.r,th.r{text-align:right}
 [data-theme="dark"] .pop{box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .me>div:nth-child(2){min-width:0;flex:1}
 .me>div:nth-child(2) b,.me>div:nth-child(2) span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- consolidated console ---------- */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:14px}
+.strip>div{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-left:1px solid var(--line)}
+.strip>div:first-child{border-left:0}
+.strip .l{font-size:12px;color:var(--muted)}.strip .v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}.strip .d{font-size:12px;color:var(--muted)}
+.strip .alarm{background:var(--bad-soft)}.strip .alarm .v{color:var(--bad)}
+.slabox{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}
+.slabox.bad{border-color:var(--bad);background:var(--bad-soft)}.slabox.warn{border-color:var(--warn);background:var(--warn-soft)}.slabox.ok{border-color:var(--good);background:var(--good-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}.actions .inp{flex:1;min-width:140px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0;font-size:12.5px}
+.facts span{display:block;color:var(--muted)}
+details.fold{margin-top:10px}details.fold>summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0}details.fold>summary::marker{color:var(--muted)}
+.tabs a{padding:8px 12px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.nowgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.nowtile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;text-align:left}
+.nowtile:hover{background:var(--surface2)}.nowtile b{font-size:22px;font-variant-numeric:tabular-nums}.nowtile span{font-size:12.5px;color:var(--muted)}
+.nowtile.hot{border-color:var(--bad);background:var(--bad-soft)}.nowtile.hot b{color:var(--bad)}
+.takeaways{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+@media (max-width:860px){.strip,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.strip>div:nth-child(3){border-left:0}}
+
+.syncst{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:2px 10px 10px;color:var(--muted)}
+.syncst .dot{width:7px;height:7px;border-radius:50%;background:var(--grey-bar)}
+.syncst.good .dot{background:var(--good)}.syncst.warn .dot{background:var(--warn)}
+
+/* ---------- Airtel-style white and red ---------- */
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:4px;background:var(--accent);z-index:70}
+/* sidebar: red brand block, solid red active item */
+.rail{padding-top:0}
+.rail .brand{margin:0 -12px;padding:22px 20px 18px;background:var(--accent);border-bottom:0;color:#fff}
+.rail .brand .mark{background:#fff;color:var(--accent);border-radius:50%}
+.rail .brand span{color:rgba(255,255,255,.82)}
+.nav a[aria-current="page"]{background:var(--accent);color:#fff;font-weight:600}
+.nav a[aria-current="page"] .ic{color:#fff}
+.nav a[aria-current="page"]::before{display:none}
+.nav a[aria-current="page"] .badge{background:#fff;color:var(--accent)}
+.nav a:hover:not([aria-current="page"]){background:var(--accent-soft);color:var(--accent-deep)}
+.nav a:hover:not([aria-current="page"]) .ic{color:var(--accent)}
+/* page header becomes a red banner */
+.head{position:relative;overflow:hidden;margin:0 -32px 20px;padding:30px 32px 26px;background:var(--accent);border-bottom:0;color:#fff}
+.head h1{color:#fff;font-size:24px}
+.head p{color:rgba(255,255,255,.88)}
+.head .eyebrow{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:6px}
+.head::before,.head::after{content:'';position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);pointer-events:none}
+.head::before{width:260px;height:260px;right:-60px;top:-120px}
+.head::after{width:170px;height:170px;right:120px;top:40px;border-color:rgba(255,255,255,.14)}
+/* KPI strip and cards pick up the red */
+.strip{border-top:3px solid var(--accent)}
+.strip .v{color:var(--ink)}
+.strip>div:first-child .v{color:var(--accent)}
+.card>h2,.card>h3{display:flex;align-items:center;gap:8px}
+.card>h2::before{content:'';width:4px;height:15px;border-radius:2px;background:var(--accent);flex:none}
+th{border-bottom:2px solid var(--accent-soft)}
+.tabs a[aria-current="page"]{color:var(--accent-deep)}
+.tabs a:hover{color:var(--accent-deep)}
+.nowtile{border-top:3px solid var(--line)}
+.nowtile.hot{border-top-color:var(--accent)}
+.btn.pri{font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.syncst.good .dot{background:var(--good)}
+@media (max-width:860px){
+  .mbar{background:var(--accent);color:#fff;border-bottom:0}
+  .mbar .iconbtn{color:#fff}
+  .mbar .brand .mark{background:#fff;color:var(--accent);border-radius:50%}
+  .head{margin:0 -16px 16px;padding:22px 16px 20px}
+}
+[data-theme="dark"] .head,[data-theme="dark"] .rail .brand{background:#C40000}
+[data-theme="dark"] .nav a[aria-current="page"]{background:#C40000}
+.grid.g4:has(>.card.kpi){border-top:3px solid var(--accent)}
+
+/* ===== Ask Accel chat assistant ===== */
+.asst{position:fixed;right:22px;bottom:22px;z-index:60;font-size:14px}
+.asst-fab{display:flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 18px 12px 14px;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(196,0,0,.35)}
+.asst-fab:hover{background:var(--accent-deep)}
+.asst-fab .ic,.asst-x .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.asst-panel{width:380px;max-width:calc(100vw - 32px);height:540px;max-height:calc(100vh - 44px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.22)}
+.asst-panel header{display:flex;align-items:center;gap:4px;background:var(--accent);color:#fff;padding:12px 10px 12px 16px}
+.asst-panel header div{flex:1;display:flex;flex-direction:column;gap:2px}
+.asst-panel header b{font-size:15px}
+.asst-panel header span{font-size:12px;opacity:.85}
+.asst-x{background:transparent;border:0;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;display:grid;place-items:center;font-size:15px}
+.asst-x:hover{background:rgba(255,255,255,.18)}
+.asst-set{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--accent-soft)}
+.asst-set .inp{flex:1;min-width:120px}
+.asst-set small{width:100%;color:var(--muted);font-size:11.5px}
+.asst-msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+.am{max-width:86%;padding:9px 12px;border-radius:12px;line-height:1.45;white-space:normal;word-wrap:break-word}
+.am.me{align-self:flex-end;background:var(--accent-soft);color:var(--ink);border:1px solid #f3c4c4;border-bottom-right-radius:4px}
+.am.bot{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.am.bot b{color:var(--accent)}
+.am small{display:block;margin-top:5px;font-size:11px;color:var(--muted)}
+.am.typing{display:flex;gap:4px;padding:12px 14px}
+.am.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:asDot 1s infinite}
+.am.typing i:nth-child(2){animation-delay:.15s}.am.typing i:nth-child(3){animation-delay:.3s}
+@keyframes asDot{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.asst-sugg{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
+.asst-sugg .chip{font-size:12px}
+.asst-in{display:flex;gap:6px;padding:10px 12px 12px}
+.asst-in .inp{flex:1}
+[data-theme="dark"] .am.me{border-color:#5a1f1f;background:#3a1414}
+[data-theme="dark"] .am.bot b{color:#ff8a8a}
+@media (max-width:760px){.asst{right:12px;bottom:12px}.asst-fab span{display:none}.asst-fab{padding:14px}}
+.asst .inp,.asst .sel{color:var(--ink)}.asst-in .inp,.asst-set .inp{min-width:0}
+
+/* Ask Accel: round logo launcher */
+.asst-fab{position:relative;width:58px;height:58px;padding:0;border-radius:50%;justify-content:center;border:3px solid #fff;box-shadow:0 6px 18px rgba(196,0,0,.4),0 0 0 1px rgba(196,0,0,.25);transition:transform .15s,background .15s}
+.asst-fab:hover{transform:scale(1.07)}
+.asst-fab .asst-logo{width:32px;height:32px}
+.asst-dot{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#1FAA59;border:2px solid #fff}
+.asst-tip{position:absolute;right:68px;top:50%;transform:translateY(-50%);background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.asst-fab:hover .asst-tip,.asst-fab:focus-visible .asst-tip{opacity:1}
+.asst-hl{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;margin-right:8px;flex:none}
+.asst-hl .asst-logo{width:24px;height:24px}
+.asst-hl .asst-logo path:last-of-type{stroke:var(--accent)}
+@media (max-width:760px){.asst-fab{padding:0}}
+/* Banner and sidebar brand block: same height, one even red band */
+:root{--band:78px}
+.rail .brand{height:var(--band);box-sizing:border-box;padding:0 20px;display:flex;align-items:center}
+.head{height:var(--band);box-sizing:border-box;padding:0 32px;display:flex;flex-direction:column;justify-content:center;margin-bottom:20px}
+.head .eyebrow{display:none}
+.head h1{font-size:21px;line-height:1.2}
+.head p{font-size:13px;margin-top:3px;max-width:min(900px,calc(100% - 200px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head::before{width:200px;height:200px;right:-50px;top:-110px}
+.head::after{width:120px;height:120px;right:110px;top:30px}
+@media (max-width:760px){.head{height:auto;min-height:64px;padding:12px 16px}.head p{white-space:normal;max-width:none}}
+
+/* the sync status is shown in the left menu; hide the shared badge from js/backend.js here */
+#accel-sync { display: none !important; }

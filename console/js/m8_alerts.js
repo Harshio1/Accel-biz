@@ -11,21 +11,22 @@ const AGENTS = [
 ];
 const AG_BY = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const ATYPES = {
-  doc: { n: 'Repeated document failure', sla: 4 }, human: { n: 'Owner asked for a person', sla: 2 }, pay: { n: 'Payment stalled', sla: 6 },
-  gst: { n: 'GST needed for chosen add-on', sla: 24 }, spec: { n: 'Specialist call due', sla: 24 }, stalled: { n: 'Stalled application', sla: 24 },
+  doc: { n: 'Repeated document failure', sla: 4 }, human: { n: 'Owner asked for a person', sla: 0.25 }, pay: { n: 'Payment stalled', sla: 6 },
+  gst: { n: 'GST needed for chosen add-on', sla: 24 }, spec: { n: 'Specialist call due', sla: 24 }, stalled: { n: 'Order stalled', sla: 1 },
   aband: { n: 'Abandoned application', sla: 48 }, raised: { n: 'Escalated from Next Best Action', sla: 4 }
 };
 const SEVN = ['Low', 'Medium', 'High', 'Critical'];
 const AL = { list: [], sel: null, sev: 'All', st: 'All', ty: 'All', seq: 1, extra: {}, raised: [] };
 const LEVELS = ['Field agent', 'City supervisor', 'Regional head'];
 function alertsFor(l) {
-  const out = [], a = (type, sev, trig, why) => out.push({ type, sev, lead: l.id, created: Math.min(trig, ASOF - 5 * 60e3), why });
-  if (l.docFails >= 2) a('doc', l.docFails >= 3 ? 3 : 2, l.lastAct, `${l.docFails} failed checks. Latest: ${lcf(ISSUES[lastIssue(l)])}.`);
-  if (l.asksHuman) a('human', 2, l.lastAct, 'The owner asked for a person from inside the app. The case arrives pre-filled.');
+  const out = [], a = (type, sev, trig, why) => out.push({ type, sev, lead: l.id, created: Math.min(trig, ASOF), why });
+  const hT = l.handoff ? l.handoff.t : l.lastAct;   // the SLA clock starts at the hand-off
+  if (l.docFails >= 2) a('doc', l.docFails >= 3 ? 3 : 2, hT, `${l.docFails} failed checks. Latest: ${lcf(ISSUES[lastIssue(l)])}.`);
+  if (l.asksHuman) a('human', 2, hT, 'The owner asked for a person from inside the app. The case arrives pre-filled.');
   if (l.stage === 5 && (l.payFailed || (!l.paid && l.idleH > 12))) a('pay', 2, l.lastAct + 12 * H, l.payFailed ? 'Last payment attempt failed and was not retried.' : 'Payment link unpaid for over 12 hours.');
   if (l.needsGst) a('gst', 1, l.T[2], 'A GST-only add-on is selected but the owner has no GST number.');
   if (l.specialist && l.stage >= 2 && l.stage <= 3) a('spec', 1, l.T[2], `${l.staff} staff, so a specialist call is part of the process.`);
-  if (l.stalled) a('stalled', 1, l.lastAct, 'The order stopped moving in the app. Send the resume link; call if there is no reply within an hour.');
+  if (l.stalled) a('stalled', 1, hT, 'The order stopped moving in the app. Send the resume link; call if there is no reply within an hour.');
   return out;
 }
 /* Alerts are rebuilt from the live cases each time the event log changes. Assignment and resolution

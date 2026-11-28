@@ -19,12 +19,12 @@ const ICONS = { // Lucide icon paths
   funnel: '<path d="M10 20a1 1 0 0 0 .55.9l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .52-1.34L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.74 1.67l7.22 7.99A2 2 0 0 1 10 14z"/>'
 };
 const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
-/* the brief's four Must screens first: Overview, Funnel, Why we lose them, Live journeys */
-const NAV = [
-  ['decision', 'Overview'], ['funnel', 'Funnel'], ['dropoff', 'Why we lose them'], ['live', 'Live journeys'],
-  ['nba', 'Next Best Action'], ['alerts', 'Alerts & Escalation'], ['journey', 'Customer Journey Replay'],
-  ['scoring', 'Lead Scoring'], ['winback', 'Win-back'], ['whatif', 'What-If Simulator']
-];
+/* Five screens. Each feature lives in one place; other screens link to it (openLead, goCases).
+   Old addresses (#live, #nba, #alerts, #journey, #scoring, #funnel, #dropoff, #winback) redirect. */
+const NAV = [['decision', 'Overview'], ['cases', 'Cases'], ['lost', 'Funnel & drop-off'], ['leads', 'Leads'], ['whatif', 'What-if simulator']];
+const NAV_IC = { decision: 'decision', cases: 'alerts', lost: 'funnel', leads: 'scoring', whatif: 'whatif' };
+const ALIAS = { live: 'cases', nba: 'cases', alerts: 'cases', journey: 'leads', scoring: 'leads', funnel: 'lost/funnel', dropoff: 'lost/dropoff', winback: 'lost/winback' };
+let SUB = null;
 
 /* ---- shared stats from the case pack's 5,000 leads (all closed: activated or dropped) ---- */
 const SYN = HIST;                 // the historical leads (the name is kept so the modules read the same)
@@ -74,37 +74,51 @@ function heatHTML(rowLabels, colLabels, vals, o) { // vals[r][c] 0..1 share; o.f
 }
 
 /* ---- router ---- */
-let CUR = 'decision';
-function badges() {
-  const nb = MODS.nba && MODS.nba.critCount ? MODS.nba.critCount() : 0, ab = MODS.alerts && MODS.alerts.openCount ? MODS.alerts.openCount() : 0;
-  return { nba: nb ? `<span class="badge hot">${nb}</span>` : '', alerts: ab ? `<span class="badge hot">${ab}</span>` : '' };
-}
+let CUR = null;
+function badges() { const n = typeof casesBadge === 'function' ? casesBadge() : 0; return { cases: n ? `<span class="badge hot" title="SLA breached or waiting for a person">${n}</span>` : '' }; }
 function renderNav() {
   const b = badges();
-  $('#nav').innerHTML = NAV.map(([k, t], i) => `${i === 4 || i === 7 ? '<div class="rail-sep"></div>' : ''}<a href="#${k}" data-nav="${k}" ${k === CUR ? 'aria-current="page"' : ''}>${ic(k)}<span>${t}</span>${b[k] || ''}</a>`).join('');
+  const st = window.AccelSync ? AccelSync.status : 'offline';
+  const sync = { online: ['good', 'Live · saved to database'], checking: ['muted', 'Connecting…'], reconnecting: ['warn', 'Reconnecting…'], retrying: ['warn', 'Retrying…'], offline: ['muted', 'No server · this browser only'] }[st] || ['muted', st];
+  $('#nav').innerHTML = `<div class="syncst ${sync[0]}" title="Where the live cases come from"><span class="dot"></span>${sync[1]}</div>` + NAV.map(([k, t]) => `<a href="#${k}" data-nav="${k}" ${k === CUR ? 'aria-current="page"' : ''}>${ic(NAV_IC[k])}<span>${t}</span>${b[k] || ''}</a>`).join('');
 }
 function headHTML() {
-  const m = MODS[CUR], h = m.head(), nm = NAV.find(x => x[0] === CUR)[1];
-  return `<header class="head"><nav class="crumbs" aria-label="Breadcrumb"><a href="#nba">Console</a>${ic('chev')}<span aria-current="page">${nm}</span></nav><h1>${h.t}</h1><p>${h.s}</p>
-  <dl class="meta"><div><dt>Leads created</dt><dd>${fmtDate(WINDOW_START)} – ${fmtDate(WINDOW_END)} 2026 (${WEEKS} weeks)</dd></div><div><dt>As of</dt><dd>${fmtDate(ASOF)} 2026, the app’s “today”</dd></div><div><dt>Dataset</dt><dd><span class="dot"></span>Synthetic case pack · ${HIST.length.toLocaleString('en-IN')} leads</dd></div><div><dt>From the app</dt><dd>${STORAGE_OK ? `${LIVE.length} case${LIVE.length === 1 ? '' : 's'} (demo runs)` : '<span class="bad">browser storage unavailable</span>'}</dd></div></dl></header>`;
+  const h = MODS[CUR].head();
+  return `<header class="head"><span class="eyebrow">Accel Telecom · Company console</span><h1>${h.t}</h1><p title="${h.s}">${h.s}</p></header>`;
 }
 function skeleton() { return '<div class="sk sk-kpis"></div><div class="sk-two"><div class="sk sk-block"></div><div class="sk sk-block"></div></div>'; }
+/* Redraws the current screen. The live screens redraw on a timer and whenever an event arrives, so
+   the redraw keeps what the person had open: expanded sections (<details>), the scroll position of
+   every scrollable list, and the page scroll. A redraw that would not change anything is skipped. */
+let LAST_HTML = '';
 function render() {
   const m = MODS[CUR]; if (!m) return;
-  $('#view').innerHTML = headHTML() + `<div id="body">${m.render()}</div>`;
+  const html = headHTML() + `<div id="body">${m.render()}</div>`;
+  if (html === LAST_HTML && $('#view').firstChild) { renderNav(); return; }
+  const v = $('#view'), y = window.scrollY;
+  const open = [...v.querySelectorAll('details')].map(d => d.open);
+  const scr = [...v.querySelectorAll('.scroll, .tl, #ldList')].map(el => el.scrollTop);
+  v.innerHTML = html; LAST_HTML = html;
+  v.querySelectorAll('details').forEach((d, i) => { if (open[i] !== undefined) d.open = open[i]; });
+  v.querySelectorAll('.scroll, .tl, #ldList').forEach((el, i) => { if (scr[i]) el.scrollTop = scr[i]; });
+  window.scrollTo(0, y);
   if (m.after) m.after();
   renderNav();
 }
 let ROUTE_T = null;
 function route() {
-  const k = (location.hash || '').replace('#', '');
-  CUR = MODS[k] ? k : 'decision';
-  document.body.classList.remove('nav-open'); renderNav(); window.scrollTo(0, 0);
+  let h = (location.hash || '').replace('#', '');
+  if (ALIAS[h]) { history.replaceState(null, '', '#' + ALIAS[h]); h = ALIAS[h]; }
+  const [k, sub] = h.split('/');
+  const changed = k !== CUR;
+  CUR = NAV.some(n => n[0] === k) ? k : 'decision'; SUB = sub || null;
+  document.body.classList.remove('nav-open'); renderNav(); if (changed) window.scrollTo(0, 0);
   clearTimeout(ROUTE_T);
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { render(); return; }
+  if (changed) LAST_HTML = '';
+  if (reduce || !changed) { render(); return; }
   $('#view').innerHTML = headHTML() + `<div id="body">${skeleton()}</div>`;
-  ROUTE_T = setTimeout(() => { render(); document.body.classList.add('anim'); setTimeout(() => document.body.classList.remove('anim'), 800); }, 220);
+  ROUTE_T = setTimeout(() => { render(); document.body.classList.add('anim'); setTimeout(() => document.body.classList.remove('anim'), 800); }, 160);
 }
 ACT.navToggle = () => document.body.classList.toggle('nav-open');
 ACT.settings = () => { const p = $('#pop'), o = p.classList.toggle('open'); $('#setBtn').setAttribute('aria-expanded', o); };

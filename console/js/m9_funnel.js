@@ -38,4 +38,4 @@ ACT.fnSet = (d, t) => { FN[d.k] = t.value; FN.shown = 40; render(); };
 ACT.fnClear = () => { Object.assign(FN, { seg: 'All', tier: 'All', city: 'All', src: 'All', lang: 'All', step: null, shown: 40 }); render(); };
 ACT.fnStep = d => { FN.step = +d.k; FN.shown = 40; render(); };
 ACT.fnMore = () => { FN.shown += 40; render(); };
-ACT.fnLead = d => { JR.sel = d.k; location.hash = 'journey'; };
+ACT.fnLead = d => ACT.openLead(d);

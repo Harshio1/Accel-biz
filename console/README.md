@@ -4,16 +4,19 @@ The company side of the Accel Biz story: what is happening, which leads are lost
 
 ## How to run
 
-From the repo root (the folder with the app's `index.html`):
+From this folder (`Accel Biz`):
 
 ```
 python -m http.server 8080
+cd backend && .venv/Scripts/uvicorn app.main:app --port 8000   # the FastAPI backend (SQLite locally)
 ```
 
 - App: `http://localhost:8080/`
-- Console: `http://localhost:8080/console/` (or the **Company console ↗** button in the app's top bar)
+- Console: `http://localhost:8080/console/`
 
-Open both as two tabs of **one browser** at the same address. A step in the app shows in the console within about a second.
+The console talks to our FastAPI backend through `../js/config.js` and `../js/backend.js`; `js/sync_bridge.js` maps the console's calls (`AccelSync.start`, `push`, `reset`...) onto them. With the backend running, every event from the app is saved to the database and appears in every open console within about a second, on any device (WebSocket live feed). On the Azure web address it uses the Azure backend.
+
+Without the server (`python -m http.server 8080`), the app and console fall back to sharing localStorage in one browser.
 
 ## Where the numbers come from
 
@@ -52,18 +55,41 @@ The console's "today" is 15 Jul 2026, the same date the app uses. A live event f
 
 ## Screens
 
-| Screen | Data | What it does |
+Five screens. Each feature lives in exactly one place; other screens link to it instead of repeating it. Old links (`#live`, `#nba`, `#alerts`, `#journey`, `#scoring`, `#funnel`, `#dropoff`, `#winback`) redirect to the new screens.
+
+| Screen | Replaces | What it does |
 |---|---|---|
-| **Overview** | History + live | The brief's six headline cards against the pilot targets; weekly leads and activations; channels (both cost views); segments; what needs attention in the app; ranked decisions |
-| **Funnel** | History | Stepped funnel with the biggest drop in red. Filters: segment, city tier, city, source, language. Click a step to list the leads that stopped there |
-| **Why we lose them** | History | The seven groups (five red "not now" moments, price and everything else in grey), the fix for each, the 20 recorded reasons and the leads behind each group |
-| **Live journeys** | Live | Every case from the app with status, time since the last event, advisor mode, bundle and price. Case detail: documents with the exact reason, masked IDs, consent record, timeline, hand-off trigger and suggested next step, Assign / Mark resolved. **Load demo events** adds six sample cases; there is also an Import events fallback |
-| **Next Best Action** | Live | The cases in progress, ranked by the action they need |
-| **Alerts & Escalation** | Live | Hand-offs with deadlines and agent suggestions. Assign and Resolve write events |
-| **Customer Journey Replay** | Both | Any case-pack lead (real milestone dates and recorded reason) or any app case (every event) |
-| **Lead Scoring** | History | Logistic regression, trained in the page (see below) |
-| **Win-back** | History | Dropped leads with a fixable reason, ranked, with a message per reason. Excludes wrong numbers, "not interested", "price too high" and "locked in" |
-| **What-If Simulator** | History | Levers on the real funnel rates |
+| **Overview** | Overview | Four headline numbers against the pilot targets, what needs attention in the app right now (click a tile to open those cases), three takeaways, weekly trend, channels, segments |
+| **Cases** | Live journeys + Next Best Action + Alerts & Escalation | One queue of every case from the app. Each row: priority, step, next best action, **SLA**, owner. One detail panel: SLA deadline and escalation, next action and why, assign / mark resolved, documents, consent, timeline. Demo tools (load demo cases, reset, import) are folded at the bottom |
+| **Funnel & drop-off** | Funnel + Why we lose them + Win-back | Three tabs over the same lost leads. **Why we lose them → Win these leads back** opens the win-back tab already filtered to that reason |
+| **Leads** | Lead Scoring + Customer Journey Replay | Every lead ranked by win chance, with search. One panel: journey replay plus why it scored that way. Model details are folded at the bottom |
+| **What-if simulator** | What-If Simulator | Levers on the real funnel rates |
+
+Clicking a lead anywhere opens it in one place: live cases in **Cases**, case-pack leads in **Leads**.
+
+## SLA (service level agreement)
+
+An SLA is a promise of how fast a person responds to a problem. Each problem a case can raise has a deadline:
+
+| Problem | Respond within |
+|---|---|
+| Owner asked for a person | 15 min |
+| Order stalled | 1 h |
+| Repeated document failure | 4 h |
+| Payment stalled | 6 h |
+| GST needed for chosen add-on, specialist call due | 24 h |
+
+The clock starts when the problem appears in the app (the hand-off) and stops when the case is marked resolved or the order is placed. If the deadline passes first, the SLA is **breached**: the case jumps to Critical and is escalated to the city supervisor, and to the regional head once it is late by another full SLA period. Cases shows breached cases, cases due within 30 minutes, and the share of closed cases that met their SLA.
+
+For a live demo, **Skip ahead 30 min** moves the SLA clock forward so a breach can be shown on stage; **Back to now** resets it. The demo cases include one owner who asked for a person 21 minutes ago, so one breach is visible as soon as they load.
+
+## Payment and cancellation events
+
+The app's UPI hand-off (`js/payment.js`) and Cancel plan (`js/consent.js`) send three events that the console understands:
+
+- `payment_started`: the case shows **Paying** until the owner confirms.
+- `payment_confirmed`: the owner tapped “I have paid”. It is not yet confirmed by a payment gateway, and the timeline says so.
+- `plan_cancelled`: the case shows **Cancelled** with the owner's reason and a suggested retention step. Cancelled cases have their own filter in Cases and their own tile on the Overview.
 
 ## Lead score
 
@@ -89,7 +115,7 @@ Document images are never shown. A real console would open one only when a case 
 
 ## Known limits
 
-- The live link works only between tabs of one browser, at the same address and port. It does not work across a phone and a laptop, incognito windows, or two browsers. A real product would read one shared database through a server.
+- Without the server, the live link works only between tabs of one browser. With the backend running, it works across any devices.
 - The case pack has no document-check detail for historical leads. Their failed checks come only from the recorded drop reason.
 - Monthly values for dropped leads are estimates from team size, using the app's three bundles.
 - The win-back messages in Hindi, Marathi and Tamil need a native speaker's review before real use.

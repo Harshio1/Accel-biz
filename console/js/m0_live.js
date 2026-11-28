@@ -16,7 +16,9 @@ const MODE_TXT = { tap: 'Taps', ai: 'AI', offline: 'Offline reader' };
 function realAgo(l) { const last = l.events.filter(e => !/^case_/.test(e.type)).pop() || l.events[l.events.length - 1]; return Date.now() - Date.parse(last.ts); }
 function liveStatus(l) {
   const has = t => l.events.some(e => e.type === t);
+  if (l.status === 'cancelled') return ['Cancelled', 'p-bad'];
   if (l.status === 'activated') return ['Ordered', 'p-good'];
+  if (l.payStarted && !l.paid) return ['Paying', 'p-info'];
   if (l.withdrawn) return ['Consent withdrawn', 'p-neutral'];
   if (l.handoff && !l.handoff.soft && !l.resolved) return ['Needs a person', 'p-bad'];
   if (l.stalled && !l.resolved) return ['Stalled', 'p-high'];
@@ -61,11 +63,11 @@ function demoEvents() {
   ev('K07', 10, 'bundle_priced', { bundle: 'Office Lite', monthlyPrice: 2222, addons: [] }, 'English', 'ai'); ev('K07', 9, 'consent_given', { purpose: 'Verify this business with its GST and Udyam documents, and create the order', noticeVersion: 'v1', language: 'English' }, 'English', 'ai');
   docs('K07', 7, 1, { 'GST certificate': 'Certificate says “Neelgiri Physiotherapy Clinic” but the registry says “Neelgiri Physio Clinic”.' }, 'English', 'ai');
   // K05: no Udyam certificate, owner asked for a person
-  start('K05', 19); ev('K05', 18, 'advisor_answered', { businessType: 'Realty / insurance / travel', staff: '16+ people', phoneNumbers: '3+', gst: 'Yes', mode: 'tap' });
-  ev('K05', 17, 'bundle_priced', { bundle: 'Office Plus', monthlyPrice: 10775, addons: [] }); ev('K05', 17, 'handoff_requested', { trigger: 'staff_16_plus', soft: true, reason: '16+ people: a specialist will also call to confirm installation.' });
-  ev('K05', 15, 'consent_given', { purpose: 'Verify this business with its GST and Udyam documents, and create the order', noticeVersion: 'v1', language: 'English' });
-  docs('K05', 13, 1, { 'Udyam certificate': 'Udyam certificate is missing. Upload it, or enter your Udyam number.' });
-  ev('K05', 11, 'handoff_requested', { trigger: 'owner_asked', reason: 'Owner asked for a person' });
+  start('K05', 29); ev('K05', 28, 'advisor_answered', { businessType: 'Realty / insurance / travel', staff: '16+ people', phoneNumbers: '3+', gst: 'Yes', mode: 'tap' });
+  ev('K05', 27, 'bundle_priced', { bundle: 'Office Plus', monthlyPrice: 10775, addons: [] }); ev('K05', 27, 'handoff_requested', { trigger: 'staff_16_plus', soft: true, reason: '16+ people: a specialist will also call to confirm installation.' });
+  ev('K05', 25, 'consent_given', { purpose: 'Verify this business with its GST and Udyam documents, and create the order', noticeVersion: 'v1', language: 'English' });
+  docs('K05', 23, 1, { 'Udyam certificate': 'Udyam certificate is missing. Upload it, or enter your Udyam number.' });
+  ev('K05', 21, 'handoff_requested', { trigger: 'owner_asked', reason: 'Owner asked for a person' });
   // K11: old electricity bill, then the order stalled
   start('K11', 52); ev('K11', 51, 'advisor_answered', { businessType: 'Shop / retail', staff: '16+ people', phoneNumbers: '3+', gst: 'Yes', mode: 'offline' }, 'English', 'offline');
   ev('K11', 50, 'bundle_priced', { bundle: 'Office Plus', monthlyPrice: 10775, addons: [] }, 'English', 'offline'); ev('K11', 49, 'consent_given', { purpose: 'Verify this business with its GST and Udyam documents, and create the order', noticeVersion: 'v1', language: 'English' }, 'English', 'offline');
@@ -77,20 +79,28 @@ function demoEvents() {
   return out.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
 }
 ACT.lvDemo = () => {
+  if (SYNC()) { AccelSync.pushMany(demoEvents()); toast('Six demo cases sent to the database'); return; }
   const list = readEvents().concat(demoEvents());
   try { localStorage.setItem(EV_KEY, JSON.stringify(list.slice(-500))); } catch (e) { toast('Browser storage is unavailable.'); return; }
   liveRefresh(); toast('Six demo cases loaded (labelled Demo run)');
 };
 ACT.lvReset = () => {
+  if (SYNC()) {
+    if (!confirm('Reset demo: delete every event in the database? Every console and app connected to it is cleared.')) return;
+    AccelSync.reset().catch(() => AccelSync.reset(prompt('This server needs the admin key to reset:') || ''))
+      .then(() => { LV.sel = null; toast('Database cleared'); }).catch(() => toast('Reset refused: wrong admin key'));
+    try { localStorage.removeItem(EV_KEY); localStorage.removeItem('accel_consents'); } catch (e) {}
+    return;
+  }
   if (!confirm('Reset demo: delete every event and consent record in this browser? This clears the app’s log too.')) return;
   try { localStorage.removeItem(EV_KEY); localStorage.removeItem('accel_consents'); } catch (e) {}
-  if (window.AccelSync) AccelSync.reset();      // clears the server too, and every open console
   LV.sel = null; liveRefresh(); toast('Demo reset: event log cleared');
 };
 ACT.lvImport = () => {
   const t = $('#lvImp'); let arr;
   try { arr = JSON.parse(t.value); if (!Array.isArray(arr)) throw 0; } catch (e) { toast('Paste a JSON array of events.'); return; }
   const have = new Set(readEvents().map(e => e.id)), add = arr.filter(e => e && e.caseId && e.type && e.ts && !have.has(e.id));
+  if (SYNC()) { AccelSync.pushMany(add); t.value = ''; toast(add.length + ' events sent to the database'); return; }
   try { localStorage.setItem(EV_KEY, JSON.stringify(readEvents().concat(add).slice(-500))); } catch (e) { toast('Browser storage is unavailable.'); return; }
   t.value = ''; liveRefresh(); toast(add.length + ' events imported');
 };
@@ -143,9 +153,9 @@ function liveRefresh() {
   loadLive(); nbaCompute(); alertsSync();
   LV_SIG = readEvents().length + ':' + (readEvents().slice(-1)[0] || {}).id;
   renderNav();
-  if (['live', 'nba', 'alerts', 'decision'].includes(CUR) || (CUR === 'journey' && LEAD_BY[JR.sel] && LEAD_BY[JR.sel].live)) {
+  if (['cases', 'decision', 'leads'].includes(CUR)) {
     const y = window.scrollY, f = document.activeElement && document.activeElement.id;
-    if (f === 'lvNote' || f === 'lvImp' || f === 'jrq') return;   // do not wipe what someone is typing
+    if (f === 'csNote' || f === 'lvImp' || f === 'ldq' || f === 'csAg') return;   // do not wipe what someone is typing
     render(); window.scrollTo(0, y);
   }
 }
@@ -153,6 +163,6 @@ window.addEventListener('storage', e => { if (e.key === EV_KEY || e.key === null
 /* a safety net: some browsers deliver the storage event late; also keeps "x min ago" current */
 setInterval(() => {
   const ev = readEvents(), sig = ev.length + ':' + (ev.slice(-1)[0] || {}).id;
-  if (sig !== LV_SIG) liveRefresh(); else if (CUR === 'live' && !(document.activeElement && /lvNote|lvImp/.test(document.activeElement.id))) { const y = window.scrollY; render(); window.scrollTo(0, y); }
+  if (sig !== LV_SIG) liveRefresh(); else if (CUR === 'cases' && !(document.activeElement && /csNote|lvImp|csAg/.test(document.activeElement.id))) { const y = window.scrollY; render(); window.scrollTo(0, y); }
 }, 3000);
 LV_SIG = readEvents().length + ':' + (readEvents().slice(-1)[0] || {}).id;

@@ -30,7 +30,7 @@ function jrList() {
   const real = pool.filter(l => l.live), hist = pool.filter(l => !l.live), rest = hist.slice(0, 40);
   return { real, rest, total: pool.length, nHist: hist.length };
 }
-const jrPill = l => `<span class="pill ${l.status === 'activated' ? 'p-good' : l.status === 'lost' ? 'p-bad' : 'p-info'}">${l.status === 'activated' ? (l.live ? 'Ordered' : 'Live') : l.status === 'lost' ? 'Dropped' : 'In progress'}</span>`;
+const jrPill = l => l.status === 'cancelled' ? '<span class="pill p-bad">Cancelled</span>' : `<span class="pill ${l.status === 'activated' ? 'p-good' : l.status === 'lost' ? 'p-bad' : 'p-info'}">${l.status === 'activated' ? (l.live ? 'Ordered' : 'Live') : l.status === 'lost' ? 'Dropped' : 'In progress'}</span>`;
 function jrItem(l) { return `<div data-act="jrSel" data-k="${l.id}" role="button" tabindex="0" class="${l.id === JR.sel ? 'sel-row' : ''}" style="padding:7px 8px;border-bottom:1px solid var(--line);cursor:pointer"><div class="row"><b>${esc(l.name)}</b><span class="sp"></span>${jrPill(l)}</div><div class="small muted"><span class="mono">${l.id}</span> · ${esc(l.city)} · ${STAGES[l.stage]}</div></div>`; }
 function jrDetail(l) {
   if (!l) return '<div class="empty">Select a customer.</div>';

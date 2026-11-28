@@ -82,11 +82,12 @@ const HIST = RAW.rows.map(fromRow);
 /* ---------- live: cases from the customer app (localStorage "accel_events") ---------- */
 const EV_KEY = 'accel_events';
 let STORAGE_OK = true;
-function readEvents() { try { const v = JSON.parse(localStorage.getItem(EV_KEY) || '[]'); STORAGE_OK = true; return Array.isArray(v) ? v : []; } catch (e) { STORAGE_OK = false; return []; } }
+const SYNC = () => window.AccelSync && AccelSync.online;   // true when the server and database are reachable
+function readEvents() { if (SYNC()) { STORAGE_OK = true; return AccelSync.cache; } try { const v = JSON.parse(localStorage.getItem(EV_KEY) || '[]'); STORAGE_OK = true; return Array.isArray(v) ? v : []; } catch (e) { STORAGE_OK = false; return []; } }
 function writeEvent(ev) {                       // only case_assigned and case_resolved (and demo events)
+  if (SYNC()) { AccelSync.push(ev); AccelSync.addLocal(ev); liveRefresh(); return; }   // saved to the database
   const list = readEvents(); list.push(ev);
   try { localStorage.setItem(EV_KEY, JSON.stringify(list.slice(-500))); } catch (e) { STORAGE_OK = false; toast('Browser storage is unavailable, so this was not saved.'); }
-  if (window.AccelSync) AccelSync.send(ev);      // to the backend, so other devices see it (js/backend.js)
   liveRefresh();                                 // the storage event does not fire in the tab that wrote
 }
 const CASE_INFO = Object.fromEntries((window.ACCEL_CASES || []).map(c => [c.id, c]));
@@ -138,6 +139,9 @@ function caseFromEvents(id, evs) {
         if (!d.soft || !l.handoff) l.handoff = { trigger: d.trigger, reason: d.reason, soft: !!d.soft, t: liveT(e.ts) };
         l.resolved = null; break;
       case 'stalled': l.stalled = true; break;
+      case 'payment_started': at(5, e); l.payStarted = true; if (d.amount) l.payAmount = d.amount; break;
+      case 'payment_confirmed': at(5, e); l.paid = true; l.payVia = d.via || ''; break;
+      case 'plan_cancelled': l.status = 'cancelled'; l.cancel = { reason: d.reason || '', t: liveT(e.ts), afterOrder: !!d.afterOrder }; break;
       case 'order_placed': at(6, e); l.status = 'activated'; l.paid = true; if (d.bundle) l.bundle = d.bundle; if (d.monthlyPrice) { l.mrr = d.monthlyPrice; l.mrrEst = false; } l.installSlot = d.installSlot; l.secondsFromStart = d.secondsFromStart; break;
       case 'case_assigned': l.assigned = { agent: d.agent, t: liveT(e.ts) }; break;
       case 'case_resolved': l.resolved = { note: d.note, t: liveT(e.ts) }; l.asksHuman = false; l.stalled = false; break;
@@ -261,7 +265,7 @@ const EV_TITLE = {
   plan_question: ['Owner asked about the plan', 'info'], consent_given: ['Consent recorded', 'ok'], consent_withdrawn: ['Consent withdrawn, documents deleted', 'bad'],
   doc_checked: ['Document checked', 'info'], verified: ['All documents verified', 'ok'], handoff_requested: ['Hand-off to a person', 'bad'],
   agent_brief: ['Agent brief written', 'info'], nudge_drafted: ['Come-back message drafted', 'info'], stalled: ['Order stalled', 'warn'],
-  order_placed: ['Order placed', 'ok'], case_assigned: ['Assigned to an agent (console)', 'info'], case_resolved: ['Marked resolved (console)', 'ok']
+  order_placed: ['Order placed', 'ok'], payment_started: ['Payment started in a UPI app', 'info'], payment_confirmed: ['Owner confirmed the UPI payment', 'ok'], plan_cancelled: ['Plan cancelled by the owner', 'bad'], case_assigned: ['Assigned to an agent (console)', 'info'], case_resolved: ['Marked resolved (console)', 'ok']
 };
 function buildEvents(l) {
   const ev = [], add = (t, type, title, detail, tone) => { if (t != null) ev.push({ t, type, title, detail: detail || '', tone: tone || 'info' }); };
@@ -276,6 +280,9 @@ function buildEvents(l) {
       if (e.type === 'doc_checked') { title = d.doc + ': ' + (d.result === 'pass' ? 'passed' : d.result === 'warn' ? 'warning' : 'failed'); tone = d.result === 'pass' ? 'ok' : d.result === 'warn' ? 'warn' : 'bad'; det = (d.reason || '') + (d.attempt ? ' (attempt ' + d.attempt + ')' : ''); }
       if (e.type === 'handoff_requested') { title = 'Hand-off: ' + (TRIGGER_TXT[d.trigger] || d.trigger); tone = d.soft ? 'warn' : 'bad'; det = d.reason || ''; }
       if (e.type === 'order_placed') det = d.bundle + ' · install ' + d.installSlot;
+      if (e.type === 'payment_started') det = d.amount ? inr(d.amount) + ' (first month + setup)' : '';
+      if (e.type === 'payment_confirmed') det = d.via === 'simulated' ? 'Simulated hand-off (computer)' : 'Owner tapped “I have paid” (not yet confirmed by a payment gateway)';
+      if (e.type === 'plan_cancelled') det = 'Reason: ' + (d.reason || 'not given');
       if (e.type === 'stalled') det = 'at ' + (d.lastStep || '');
       if (e.type === 'case_assigned') det = d.agent;
       if (e.type === 'case_resolved') det = d.note || '';
