@@ -9,6 +9,7 @@ The database password is in `deploy/.secrets.env` (git-ignored, never share it).
 | API (FastAPI container) | Container Apps (scales to zero, up to 3 copies) |
 | Live updates to the console | Web PubSub (Free): holds the consoles' connections, so any API copy can reach them |
 | Event queue | Service Bus (Basic), queue `journey-events`: API → queue → worker → Web PubSub; retries, then dead-letter |
+| Backup document reader | AI Document Intelligence (Free F0): reads a photo only when the phone could not, after consent; nothing stored |
 | Secrets | Key Vault: database URL, storage, Gemini key, registry, Service Bus and Web PubSub keys, read by the API with its own identity |
 | Database | PostgreSQL Flexible Server (Burstable B1ms) |
 | KYC photos | Blob Storage: private, HTTPS only, encrypted, auto-delete after 90 days |

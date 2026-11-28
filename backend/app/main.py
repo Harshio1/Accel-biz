@@ -15,6 +15,7 @@ from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 
 from .advisor import ai_enabled
+from . import docread
 from .config import settings
 from .db import Base, SessionLocal, engine
 from .realtime import bus, hub
@@ -61,4 +62,4 @@ async def health():
         db_ok = False
     return {"status": "ok" if db_ok else "degraded", "database": db_ok,
             "database_kind": engine.dialect.name, "realtime": hub.name, "live_clients": hub.count, "queue": bus.name,
-            "ai": settings.ai_provider if ai_enabled() else "offline", "documents": store.enabled}
+            "ai": settings.ai_provider if ai_enabled() else "offline", "documents": store.enabled, "doc_reader": docread.enabled()}

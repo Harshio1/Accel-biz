@@ -13,6 +13,8 @@ os.environ["BLOB_CONNECTION_STRING"] = ""
 os.environ["AGENT_API_KEY"] = ""
 os.environ["WEBPUBSUB_CONNECTION_STRING"] = ""
 os.environ["SERVICEBUS_CONNECTION_STRING"] = ""
+os.environ["DOCINTEL_ENDPOINT"] = ""
+os.environ["DOCINTEL_KEY"] = ""
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from fastapi.testclient import TestClient  # noqa: E402

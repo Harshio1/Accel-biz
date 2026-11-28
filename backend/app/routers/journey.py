@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from ..advisor import LANG_NAMES, ai_enabled, read_owner_text
 from ..ai_write import allowed, write
+from .. import docread
 from ..db import get_session, iso, utcnow
 from ..journeys import STAGE_RANK
 from ..models import Consent, Document, Lead
@@ -89,6 +90,21 @@ async def upload_url(body: UploadIn, session: AsyncSession = Depends(get_session
     session.add(Document(case_id=body.caseId, doc_type=body.docType, blob_name=name))
     await session.commit()
     return {"uploadUrl": url, "blobName": name, "headers": {"x-ms-blob-type": "BlockBlob"}}
+
+
+@router.post("/kyc/read")
+async def kyc_read(request: Request, caseId: str, slot: str, session: AsyncSession = Depends(get_session)):
+    """Backup reader for one document photo (raw image bytes in the body), used only when the phone
+    could not read it. Consent first; nothing is stored. Returns the text for the phone's own checks."""
+    if not (0 < len(caseId) <= 40) or not caseId.replace("_", "").replace("-", "").isalnum() or slot not in ("gst", "udyam", "id", "bill"):
+        raise HTTPException(422, "Bad case or document")
+    if not await has_active_consent(session, caseId):
+        raise HTTPException(409, "Consent is needed before documents can be read")
+    try:
+        out = await docread.read_text(await request.body())
+    except docread.ReadError as e:
+        raise HTTPException(e.status, str(e))
+    return {**out, "reader": "azure-document-intelligence"}
 
 
 # ---------- funnel (success metrics) ----------

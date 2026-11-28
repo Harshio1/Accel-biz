@@ -340,6 +340,38 @@
     return { docType: type, fields: fieldsOf(type || slot, text, d.confidence), ocrConfidence: Math.round(d.confidence), text: text };
   }
 
+  /* ---------- backup reader: Azure AI Document Intelligence, through our server ----------
+     Used only when the phone could not find the key field on a sharp photo of the right document,
+     or when the phone's reader failed to start. The server checks consent first and keeps nothing.
+     Its text goes through the same field rules and the same checks as the phone's own reading. */
+  var CLOUD_LABELS = /^(GSTIN|Legal\s*name|Trade\s*name|Enterprise\s*name|Udyam\s*reg\.?\s*(number|no\.?)|Bill\s*date|Billed\s*to)\s*[:\-|]?\s*$/i;
+  function joinLabels(text) {      /* the cloud puts "Legal name" and its value on separate lines */
+    var L = String(text || '').split('\n'), out = [];
+    for (var i = 0; i < L.length; i++) {
+      if (CLOUD_LABELS.test(L[i].trim()) && i + 1 < L.length) { out.push(L[i].trim().replace(/[:\-|]\s*$/, '') + ': ' + L[i + 1].trim()); i++; }
+      else out.push(L[i]);
+    }
+    return out.join('\n');
+  }
+  function caseId() { try { return (typeof S !== 'undefined' && S && S.a && S.a.id) || ''; } catch (e) { return ''; } }   /* S is the app's state (index.html) */
+  function cloudReady() { return !!(window.AccelSync && AccelSync.api && caseId()); }
+  function jpegOf(img) {           /* re-encode: at most 2000 px wide, well under the 4 MB limit */
+    var k = Math.min(1, 2000 / img.naturalWidth), cv = document.createElement('canvas');
+    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    return new Promise(function (ok) { cv.toBlob(ok, 'image/jpeg', 0.9); });
+  }
+  async function cloudRead(img, slot) {
+    var blob = await jpegOf(img), ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 35000);
+    try {
+      var r = await fetch(AccelSync.api + '/api/kyc/read?caseId=' + encodeURIComponent(caseId()) + '&slot=' + slot,
+        { method: 'POST', body: blob, headers: { 'Content-Type': 'application/octet-stream' }, signal: ac.signal });
+      if (!r.ok) return null;
+      var j = await r.json(), text = joinLabels(j.text), type = docTypeOf(text);
+      return { docType: type, fields: fieldsOf(type || slot, text, j.confidence), ocrConfidence: j.confidence, text: text, reader: 'cloud' };
+    } catch (e) { return null; } finally { clearTimeout(to); }
+  }
+
   /* ---------- the pipeline ---------- */
   async function readNow(src, slot) {
     var img = await loadImage(src);
@@ -351,15 +383,29 @@
     var tilt = skew(g, w, h);
     var best = null, tried = [], blurry = sh.score < BLUR_MIN;
     var angles = [tilt];
-    for (var k = 0; k < angles.length; k++) {
-      var r = await ocrCanvas(rotated(base, -angles[k]), slot);
-      r.rotation = angles[k]; r.q = quality(r, slot); tried.push({ rotation: angles[k], q: r.q });
-      if (!best || r.q > best.q) best = r;
-      /* poor read: try a few degrees either way (once) */
-      if (k === 0 && !blurry && (best.q < 600 || best.ocrConfidence < 70)) angles.push(tilt + 3, tilt - 3);
+    var phoneError = null;
+    try {
+      for (var k = 0; k < angles.length; k++) {
+        var r = await ocrCanvas(rotated(base, -angles[k]), slot);
+        r.rotation = angles[k]; r.q = quality(r, slot); tried.push({ rotation: angles[k], q: r.q });
+        if (!best || r.q > best.q) best = r;
+        /* poor read: try a few degrees either way (once) */
+        if (k === 0 && !blurry && (best.q < 600 || best.ocrConfidence < 70)) angles.push(tilt + 3, tilt - 3);
+      }
+    } catch (e) { phoneError = e; }
+    /* backup: a sharp photo of the right document the phone could not read, or a phone reader
+       that failed to start, goes to the cloud reader. A blurry photo is never sent: it must be retaken. */
+    var weak = !best || (!best.fields[KEY_FIELD[slot || best.docType]] && !(slot === 'udyam' && best.fields.blank) && !(slot && best.docType && best.docType !== slot));
+    if (weak && !blurry && cloudReady()) {
+      var c = await cloudRead(img, slot);
+      if (c && (!best || c.fields[KEY_FIELD[slot || c.docType]] || (slot === 'udyam' && c.fields.blank))) {
+        c.rotation = 0; tried.push({ rotation: 'cloud', q: quality(c, slot) }); best = c;
+      }
     }
+    if (!best) throw phoneError || new Error('could not read');
+    best.reader = best.reader || 'phone';
     best.sharpness = sh.score; best.sharpnessWhole = sh.whole;
-    best.dbg = 'image ' + img.naturalWidth + 'x' + img.naturalHeight + ', OCR at ' + w + 'x' + h + ', tries ' + tried.length;
+    best.dbg = 'image ' + img.naturalWidth + 'x' + img.naturalHeight + ', OCR at ' + w + 'x' + h + ', tries ' + tried.length + ', read by ' + (best.reader === 'cloud' ? 'Azure Document Intelligence' : 'the phone');
     best.blurry = blurry;
     /* tilt warning comes from the measured tilt of the photo, not from the +-3 degree retries
        used to improve a poor read of a straight document */

@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     servicebus_connection_string: str = ""
     servicebus_queue: str = "journey-events"
 
+    # Backup document reader: Azure AI Document Intelligence (empty = off; the phone reads alone).
+    docintel_endpoint: str = ""
+    docintel_key: str = ""
+
     data_dir: str = str(Path(__file__).resolve().parent.parent / "data")
 
     @property

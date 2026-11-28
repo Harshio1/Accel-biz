@@ -189,6 +189,16 @@ resource sbApiRule 'Microsoft.ServiceBus/namespaces/queues/authorizationRules@20
   properties: { rights: [ 'Send', 'Listen' ] }   // this queue only, no manage rights
 }
 
+// Backup document reader (free tier): used only when the phone cannot read a sharp document.
+resource di 'Microsoft.CognitiveServices/accounts@2024-10-01' = {
+  name: 'di-${appName}-${take(sfx, 6)}'
+  location: location
+  tags: tags
+  kind: 'FormRecognizer'
+  sku: { name: 'F0' }
+  properties: { customSubDomainName: 'di-${appName}-${take(sfx, 6)}', publicNetworkAccess: 'Enabled' }
+}
+
 // Key Vault holds every secret the API uses. The API reads them with its own identity.
 resource apiId 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
   name: '${appName}-api-id'
@@ -216,8 +226,9 @@ var kvSecrets = {
   'blob-conn': 'DefaultEndpointsProtocol=https;AccountName=${st.name};AccountKey=${st.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
   'servicebus-conn': sbApiRule.listKeys().primaryConnectionString
   'webpubsub-conn': wps.listKeys().primaryConnectionString
+  'docintel-key': di.listKeys().key1
 }
-var kvNames = [ 'acr-pass', 'db-url', 'gemini-key', 'blob-conn', 'servicebus-conn', 'webpubsub-conn' ]
+var kvNames = [ 'acr-pass', 'db-url', 'gemini-key', 'blob-conn', 'servicebus-conn', 'webpubsub-conn', 'docintel-key' ]
 resource kvSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = [for n in kvNames: {
   parent: kv
   name: n
@@ -255,6 +266,8 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
             { name: 'GEMINI_MODEL', value: 'gemini-3.5-flash-lite' }
             { name: 'WEBPUBSUB_CONNECTION_STRING', secretRef: 'webpubsub-conn' }
             { name: 'SERVICEBUS_CONNECTION_STRING', secretRef: 'servicebus-conn' }
+            { name: 'DOCINTEL_ENDPOINT', value: di.properties.endpoint }
+            { name: 'DOCINTEL_KEY', secretRef: 'docintel-key' }
           ]
           probes: [
             { type: 'Liveness', httpGet: { path: '/api/health', port: 8000 }, periodSeconds: 30 }

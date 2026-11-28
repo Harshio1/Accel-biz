@@ -211,3 +211,14 @@ def test_queue_send_failure_still_reaches_the_console(client):
     finally:
         bus._sender = None
     assert msg["event"]["id"] == "evt_test_902" and bus.fallbacks == before + 1
+
+
+def test_cloud_reader_needs_consent_and_is_off_without_azure(client):
+    img = b"fake-jpeg-bytes"
+    r = client.post("/api/kyc/read?caseId=K09&slot=gst", content=img, headers={"Content-Type": "application/octet-stream"})
+    assert r.status_code == 409                       # no consent yet: the photo is not read
+    client.post("/api/events", json=[ev(950, "consent_given", case="K09", data={"purpose": "Verify", "noticeVersion": "v1"})])
+    r = client.post("/api/kyc/read?caseId=K09&slot=gst", content=img, headers={"Content-Type": "application/octet-stream"})
+    assert r.status_code == 503                       # consent given, but no Document Intelligence on a laptop
+    assert client.post("/api/kyc/read?caseId=K09&slot=passport", content=img).status_code == 422
+    assert client.get("/api/health").json()["doc_reader"] is False

@@ -102,11 +102,11 @@
   }
 
   function advisorDone() {
-    if (J.adv || !S.ans || S.ans.length !== 4) return;
+    if (J.adv || !S.ans || S.ans.length !== OPT.length) return;
     J.adv = 1;
     J.mode = S.rec && S.rec.ai == 1 ? 'ai' : S.rec && S.rec.ai == 2 ? 'offline' : J.mode;
     var e = S.ans.map(function (v, i) { return enKey(OPT[i][v]); });
-    logEvent('advisor_answered', { businessType: e[0], staff: e[1], phoneNumbers: e[2], gst: e[3], mode: J.mode });
+    logEvent('advisor_answered', { businessType: e[0], staff: e[1], phoneNumbers: e[2], gst: e[3], locations: e[4], mode: J.mode });
   }
 
   function logDocs() {
@@ -122,7 +122,9 @@
       var warn = items.filter(function (c) { return c.s === 'wn'; })[0];
       var res = bad ? 'fail' : warn ? 'warn' : 'pass';
       if (bad) allOk = false;
-      logEvent('doc_checked', { doc: d[1], result: res, reason: strip(bad ? (bad.d || bad.t) : warn ? (warn.d || warn.t) : ''), attempt: J.attempt });
+      var ev = { doc: d[1], result: res, reason: strip(bad ? (bad.d || bad.t) : warn ? (warn.d || warn.t) : ''), attempt: J.attempt };
+      if (S.res && S.res[d[0]] && S.res[d[0]].reader === 'cloud') ev.cloudRead = true;   /* read by the backup cloud reader */
+      logEvent('doc_checked', ev);
     });
     if (L.some(function (c) { return c.s === 'no'; })) allOk = false;
     if (allOk && !J.ver) { J.ver = 1; logEvent('verified', {}); }

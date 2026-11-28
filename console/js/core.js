@@ -277,7 +277,7 @@ function buildEvents(l) {
       if (e.type === 'advisor_answered') det = [d.businessType, d.staff, 'GST: ' + (d.gst || '–'), 'mode: ' + (d.mode || e.advisorMode)].join(' · ');
       if (e.type === 'bundle_priced') det = d.bundle + ' at ' + inr(d.monthlyPrice || 0) + ' a month';
       if (e.type === 'consent_given') det = 'Notice ' + d.noticeVersion + ' in ' + d.language;
-      if (e.type === 'doc_checked') { title = d.doc + ': ' + (d.result === 'pass' ? 'passed' : d.result === 'warn' ? 'warning' : 'failed'); tone = d.result === 'pass' ? 'ok' : d.result === 'warn' ? 'warn' : 'bad'; det = (d.reason || '') + (d.attempt ? ' (attempt ' + d.attempt + ')' : ''); }
+      if (e.type === 'doc_checked') { title = d.doc + ': ' + (d.result === 'pass' ? 'passed' : d.result === 'warn' ? 'warning' : 'failed'); tone = d.result === 'pass' ? 'ok' : d.result === 'warn' ? 'warn' : 'bad'; det = (d.reason || '') + (d.attempt ? ' (attempt ' + d.attempt + ')' : '') + (d.cloudRead ? ' · read by Azure Document Intelligence (backup)' : ''); }
       if (e.type === 'handoff_requested') { title = 'Hand-off: ' + (TRIGGER_TXT[d.trigger] || d.trigger); tone = d.soft ? 'warn' : 'bad'; det = d.reason || ''; }
       if (e.type === 'order_placed') det = d.bundle + ' · install ' + d.installSlot;
       if (e.type === 'payment_started') det = d.amount ? inr(d.amount) + ' (first month + setup)' : '';
