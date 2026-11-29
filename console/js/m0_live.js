@@ -9,7 +9,7 @@ const NEXT_STEP = {   // the brief's proposals (section 5.4)
   failed_twice: 'Call the owner, explain the exact fix and offer to fix it on the call.',
   gst_only_without_gst: 'Offer the bundle without the GST-only add-on now, and help with GST registration.',
   stalled: 'Send a resume link; call if there is no reply within an hour.',
-  owner_asked: 'Call within 15 minutes.',
+  owner_asked: 'Call within 1 hour.',
   staff_16_plus: 'Specialist call to confirm seats and sites.'
 };
 const MODE_TXT = { tap: 'Taps', ai: 'AI', offline: 'Offline reader' };

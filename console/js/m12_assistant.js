@@ -49,7 +49,7 @@
         bestLevers: d ? d.lev.map(l => ({ lever: l.t, extraActivationsPerMonth: Math.round(l.dAct) })) : []
       },
       winChanceModel: 'logistic regression trained in the browser on the 5,000 case-pack leads, 16 facts known when the lead arrives (channel, segment, GST, Udyam, city tier, team size, turnover, existing customer, internet, telecom spend), AUC 0.73',
-      sla: 'Owner asked for a person: 15 min. Order stalled: 1 h. Repeated document failure: 4 h. 16+ staff specialist call: 24 h. On breach a case escalates Field agent → City supervisor → Regional head.'
+      sla: 'Owner asked for a person: 1 h. Order stalled: 1 h. Repeated document failure: 4 h. Payment stalled: 6 h. 16+ staff specialist call: 24 h. On breach a case escalates Field agent → City supervisor → Regional head.'
     };
   }
 
@@ -66,7 +66,7 @@
       const top = L.openCases.slice(0, 3);
       return top.length ? 'Handle these first:\n' + top.map((c, i) => `${i + 1}. **${c.name}** (${c.city}) · ${c.priority} · ${c.sla} · ${c.next}`).join('\n') : 'There are no open cases right now.';
     }
-    if (/wait|person|hand.?off|human/.test(t)) return `**${L.waitingForPerson}** owner${L.waitingForPerson === 1 ? ' is' : 's are'} waiting for a person. The SLA for this is 15 minutes.`;
+    if (/wait|person|hand.?off|human/.test(t)) return `**${L.waitingForPerson}** owner${L.waitingForPerson === 1 ? ' is' : 's are'} waiting for a person. The SLA for this is 1 hour.`;
     if (/cancel/.test(t)) return `**${L.cancelled}** case${L.cancelled === 1 ? '' : 's'} cancelled after ordering.`;
     if (/order/.test(t)) return `**${L.ordered}** live case${L.ordered === 1 ? ' has' : 's have'} ordered.`;
     if (/case/.test(t)) return `**${L.open}** open cases: ${L.breached} breached, ${L.dueIn30min} due within 30 min, ${L.waitingForPerson} waiting for a person. Data: ${L.source}.`;

@@ -10,10 +10,11 @@ const AGENTS = [
   { id: 'S1', n: 'Arvind Menon (specialist)', base: [], langs: ['English', 'Hindi'], spec: 1 }
 ];
 const AG_BY = Object.fromEntries(AGENTS.map(a => [a.id, a]));
+/* response deadlines, in timeline order (shortest first) */
 const ATYPES = {
-  doc: { n: 'Repeated document failure', sla: 4 }, human: { n: 'Owner asked for a person', sla: 0.25 }, pay: { n: 'Payment stalled', sla: 6 },
-  gst: { n: 'GST needed for chosen add-on', sla: 24 }, spec: { n: 'Specialist call due', sla: 24 }, stalled: { n: 'Order stalled', sla: 1 },
-  aband: { n: 'Abandoned application', sla: 48 }, raised: { n: 'Escalated from Next Best Action', sla: 4 }
+  human: { n: 'Owner asked for a person', sla: 1 }, stalled: { n: 'Order stalled', sla: 1 }, doc: { n: 'Repeated document failure', sla: 4 },
+  pay: { n: 'Payment stalled', sla: 6 }, spec: { n: 'Specialist call due', sla: 24 }, aband: { n: 'Abandoned application', sla: 48 },
+  raised: { n: 'Escalated from Next Best Action', sla: 4 }
 };
 const SEVN = ['Low', 'Medium', 'High', 'Critical'];
 const AL = { list: [], sel: null, sev: 'All', st: 'All', ty: 'All', seq: 1, extra: {}, raised: [] };
@@ -24,7 +25,6 @@ function alertsFor(l) {
   if (l.docFails >= 2) a('doc', l.docFails >= 3 ? 3 : 2, hT, `${l.docFails} failed checks. Latest: ${lcf(ISSUES[lastIssue(l)])}.`);
   if (l.asksHuman) a('human', 2, hT, 'The owner asked for a person from inside the app. The case arrives pre-filled.');
   if (l.stage === 5 && (l.payFailed || (!l.paid && l.idleH > 12))) a('pay', 2, l.lastAct + 12 * H, l.payFailed ? 'Last payment attempt failed and was not retried.' : 'Payment link unpaid for over 12 hours.');
-  if (l.needsGst) a('gst', 1, l.T[2], 'A GST-only add-on is selected but the owner has no GST number.');
   if (l.specialist && l.stage >= 2 && l.stage <= 3) a('spec', 1, l.T[2], `${l.staff} staff, so a specialist call is part of the process.`);
   if (l.stalled) a('stalled', 1, hT, 'The order stopped moving in the app. Send the resume link; call if there is no reply within an hour.');
   return out;
