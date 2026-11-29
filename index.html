@@ -171,7 +171,7 @@ ask:'Owner asked for a person|मालिक ने किसी व्यक�
 ph:'Confirm and pay|पुष्टि करें और भुगतान करें|खात्री करा आणि पैसे भरा|உறுதிசெய்து செலுத்துங்கள்',
 mon:'Monthly|मासिक|मासिक|மாதம்',
 pa:'Add-ons (GST verified)|ऐड-ऑन (GST सत्यापित)|ॲड-ऑन (GST पडताळले)|கூடுதல் வசதிகள் (GST சரிபார்க்கப்பட்டது)',
-sl:'Installation slot|इंस्टॉलेशन का समय|इन्स्टॉलेशनची वेळ|நிறுவல் நேரம்',
+sl:'Installation slot|इंस्टॉलेशन का समय|इन्स्टॉलेशनची वेळ|நிறுவல் நேரம்',slc:'Choose your own date and time|अपनी तारीख और समय चुनें|स्वतःची तारीख आणि वेळ निवडा|உங்கள் தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்',sld:'Date|तारीख|तारीख|தேதி',slt:'Time|समय|वेळ|நேரம்',slp:'Pick a date and time to continue|जारी रखने के लिए तारीख और समय चुनें|पुढे जाण्यासाठी तारीख आणि वेळ निवडा|தொடர தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்',
 ptd:'Pay today: first month {0}{1} = {2}|आज का भुगतान: पहला महीना {0}{1} = {2}|आजचे पेमेंट: पहिला महिना {0}{1} = {2}|இன்று செலுத்த: முதல் மாதம் {0}{1} = {2}',
 pts:' + setup {0}| + सेटअप {0}| + सेटअप {0}| + செட்அப் {0}',
 pay:'Pay {0} with UPI|UPI से {0} भरें|UPI ने {0} भरा|UPI மூலம் {0} செலுத்து',
@@ -215,7 +215,7 @@ rfd:'Thank you. Your link is ready to send.|धन्यवाद। आपक�
 rfm:'I set up my office broadband and SIMs on my phone in about 10 minutes. Try it: {0}|मैंने अपने ऑफ़िस का ब्रॉडबैंड और SIM फ़ोन पर लगभग 10 मिनट में लगवाया। आप भी देखिए: {0}|मी माझ्या ऑफिसचे ब्रॉडबँड आणि SIM फोनवर सुमारे १० मिनिटांत घेतले. तुम्हीही पाहा: {0}|நான் என் அலுவலக பிராட்பேண்ட் மற்றும் SIM-ஐ போனில் சுமார் 10 நிமிடத்தில் பெற்றேன். நீங்களும் பாருங்கள்: {0}'};
 const OPT=[['o0a','o0b','o0c','o0d','o0e'],['o1a','o1b','o1c'],['o2a','o2b','o2c'],['o3a','o3b','o3c']];
 const STEP={welcome:0,chat:1,price:2,consent:3,kyc:4,pay:5,track:6};
-let S,timer,STALL=120,KEY='',PROV='gemini';const KEYS={gemini:'',claude:''},DEFM={gemini:'gemini-2.5-flash-lite',claude:'claude-sonnet-5-5'},M={},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S,timer,STALL=120,KEY='',PROV='gemini';const KEYS={gemini:'',claude:''},DEFM={gemini:'gemini-3.5-flash-lite',claude:'claude-sonnet-5-5'},M={},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 try{PROV=sessionStorage.getItem('abp')||'gemini';KEYS.gemini=sessionStorage.getItem('abk_gemini')||'';KEYS.claude=sessionStorage.getItem('abk_claude')||''}catch(e){}
 KEY=KEYS[PROV];
 function setKey(v){KEY=KEYS[PROV]=(v||'').trim();try{sessionStorage.setItem('abk_'+PROV,KEY)}catch(e){}if(S&&S.scr=='chat'&&!S.ai)render();}
@@ -224,32 +224,33 @@ const MOD=()=>($('mdl')&&$('mdl').value.trim())||DEFM[PROV];
 function x(k,...a){const s=K[k].split('|');let v=s[LI[S.lang]]??s[0];a.forEach((y,i)=>v=v.split('{'+i+'}').join(y));return v}
 const cat=id=>D.cat.find(c=>c.product_id==id),mask=s=>s.slice(0,2)+'•••••••••'+s.slice(-3);
 const dt=d=>d.toLocaleDateString(LOC[LI[S.lang]],{weekday:'short',day:'numeric',month:'short'});
-function fresh(a){clearInterval(timer);S={a,lang:'en',scr:'welcome',ans:[],t0:0,taps:0,add:{},fails:0,fixed:{},ver:false,slot:0,paid:false,trk:0,done:0,run:0,src:kycInit(a),res:{},resOf:{},view:{},reading:0,rdn:0,pf:0,again:null,note:'',ai:null,aiNote:'',aiTxt:'',last:Date.now(),stalled:0,rfn:0,rec:null};
+/* installation slot: two suggested slots (first free day morning, next day afternoon) or the owner's own date and time */
+const SLOT_WIN=['10:00–13:00','14:00–17:00'],SLOT_HOURS=['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00'];
+const dayAt=o=>new Date(TODAY.getTime()+o*864e5),isoDay=d=>d.toISOString().slice(0,10);
+function slotOffsets(){const dy=days();return[dy,dy+1]}
+function slotReady(){return S.slot<2||!!(S.cd&&S.ct)}
+function slotLabels(){const o=slotOffsets(),l=o.map((d,i)=>dt(dayAt(d))+', '+SLOT_WIN[i]);l.push(S.slot==2&&S.cd&&S.ct?dt(new Date(S.cd+'T00:00:00Z'))+', '+S.ct:x('slc'));return l}
+function slotOff(){const o=slotOffsets();return S.slot<2?o[S.slot]:Math.round((new Date(S.cd+'T00:00:00Z')-TODAY)/864e5)}
+function slotISO(){return S.slot<2?isoDay(dayAt(slotOffsets()[S.slot]))+' '+SLOT_WIN[S.slot]:S.cd+' '+S.ct}
+function slotPicker(){if(S.slot!=2)return'';const o=slotOffsets(),mn=isoDay(dayAt(o[0])),mx=isoDay(dayAt(o[0]+30));if(!S.ct)S.ct='10:00';
+ return `<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:130px">${x('sld')}<br><input type="date" min="${mn}" max="${mx}" value="${S.cd||''}" onchange="S.cd=this.value;render()" style="width:100%;padding:8px;font:inherit"></label><label style="flex:1;min-width:110px">${x('slt')}<br><select onchange="S.ct=this.value;render()" style="width:100%;padding:8px;font:inherit">${SLOT_HOURS.map(h=>`<option${h==S.ct?' selected':''}>${h}</option>`).join('')}</select></label></div>`}
+function fresh(a){clearInterval(timer);S={a,lang:'en',scr:'welcome',ans:[],t0:0,taps:0,add:{},fails:0,fixed:{},ver:false,slot:0,cd:'',ct:'10:00',paid:false,trk:0,done:0,run:0,src:kycInit(a),res:{},resOf:{},view:{},reading:0,rdn:0,pf:0,again:null,note:'',ai:null,aiNote:'',aiTxt:'',last:Date.now(),stalled:0,rfn:0,rec:null};
  S.rec=M[a.id]={id:a.id,name:a.name,started:0,consent:0,ver:0,paid:0,secs:0,taps:0,golive:null,ho:[],ref:0,ai:0};$('sheet').style.display='none';
  document.querySelectorAll('.sc').forEach(b=>b.classList.toggle('on',b.dataset.k==a.id));upd();render()}
 function tap(){if(!S.t0){S.t0=Date.now();S.rec.started=1;timer=setInterval(upd,500)}S.taps++;S.last=Date.now();upd()}
 function upd(){if(!S)return;const s=S.done||Math.floor((Date.now()-(S.t0||Date.now()))/1000);$('tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('tp').textContent=S.taps;$('cc').textContent=S.rec.ho.length;$('dy').textContent=S.paid?'0':S.rec.ho.some(k=>k!='staff16')?'with agent':'–';S.rec.taps=S.taps}
 function go(s){tap();S.scr=s;render()}
-function sug(q){const a=S.a;return q==0?(/Dental|Physio|Clinic/i.test(a.type)?0:/CA|Legal|law/i.test(a.type)?1:/Real|Insur|Tour|Stays/i.test(a.type)?2:/Factory|Wood|Electron|manuf/i.test(a.type+a.name)?4:3):q==1?(a.emp<=8?0:a.emp<=15?1:2):q==2?(a.emp<=8?1:2):0}
-function plan(){const a=S.a,n=S.ans[1]==null?(a.emp<=8?0:a.emp<=15?1:2):S.ans[1],ln=S.ans[2]==null?2:S.ans[2]+1,gst=S.ans[3]==0,it=[],P=(id,q,why,wa)=>{const c=cat(id);it.push({n:c.product_name,q,p:+c.price_min_inr_per_month,id,why,wa})};
- if(n==2){gst&&a.tier==1?P('P03',1,'w1g'):P('P02',1,a.tier==2?'w1t':'w1h');P('P08',ln,'w2p')}
- else{P(n?'P02':'P01',1,n?'w3a':'w3b');P('P07',ln,'w4')}
- const u=[5,10,20][n];P('P16',u,'w5',u);if(n)P('P20',[0,10,20][n],'w6');if(n==2)P('P17',1,'w7');
- return{n,name:['Office Lite','Office Standard','Office Plus'][n],it,base:it.reduce((s,i)=>s+i.p*i.q,0),gst}}
-const ADD=[['P17',499,0,0,0],['P11',200,0,0,0],['P09',499,1500,0,0],['P22',399,1000,0,0],['P18',299,0,0,0],['P15',999,0,1,0],['P14',1500,0,1,0],['P13',1500,1000,1,0],['P21',1999,4000,1,10]];
-function addons(){const p=plan();return ADD.filter(y=>!(y[0]=='P17'&&p.n==2)&&S.a.emp>=y[4]).map(y=>{const lk=y[3]&&!S.ver,on=S.add[y[0]]&&!lk;return`<div class="tg"><span>${x('a'+y[0])} <small class="m">${R(y[1])}${x('mo')}${y[2]?' + '+R(y[2])+' '+x('su'):''}</small>${lk?'<br><small class="m">'+x('lock')+'</small>'+(noGst()?'<br><small class="m" style="color:var(--red)">'+x('lockp')+'</small>':''):''}</span><div class="sw ${on?'on':''} ${lk?'lk':''}" onclick="${lk?`lk('${y[0]}')`:`tg('${y[0]}')`}"></div></div>`}).join('')}
+function sug(q){const a=S.a;return q==0?(/Dental|Physio|Clinic/i.test(a.type)?0:/CA|Legal|law/i.test(a.type)?1:/Real|Insur|Tour|Travel|Stays/i.test(a.type)?2:/Retail|\bShop|\bStore|Bakery|Salon|Hotel|Restaurant/i.test(a.type)?3:/Factory|Wood|Electron|manuf|Workshop/i.test(a.type+a.name)?4:3):q==1?(a.emp<=8?0:a.emp<=15?1:2):q==2?(a.emp<=8?1:2):q==4?siteBand(S.nsites||a.sites||1):0}
 function noGst(){return S.ans[3]==1||(S.run>0&&!S.ver&&checks().some(c=>c.s=='no'&&(c.t==x('k4')||c.t==x('k5'))))}
 function lk(k){tap();if(noGst())help('gst',k)}
 function tg(k){tap();S.add[k]=!S.add[k];render()}
-function tot(){const p=plan();let m=p.base,s=0;ADD.forEach(y=>{if(S.add[y[0]]&&!(y[3]&&!S.ver)&&!(y[0]=='P17'&&p.n==2)){m+=y[1];s+=y[2]}});return{m,s,p}}
-function days(){const p=plan();return Math.max(...p.it.map(i=>+cat(i.id).typical_install_days),...ADD.filter(y=>S.add[y[0]]).map(y=>+cat(y[0]).typical_install_days))}
 function checks(){return kycChecks()}
 function why(){const c=checks().find(y=>y.s=='no');return c?c.t+': '+c.d:x('ask')}
 const ICON={ok:'✓',no:'✗',wn:'!'};
 function render(){const s=S.scr,a=S.a;$('top').innerHTML=`<div class="r"><span><b style="color:var(--red)">accel</b> Biz</span><span>${s=='welcome'?'':`⏱ ${$('tm').textContent} · ${x('step',STEP[s])}`}</span></div><div id="bar"><i style="width:${STEP[s]/6*100}%"></i></div>`;let h='',f='';
  if(s=='welcome'){h=`<h1>Accel Biz<br><span style="color:var(--red)">${x('t10')}</span></h1><p class="m">${x('wel',a.contact,a.name)}</p><div class="card t">${x('hi')}</div><div class="chips">${LANGS.map((l,i)=>{const live=i<LANGS.length;return`<span class="chip" style="${S.lang==l[0]?'border-color:var(--red);font-weight:bold':''}${live?'':';color:#9ca3af'}" onclick="${live?`S.lang='${l[0]}';S.note='';render()`:`S.note=x('soon','${l[1]}');render()`}">${l[1]}</span>`}).join('')}</div>${S.note?`<p class="m" style="color:var(--red)">${S.note}</p>`:''}<p class="m">${x('nov')}</p>`;f=`<button class="btn" onclick="go('chat')">${x('go')}</button>`}
- if(s=='chat'){const n=S.ans.length;h=`<h2>${x('adv')}</h2>`;if(S.ai)h+=`<div class="b u">${esc(S.ai.text)}</div><div class="b a">${esc(S.ai.reply)}</div>${S.rec.ai==2?`<span class="lg">${x('ailb')}${S.aiWhy?' ('+esc(S.aiWhy)+')':''}</span>`:''}`;if(!S.ai&&n==0)h+=`<div class="card">${KEY||(window.AccelSync&&AccelSync.serverAI)||window.ACCEL_APP?'':`<div class="m" style="color:#6b7280;font-size:11.5px;margin-bottom:6px">${x('aioff')}</div>`}<div class="row"><input class="ai" id="ai" value="${esc(S.aiTxt)}" placeholder="${esc(x('aiph'))}" onkeydown="if(event.key=='Enter')askAI()"><button class="chip" onclick="askAI()">${x('aisend')}</button></div><span class="lg">${x('aihint')}</span>${S.aiNote?`<div class="m" style="color:var(--red);margin-top:6px">${S.aiNote}</div>`:''}</div>`;for(let i=0;i<=Math.min(n,3);i++){h+=`<div class="b a">${x('q'+i)}</div>`;if(i<n)h+=`<div class="b u">${x(OPT[i][S.ans[i]])}</div>`}
-  if(n<4)h+=`<div class="chips">${OPT[n].map((o,j)=>`<span class="chip ${sug(n)==j?'sug':''}" onclick="S.ans[${n}]=${j};tap();render()">${x(o)}</span>`).join('')}</div>`;
+ if(s=='chat'){const n=S.ans.length;h=`<h2>${x('adv')}</h2>`;if(S.ai)h+=`<div class="b u">${esc(S.ai.text)}</div><div class="b a">${esc(S.ai.reply)}</div>${S.rec.ai==2?`<span class="lg">${x('ailb')}${S.aiWhy?' ('+esc(S.aiWhy)+')':''}</span>`:''}`;if(!S.ai&&n==0)h+=`<div class="card">${KEY||(window.AccelSync&&AccelSync.serverAI)||window.ACCEL_APP?'':`<div class="m" style="color:#6b7280;font-size:11.5px;margin-bottom:6px">${x('aioff')}</div>`}<div class="row"><input class="ai" id="ai" value="${esc(S.aiTxt)}" placeholder="${esc(x('aiph'))}" onkeydown="if(event.key=='Enter')askAI()"><button class="chip" onclick="askAI()">${x('aisend')}</button></div><span class="lg">${x('aihint')}</span>${S.aiNote?`<div class="m" style="color:var(--red);margin-top:6px">${S.aiNote}</div>`:''}</div>`;for(let i=0;i<=Math.min(n,OPT.length-1);i++){h+=`<div class="b a">${x('q'+i)}</div>`;if(i<n)h+=`<div class="b u">${x(OPT[i][S.ans[i]])}</div>`}
+  if(n<OPT.length)h+=`<div class="chips">${OPT[n].map((o,j)=>`<span class="chip ${sug(n)==j?'sug':''}" onclick="S.ans[${n}]=${j};tap();render()">${x(o)}</span>`).join('')}</div>`;
   else{const p=plan();h+=`<div class="b a">${x('best',p.name)}</div><div class="card">${p.it.map(i=>`<div class="row" style="align-items:flex-start"><span><b>${i.q>1?i.q+' × ':''}${i.n}</b><br><small class="m">${x(i.why,i.wa)}</small></span></div>`).join('')}</div>`;f=`<button class="btn" onclick="go('price')">${x('see')}</button>`}}
  if(s=='price'){const t=tot(),p=t.p,sp=a.spend,df=t.m-sp;h=`<h2>${p.name}</h2><div class="card t"><div class="big">${R(t.m)}<small style="font-size:14px;color:var(--gr)"> ${x('mo')}</small></div><div class="m">${x('pr1',R(t.s))}</div></div>
   <div class="card">${p.it.map(i=>`<div class="row"><span>${i.q>1?i.q+' × ':''}${i.n}</span><b>${R(i.p*i.q)}</b></div>`).join('')}</div>
@@ -261,7 +262,7 @@ function render(){const s=S.scr,a=S.a;$('top').innerHTML=`<div class="r"><span><
   if(!S.run)f=S.reading?`<button class="btn" disabled>${x('rdg',S.rdn)}</button>`:`<button class="btn" onclick="scan()">${x('chk')}</button>`;
   else{h+=sh.map(c=>`<div class="ck ${c.s}"><i>${ICON[c.s]}</i><span>${c.t}${c.d?`<small>${c.d}</small>`:''}</span></div>`).join('');
    if(sh.length<L.length)f=`<button class="btn" disabled>${x('chg')}</button>`;else if(bad.length){S.ver=false;f=kycFixFoot()}else{S.ver=true;S.rec.ver=1;h+=`<div class="card t"><b>${x('pass')}</b><br><span class="m">${x('passd')}</span></div>`;f=`<button class="btn" onclick="go('pay')">${x('cont')}</button>`}}}
- if(s=='pay'){const t=tot(),dy=days(),sl=[0,1,2].map(i=>dt(new Date(TODAY.getTime()+(dy+i)*864e5)));h=`<h2>${x('ph')}</h2><div class="card">${t.p.it.map(i=>`<div class="row"><span>${i.q>1?i.q+' × ':''}${i.n}</span><b>${R(i.p*i.q)}</b></div>`).join('')}<div class="row"><b>${x('mon')}</b><b>${R(t.m)}</b></div></div><h2>${x('pa')}</h2><div class="card">${addons()}</div><h2>${x('sl')}</h2><div class="chips">${sl.map((d,i)=>`<span class="chip" style="${S.slot==i?'border-color:var(--red);font-weight:bold':''}" onclick="S.slot=${i};render()">${d}</span>`).join('')}</div><p class="m">${x('ptd',R(t.m),t.s?x('pts',R(t.s)):'','<b>'+R(t.m+t.s)+'</b>')}</p>`;S.sl=sl;f=`<button class="btn" id="pb" onclick="pay()">${x('pay',R(t.m+t.s))}</button>`}
+ if(s=='pay'){const t=tot(),sl=slotLabels();h=`<h2>${x('ph')}</h2><div class="card">${t.p.it.map(i=>`<div class="row"><span>${i.q>1?i.q+' × ':''}${i.n}</span><b>${R(i.p*i.q)}</b></div>`).join('')}<div class="row"><b>${x('mon')}</b><b>${R(t.m)}</b></div></div><h2>${x('pa')}</h2><div class="card">${addons()}</div><h2>${x('sl')}</h2><div class="chips">${sl.map((d,i)=>`<span class="chip" style="${S.slot==i?'border-color:var(--red);font-weight:bold':''}" onclick="S.slot=${i};render()">${d}</span>`).join('')}</div>${slotPicker()}<p class="m">${x('ptd',R(t.m),t.s?x('pts',R(t.s)):'','<b>'+R(t.m+t.s)+'</b>')}</p>`;S.sl=sl;f=`<button class="btn" id="pb" onclick="pay()"${slotReady()?'':' disabled'}>${x('pay',R(t.m+t.s))}</button>`+(slotReady()?'':`<p class="m" style="text-align:center">${x('slp')}</p>`)}
  if(s=='track'){const st=[x('ts0'),x('ts1'),x('ts2',S.sl[S.slot]),x('ts3'),x('ts4')],msg=[x('wa0',a.contact),x('wa1'),x('wa2',S.sl[S.slot]),x('wa3'),x('wa4')];
   h=`<h2>${x('th')}</h2><div class="card t"><b>${x('tp',$('tm').textContent)}</b><br><span class="m">${x('tn')}</span></div><div class="tl">${st.map((t,i)=>`<div class="st ${i<=S.trk?'d':''} ${i==S.trk+1?'c':''}">${t}</div>`).join('')}</div><div class="wa">💬 ${x('wal')}: ${msg[S.trk]}</div><div class="card"><b>${x('rf0')}</b><p class="m">${x('rf1')}</p><div class="m" style="word-break:break-all">${refLink()}</div><div class="chips"><span class="chip" onclick="refShare()">${x('rfs')}</span><span class="chip" onclick="refCopy()">${x('rfc')}</span></div>${S.rfn?`<p class="m" style="color:var(--ok)">${x('rfd')}</p>`:''}</div>`;f=(S.trk<4?`<button class="btn o" onclick="S.trk++;render()">${x('ff')}</button>`:'')+`<button class="lnk" onclick="help('ask')">${x('need')}</button>`}
  $('body').innerHTML=h+(window.consentLink?consentLink():'')+(window.aiExtra?aiExtra():'');$('foot').innerHTML=f;$('body').scrollTop=99999*(s=='chat'||s=='kyc')}
@@ -273,26 +274,30 @@ function vars(s,n){let o=[s];if(n)for(let i=0;i<s.length;i++)for(const y of SW[s
 function parseOCR(tx,conf){tx=tx.toUpperCase();const c=(tx.match(/[0-9A-Z]{15}/g)||[]).filter(y=>/^[0-9OIBS]{2}/.test(y));let g=null;for(const y of c){const m=vars(y,2).find(z=>D.reg.g[z]);if(m){g=m;break}}
  if(!g&&c.length)g=c[0];const lg=(tx.match(/LEGAL NAME\s+(.+)/)||[])[1];return{gstin:g,legal:lg,lowq:conf<60||tx.replace(/\s/g,'').length<80||(!g&&!lg)}}
 const LNAME={en:'English',hi:'Hindi',mr:'Marathi',ta:'Tamil'};
-function aiSys(){return `You are the intake advisor for Accel Biz, a bundle of broadband, business SIMs, email and security for small offices in India. Read the owner's message and return ONLY a JSON object, no markdown, with integer fields (or null when the message does not say):
+function aiSys(){return `You are the intake advisor for Accel Biz, a bundle of broadband, business SIMs, email, billing and security for small businesses in India (shops, offices, workshops and chains). Read the owner's message and return ONLY a JSON object, no markdown, with integer fields (or null when the message does not say):
 q0 kind of business: 0 clinic/health, 1 CA/law/consulting, 2 realty/insurance/travel, 3 shop/retail, 4 factory/workshop
 q1 staff: 0 for 1-8 people, 1 for 9-15, 2 for 16 or more
 q2 phone numbers needed: 0 for one, 1 for two, 2 for three or more
 q3 has a GST number: 0 yes, 1 no, 2 not sure
+q4 number of locations (shops, branches, outlets, sites): 0 for one, 1 for two, 2 for 3-5, 3 for 6-10, 4 for 11 or more
+sites: the exact number of locations if the message says it, else null
+needs: array of short words for anything specific they ask for (cctv, whatsapp, wifi, website, backup internet, sd-wan, toll-free, machine sensors, fleet, firewall), or []
 reply: one or two warm sentences in ${LNAME[S.lang]} that say what you understood and that the plan comes next. Never ask for or repeat phone numbers or ID numbers. Do not name prices or products; a rules engine picks the bundle from the catalogue.`}
 const NW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20};
 function localRead(tx){tx=tx.toLowerCase();const num=s=>/^\d+$/.test(s)?+s:NW[s],NUM='(\\d+|'+Object.keys(NW).join('|')+')',o={};
- o.q0=/clinic|dental|dentist|physio|doctor|hospital|health|diagnos|pharma/.test(tx)?0:/\bca\b|chartered|account|audit|law|legal|advocate|consult/.test(tx)?1:/real ?estate|realty|propert|insur|travel|tour|stays/.test(tx)?2:/factory|workshop|manufactur|wood|electronic|fabricat|mill/.test(tx)?4:/shop|store|retail|boutique|bakery|salon|showroom/.test(tx)?3:null;
- let m=tx.match(new RegExp(NUM+'\\s*(?:\\+\\s*)?(?:staff|people|persons?|employees?|members?|workers?|colleagues|team)'))||tx.match(new RegExp('team of '+NUM))||tx.match(new RegExp('staff of '+NUM));
- const n=m?num(m[1]):null;o.q1=n==null?null:n<=8?0:n<=15?1:2;
+ o.q0=/clinic|dental|dentist|physio|doctor|hospital|health|diagnos|pharma/.test(tx)?0:/\bca\b|chartered|account|audit|law|legal|advocate|consult/.test(tx)?1:/real ?estate|realty|propert|insur|travel|tour|stays/.test(tx)?2:/retail|\bshops?\b|\bstores?\b|showroom|boutique|bakery|salon|hotel|restaurant|cafe|kirana|supermarket|outlets/.test(tx)?3:/factory|workshop|manufactur|wood|electronic|fabricat|\bmill\b|plant/.test(tx)?4:null;
+ let m=tx.match(new RegExp(NUM+'[\\s-]*(?:\\+\\s*)?(?:full[- ]time\\s+)?(?:staff|people|persons?|employees?|members?|workers?|colleagues|team|lawyers?|advocates?|doctors?|dentists?|nurses?|agents?|associates?|accountants?|engineers?|technicians?|drivers?|chefs?|cooks?|teachers?|labou?rers?|hands|salespeople|executives?)'))||tx.match(new RegExp('team of '+NUM))||tx.match(new RegExp('staff of '+NUM));
+ const n=m?num(m[1]):/\b(just me|only me|by myself|alone|one[- ]man|one[- ]person|solo)\b/.test(tx)?1:null;o.emp=n;o.q1=n==null?null:n<=8?0:n<=15?1:2;
  m=tx.match(new RegExp(NUM+'\\s*(?:\\+\\s*)?(?:phones?|sims?|numbers?|lines?|mobiles?)'));const ph=m?num(m[1]):null;o.q2=ph==null?null:ph<=1?0:ph==2?1:2;
+ m=tx.match(new RegExp(NUM+'[\\s-]*(?:\\+\\s*)?(?:sites?|branch(?:es)?|outlets?|shops?|stores?|locations?|offices|hotels?|clinics|showrooms?|factories|units|properties|cafes?|restaurants?)'));const st=m?num(m[1]):/\b(single|one) (shop|store|office|location|outlet)\b/.test(tx)?1:null;o.sites=st;o.q4=st==null?null:siteBand(st);o.needs=advNeeds(tx);
  o.q3=/not sure|do ?n.t know|unsure/.test(tx)&&/gst/.test(tx)?2:/gst/.test(tx)?(/no gst|not have gst|n.t have (a )?gst|without gst|no gstin|gst (is )?(not|pending)/.test(tx)?1:0):null;return o}
-function applyAns(o,tx,loc){const lim=[5,3,3,3],ans=[];for(let i=0;i<4;i++){const v=o['q'+i];if(Number.isInteger(v)&&v>=0&&v<lim[i])ans.push(v);else break}
- if(!ans.length)return false;S.ans=ans;S.ai={text:tx,reply:loc?x('ailoc',ans.map((a,i)=>x(OPT[i][a])).join(', ')):String(o.reply||'').slice(0,400)};S.aiNote='';S.rec.ai=loc?2:1;return true}
+function applyAns(o,tx,loc){const lr=localRead(tx);o=Object.assign({},o);['q0','q1','q2','q3','q4','sites','emp'].forEach(k=>{if((loc||o[k]==null)&&lr[k]!=null)o[k]=lr[k]});/* the app's own reader fills what the AI missed (e.g. locations) and wins when no AI was used */const lim=OPT.map(r=>r.length),ans=[];for(let i=0;i<OPT.length;i++){const v=o['q'+i];if(Number.isInteger(v)&&v>=0&&v<lim[i])ans.push(v);else break}
+ if(!ans.length)return false;S.ans=ans;S.nsites=Number.isInteger(o.sites)&&o.sites>0?o.sites:null;S.nemp=Number.isInteger(o.emp)&&o.emp>0?o.emp:null;advNeeds(tx).concat(Array.isArray(o.needs)?advNeeds(o.needs.join(' ')):[]).forEach(k=>S.add[k]=true);S.ai={text:tx,reply:loc?x('ailoc',ans.map((a,i)=>x(OPT[i][a])).join(', ')):String(o.reply||'').slice(0,400)};S.aiNote='';S.rec.ai=loc?2:1;return true}
 async function callAI(tx){
- if(PROV=='gemini'){const ms=[MOD()].concat(['gemini-2.5-flash-lite','gemini-2.5-flash','gemini-flash-latest'].filter(m=>m!=MOD())),t0=Date.now();let last=null;
+ if(PROV=='gemini'){const ms=[MOD()].concat(['gemini-3.5-flash-lite','gemini-flash-latest'].filter(m=>m!=MOD())),t0=Date.now();let last=null;
   for(const m of ms){if(Date.now()-t0>11000){last=last||new Error('Gemini took too long');break}
    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),5000);let r;
-   try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:aiSys()}]},contents:[{role:'user',parts:[{text:tx.slice(0,600)}]}],generationConfig:Object.assign({responseMimeType:'application/json',maxOutputTokens:512},/gemini-2\.5-flash/.test(m)?{thinkingConfig:{thinkingBudget:0}}:{})})})}
+   try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':KEY},body:JSON.stringify({systemInstruction:{parts:[{text:aiSys()}]},contents:[{role:'user',parts:[{text:tx.slice(0,600)}]}],generationConfig:Object.assign({responseMimeType:'application/json',maxOutputTokens:512},/gemini-2\.5-flash/.test(m)?{thinkingConfig:{thinkingBudget:0}}:/gemini-[3-9]/.test(m)?{thinkingConfig:{thinkingLevel:'minimal'}}:{})})})}
    catch(e){clearTimeout(to);last=new Error('Gemini did not answer in 5 s ['+m+']');continue}
    clearTimeout(to);
    if(r.ok){const j=await r.json(),c=(j.candidates||[])[0];if(!c){last=new Error('Gemini returned no answer'+(j.promptFeedback&&j.promptFeedback.blockReason?' ('+j.promptFeedback.blockReason+')':''));continue}const txt=(c.content&&c.content.parts||[]).map(q=>q.text||'').join('');if(txt)return txt;last=new Error('Gemini reply was empty');continue}
@@ -303,18 +308,17 @@ async function callAI(tx){
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MOD(),max_tokens:400,system:aiSys(),messages:[{role:'user',content:tx.slice(0,600)}]})});
  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Claude '+r.status+(m?': '+m:''))}const j=await r.json();return(j.content||[]).filter(c=>c.type=='text').map(c=>c.text).join('')}
 async function askAI(){const el=$('ai'),tx=(el&&el.value||'').trim();if(!tx)return;tap();S.aiTxt=tx;
- if(!KEY&&window.AccelSync&&AccelSync.online){S.aiNote=x('aith');render();/* the backend reads it; the AI key stays on the server */
-  try{const o=await AccelSync.advisor(tx,S.lang),loc=o.mode!='ai';S.aiWhy=loc?'server AI is off':'';if(!applyAns(o,tx,loc))S.aiNote=x(loc?'ailn':'aierr')}
+ if(!KEY&&window.AccelSync&&AccelSync.api){/* ask the server even if a background event upload just hiccuped; if it is really down, the catch below reads the words here */S.aiNote=x('aith');render();/* the backend reads it; the AI key stays on the server */
+  try{let o=await AccelSync.advisor(tx,S.lang);if(o.mode!='ai'&&AccelSync.serverAI)o=await AccelSync.advisor(tx,S.lang).catch(()=>o);/* one retry if the AI had a passing error */const loc=o.mode!='ai';S.aiWhy=loc?'server AI is off':'';if(!applyAns(o,tx,loc))S.aiNote=x(loc?'ailn':'aierr')}
   catch(e){S.aiWhy='server could not be reached';if(!applyAns(localRead(tx),tx,1))S.aiNote=x('aierr')}render();return}
  if(!KEY){S.aiWhy='no key set';if(!applyAns(localRead(tx),tx,1))S.aiNote=x('ailn');render();return}
  S.aiNote=x('aith');render();
- try{const raw=await callAI(tx),mj=(raw||'').match(/\{[\s\S]*\}/);if(!mj)throw new Error('AI reply was empty or not JSON');const o=JSON.parse(mj[0]),lim=[5,3,3,3],ans=[];
-  for(let i=0;i<4;i++){const v=o['q'+i];if(Number.isInteger(v)&&v>=0&&v<lim[i])ans.push(v);else break}
-  if(!ans.length)throw new Error('AI reply had no usable answers');S.ans=ans;S.ai={text:tx,reply:String(o.reply||'').slice(0,400)};S.aiNote='';S.rec.ai=1;render()}
+ try{const raw=await callAI(tx),mj=(raw||'').match(/\{[\s\S]*\}/);if(!mj)throw new Error('AI reply was empty or not JSON');const o=JSON.parse(mj[0]);
+  if(!applyAns(o,tx,0))throw new Error('AI reply had no usable answers');render()}
  catch(e){S.aiWhy=String(e&&e.message||e).slice(0,170);console.warn('AI advisor:',S.aiWhy);if(!applyAns(localRead(tx),tx,1))S.aiNote=x('aierr');render()}}
 function scan(){return kycScan()}
 function fix(how){return kycFix(how)}
-function pay(){tap();$('pb').disabled=1;$('pb').textContent=x('payp');setTimeout(()=>{S.paid=1;S.done=Math.floor((Date.now()-S.t0)/1000);S.rec.paid=1;S.rec.secs=S.done;S.rec.golive=days()+S.slot;clearInterval(timer);upd();S.scr='track';render()},1200)}
+function pay(){tap();$('pb').disabled=1;$('pb').textContent=x('payp');setTimeout(()=>{S.paid=1;S.done=Math.floor((Date.now()-S.t0)/1000);S.rec.paid=1;S.rec.secs=S.done;S.rec.golive=slotOff();clearInterval(timer);upd();S.scr='track';render()},1200)}
 function help(r,ex){tap();r=r||'ask';if(!S.rec.ho.includes(r))S.rec.ho.push(r);upd();const a=S.a,t=tot(),L=S.run?checks():[],why2=r=='fail'?why():r=='gst'?x('hrgst',x('a'+ex)):r=='stall'?x('hrst'):x('ask');$('sh').innerHTML=`<h2>${x('hh')}</h2><p class="m">${x('ht',x('lnm'))}</p><div class="card t"><b>${x('hs')}</b><div class="row"><span>${x('hb')}</span><b>${a.name}</b></div><div class="row"><span>${x('hc')}</span><b>${a.contact}, ${a.city}</b></div><div class="row"><span>${x('hp')}</span><b>${t.p.name} · ${R(t.m)}${x('mo')}</b></div><div class="row" style="align-items:flex-start"><span>${x('hr')}</span><b style="text-align:right;max-width:210px;font-size:11.5px">${why2.slice(0,170)}</b></div>${L.map(c=>`<div class="ck ${c.s}" style="padding:2px 0"><i>${ICON[c.s]}</i><span>${c.t}</span></div>`).join('')}<p class="m">${x('hf')}</p></div><button class="btn" onclick="$('sheet').style.display='none'">${x('cl')}</button>`;$('sheet').style.display='flex'}
 $('scs').innerHTML=D.apps.map(a=>`<button class="sc" data-k="${a.id}" onclick="fresh(D.apps.find(y=>y.id=='${a.id}'))"><b>${a.id} ${a.name}</b><span>${TAGS[a.id]} · ${a.emp} staff · ${a.city}</span></button>`).join('');
 const refLink=()=>'accelbiz.example/r/'+S.a.id+'-'+(S.a.name.length*37+S.a.emp*11).toString(36).toUpperCase();
@@ -340,6 +344,8 @@ function showM(){const L=Object.values(M).filter(r=>r.started),n=L.length,o=L.fi
 function fit(){const k=Math.min(1,(innerHeight-24)/864);$('phone').style.transform=`scale(${k})`;$('wrap').style.height=864*k+'px';$('wrap').style.width=410*k+'px'}
 addEventListener('resize',fit);fit();$('prv').value=PROV;$('key').value=KEY;$('mdl').value=DEFM[PROV];fresh(D.apps.find(a=>a.id=='K03'));
 </script>
+<script src="js/catalogue.js"></script>
+<script src="js/advisor.js"></script>
 <script src="js/events.js"></script>
 <script src="js/config.js"></script>
 <script src="js/backend.js"></script>

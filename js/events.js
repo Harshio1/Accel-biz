@@ -194,7 +194,7 @@
     var r = o.apply(null, args);
     if (S && S.paid && S.scr === 'track' && !J.ordered) {
       J.ordered = 1; var t = tot();
-      logEvent('order_placed', { bundle: t.p.name, monthlyPrice: t.m, installSlot: new Date(TODAY.getTime() + (days() + S.slot) * 864e5).toISOString().slice(0, 10), secondsFromStart: S.done });
+      logEvent('order_placed', { bundle: t.p.name, monthlyPrice: t.m, installSlot: slotISO(), secondsFromStart: S.done });
     }
     return r;
   });

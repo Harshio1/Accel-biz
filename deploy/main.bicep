@@ -264,6 +264,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
             { name: 'AI_PROVIDER', value: empty(geminiKey) ? 'none' : 'gemini' }
             { name: 'GEMINI_API_KEY', secretRef: 'gemini-key' }
             { name: 'GEMINI_MODEL', value: 'gemini-3.5-flash-lite' }
+            { name: 'GEMINI_FALLBACK_MODELS', value: 'gemini-flash-lite-latest,gemini-3.1-flash-lite' }
             { name: 'WEBPUBSUB_CONNECTION_STRING', secretRef: 'webpubsub-conn' }
             { name: 'SERVICEBUS_CONNECTION_STRING', secretRef: 'servicebus-conn' }
             { name: 'DOCINTEL_ENDPOINT', value: di.properties.endpoint }
@@ -275,7 +276,8 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = if (deployApp) {
         }
       ]
       // Live connections are in Web PubSub and events go through Service Bus, so it can run several copies.
-      scale: { minReplicas: 0, maxReplicas: 3 }
+      // One copy always awake, so the first owner never waits for a cold start (the AI advisor would time out).
+      scale: { minReplicas: 1, maxReplicas: 3 }
     }
   }
   dependsOn: [ pgDb, pgAzure, kycContainer, kvSecret ]

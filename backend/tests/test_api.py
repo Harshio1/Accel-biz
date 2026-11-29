@@ -222,3 +222,46 @@ def test_cloud_reader_needs_consent_and_is_off_without_azure(client):
     assert r.status_code == 503                       # consent given, but no Document Intelligence on a laptop
     assert client.post("/api/kyc/read?caseId=K09&slot=passport", content=img).status_code == 422
     assert client.get("/api/health").json()["doc_reader"] is False
+
+
+def test_gemini_backup_model_answers_when_main_is_busy(monkeypatch):
+    """Main model over quota (429): the next model on the list answers, within one time budget."""
+    import asyncio
+    import httpx
+    from app import advisor
+    monkeypatch.setattr(advisor.settings, "ai_provider", "gemini")
+    monkeypatch.setattr(advisor.settings, "gemini_model", "main-model")
+    monkeypatch.setattr(advisor.settings, "gemini_fallback_models", "backup-a,backup-b")
+    tried = []
+
+    async def fake(system, user, max_tokens=512, as_json=True, schema=None, timeout=8.0, model=None):
+        tried.append(model)
+        if model == "main-model":
+            req = httpx.Request("POST", "https://example.invalid")
+            raise httpx.HTTPStatusError("busy", request=req, response=httpx.Response(429, request=req))
+        if model == "backup-a":
+            raise advisor.EmptyAnswer(model)
+        return "ok from " + model
+
+    monkeypatch.setattr(advisor, "generate", fake)
+    assert asyncio.run(advisor.generate_retry("s", "u", timeout=6.0)) == "ok from backup-b"
+    assert tried == ["main-model", "backup-a", "backup-b"]
+
+
+def test_gemini_non_retryable_error_is_not_retried(monkeypatch):
+    import asyncio
+    import httpx
+    import pytest
+    from app import advisor
+    monkeypatch.setattr(advisor.settings, "ai_provider", "gemini")
+    calls = []
+
+    async def fake(*a, model=None, **k):
+        calls.append(model)
+        req = httpx.Request("POST", "https://example.invalid")
+        raise httpx.HTTPStatusError("bad key", request=req, response=httpx.Response(403, request=req))
+
+    monkeypatch.setattr(advisor, "generate", fake)
+    with pytest.raises(httpx.HTTPStatusError):
+        asyncio.run(advisor.generate_retry("s", "u"))
+    assert len(calls) == 1

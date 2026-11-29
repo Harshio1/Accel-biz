@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     ai_provider: str = "none"  # none | gemini | azure_openai
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
+    # Tried in order when the main model is busy, over its quota, slow or unavailable (each has its own quota).
+    gemini_fallback_models: str = "gemini-flash-lite-latest,gemini-3.1-flash-lite"
     azure_openai_endpoint: str = ""
     azure_openai_key: str = ""
     azure_openai_deployment: str = ""

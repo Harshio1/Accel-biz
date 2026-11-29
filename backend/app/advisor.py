@@ -12,6 +12,7 @@ Answer codes (same as the app):
   q4 locations: 0 one, 1 two, 2 for 3-5, 3 for 6-10, 4 for 11+   (plus "sites", the exact number when said)
   needs: short words for anything specific asked for (cctv, whatsapp, wifi, ...); the app maps them to add-ons
 """
+import asyncio
 import json
 import logging
 import re
@@ -135,11 +136,11 @@ def _json_from(text: str) -> dict:
 
 
 async def generate(system: str, user: str, max_tokens: int = 512, as_json: bool = True, schema: dict | None = None,
-                   timeout: float = 8.0) -> str:
+                   timeout: float = 8.0, model: str | None = None) -> str:
     """One call to the configured AI service: system + user text -> text. Raises on failure."""
     async with httpx.AsyncClient(timeout=httpx.Timeout(timeout)) as c:
         if settings.ai_provider == "gemini":
-            model = settings.gemini_model
+            model = model or settings.gemini_model
             gen: dict = {"maxOutputTokens": max_tokens}
             if as_json:
                 gen["responseMimeType"] = "application/json"
@@ -156,8 +157,14 @@ async def generate(system: str, user: str, max_tokens: int = 512, as_json: bool 
                       "contents": [{"role": "user", "parts": [{"text": user}]}],
                       "generationConfig": gen})
             r.raise_for_status()
-            parts = r.json()["candidates"][0]["content"]["parts"]
-            return "".join(p.get("text", "") for p in parts)
+            try:
+                parts = r.json()["candidates"][0]["content"]["parts"]
+            except (KeyError, IndexError, ValueError):   # blocked or empty answer: let the next model try
+                raise EmptyAnswer(model)
+            text = "".join(p.get("text", "") for p in parts)
+            if not text.strip():
+                raise EmptyAnswer(model)
+            return text
         url = (f"{settings.azure_openai_endpoint.rstrip('/')}/openai/deployments/"
                f"{settings.azure_openai_deployment}/chat/completions")
         body: dict = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -170,19 +177,42 @@ async def generate(system: str, user: str, max_tokens: int = 512, as_json: bool 
         return r.json()["choices"][0]["message"]["content"]
 
 
+class EmptyAnswer(Exception):
+    """The AI service answered, but with no usable text."""
+
+
+def gemini_models() -> list[str]:
+    """The main model first, then the backups, without repeats."""
+    names = [settings.gemini_model] + [m.strip() for m in settings.gemini_fallback_models.split(",")]
+    return list(dict.fromkeys(m for m in names if m))
+
+
+RETRYABLE = (429, 404, 500, 502, 503, 504)   # busy, over quota, model retired or unavailable
+
+
 async def generate_retry(system: str, user: str, max_tokens: int = 512, as_json: bool = True, schema: dict | None = None,
                          timeout: float = 8.0, retry_slow: bool = False) -> str:
-    """generate(), tried once more after a passing 429/5xx from the AI service."""
-    try:
-        return await generate(system, user, max_tokens, as_json, schema, timeout)
-    except httpx.TimeoutException:
-        if not retry_slow:   # the advisor chat falls back to the offline reader instead of making the owner wait
-            raise
-        return await generate(system, user, max_tokens, as_json, schema, timeout)
-    except httpx.HTTPStatusError as e:
-        if e.response.status_code not in (429, 500, 502, 503, 504):
-            raise
-        return await generate(system, user, max_tokens, as_json, schema, timeout)
+    """generate() with backups, all within one time budget so the app never waits too long.
+    Gemini: if a model is busy, over its quota, slow, retired or gives an empty answer, the next model
+    (each has its own quota) is tried. Other providers: one retry after a passing error."""
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + (timeout * 2 if retry_slow else timeout + 2.5)
+    models = gemini_models() if settings.ai_provider == "gemini" else [None, None]
+    last: Exception | None = None
+    for i, model in enumerate(models):
+        left = deadline - loop.time()
+        if left < 1.5:
+            break
+        try:
+            return await generate(system, user, max_tokens, as_json, schema, min(timeout, left), model=model)
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code not in RETRYABLE:
+                raise
+            last = e
+        except (httpx.TimeoutException, httpx.TransportError, EmptyAnswer) as e:
+            last = e
+        log.warning("AI model %s failed (%s), trying the next one", model or settings.ai_provider, type(last).__name__)
+    raise last or TimeoutError("AI service did not answer in time")
 
 
 def ai_enabled() -> bool:
@@ -197,7 +227,7 @@ async def read_owner_text(text: str, lang: str) -> dict:
     safe = for_ai(text)[:600]
     if ai_enabled():
         try:
-            raw = await generate_retry(system_prompt(lang), safe, schema=ADVISOR_SCHEMA)
+            raw = await generate_retry(system_prompt(lang), safe, schema=ADVISOR_SCHEMA, timeout=6.0)
             o = _json_from(raw)
             ans = clean_answers(o)
             if any(ans[k] is not None for k in LIMITS):

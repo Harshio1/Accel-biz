@@ -166,7 +166,7 @@
 
   /* the step after success: what the old simulated button did after its delay */
   function payDone() {
-    S.paid = 1; S.done = Math.floor((Date.now() - S.t0) / 1000); S.rec.paid = 1; S.rec.secs = S.done; S.rec.golive = days() + S.slot;
+    S.paid = 1; S.done = Math.floor((Date.now() - S.t0) / 1000); S.rec.paid = 1; S.rec.secs = S.done; S.rec.golive = slotOff();
     clearInterval(timer); upd(); S.scr = 'track'; render();
   }
 
