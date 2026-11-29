@@ -36,18 +36,29 @@
   }
   function buzz(kind) { if (Haptics) safe(Haptics.notification({ type: kind || 'SUCCESS' })); }
 
-  /* ---------- voice: Android speech recognition behind the Web Speech interface ---------- */
-  if (Speech && !(window.SpeechRecognition || window.webkitSpeechRecognition)) {
-    window.SpeechRecognition = function () { this.lang = 'en-IN'; };
-    window.SpeechRecognition.prototype.start = function () {
+  /* ---------- voice: Android speech recognition behind the Web Speech interface ----------
+     Always used in the app: Android's web view reports a webkitSpeechRecognition, but inside an
+     app it never hears anything, so the owner would wait on "Listening..." forever. */
+  if (Speech) {
+    var NativeSR = function () { this.lang = 'en-IN'; };
+    window.SpeechRecognition = window.webkitSpeechRecognition = NativeSR;
+    NativeSR.prototype.start = function () {
       var self = this;
+      var denied = false;
       Promise.resolve(Speech.requestPermissions ? Speech.requestPermissions() : null)
-        .then(function () { return Speech.start({ language: self.lang, maxResults: 1, partialResults: false, popup: true, prompt: '' }); })
+        .then(function (p) {
+          if (p && p.speechRecognition === 'denied') { denied = true; throw new Error('microphone permission denied'); }
+          return Speech.available ? Speech.available() : { available: true };
+        })
+        .then(function (a) {
+          if (a && a.available === false) throw new Error('no speech service on this phone');
+          return Speech.start({ language: self.lang, maxResults: 1, partialResults: false, popup: true, prompt: '' });
+        })
         .then(function (r) {
           var text = (r && r.matches && r.matches[0]) || '';
           if (text && self.onresult) { var alt = [{ transcript: text }]; alt.isFinal = true; self.onresult({ results: [alt] }); }
           if (self.onend) self.onend();
-        }, function () { if (self.onerror) self.onerror({ error: 'service-not-allowed' }); if (self.onend) self.onend(); });
+        }, function () { if (self.onerror) self.onerror({ error: denied ? 'not-allowed' : 'no-speech' }); if (self.onend) self.onend(); });
     };
     window.SpeechRecognition.prototype.stop = function () { safe(Speech.stop && Speech.stop()); };
   }
@@ -130,8 +141,43 @@
     return r;
   };
 
+  /* ---------- opening screen: red, "accel" and "Biz" slide in, then it slides away ----------
+     Takes over from the phone's plain red launch screen, once per app launch (not on reloads).
+     Tap to skip; with "reduce motion" switched on in the phone, it only fades. */
+  function intro() {
+    try { if (sessionStorage.getItem('apIntro')) return; sessionStorage.setItem('apIntro', '1'); } catch (e) {}
+    var st = document.createElement('style');
+    st.textContent =
+      '#apIntro{position:fixed;inset:0;z-index:99999;background:#E40000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;' +
+      'font-family:Arial,Helvetica,sans-serif;transition:transform .6s cubic-bezier(.7,0,.3,1),opacity .6s;will-change:transform}' +
+      /* own class names (apW, apA...) so the app's styles (.b is a chat bubble) never touch it */
+      '#apIntro .apW{display:flex;gap:.25em;font-size:56px;line-height:1.15;letter-spacing:-.5px;margin:0;padding:0}' +
+      '#apIntro .apA,#apIntro .apB{display:inline-block;font-size:inherit;color:#fff;margin:0;padding:0;background:none;border:0;max-width:none}' +
+      '#apIntro .apA{font-weight:700;transform:translateX(-120vw);animation:apInL .75s cubic-bezier(.2,.9,.25,1) .15s forwards}' +
+      '#apIntro .apB{font-weight:400;transform:translateX(120vw);animation:apInR .75s cubic-bezier(.2,.9,.25,1) .3s forwards}' +
+      '#apIntro .apBar{height:4px;width:0;background:#fff;border-radius:2px;margin-top:8px;animation:apBar .5s ease-out .95s forwards}' +
+      '#apIntro .apT{font-size:15px;margin-top:14px;opacity:0;transform:translateY(12px);animation:apUp .5s ease-out 1.15s forwards}' +
+      '#apIntro.out{transform:translateY(-100%)}' +
+      '@keyframes apInL{to{transform:none}}@keyframes apInR{to{transform:none}}@keyframes apBar{to{width:150px}}@keyframes apUp{to{opacity:1;transform:none}}' +
+      '@media (prefers-reduced-motion:reduce){#apIntro .apA,#apIntro .apB,#apIntro .apT{animation:none;transform:none;opacity:1}#apIntro .apBar{animation:none;width:150px}#apIntro.out{transform:none;opacity:0}}';
+    document.head.appendChild(st);
+    var el = document.createElement('div');
+    el.id = 'apIntro'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Accel Biz');
+    el.innerHTML = '<div class="apW"><span class="apA">accel</span><span class="apB">Biz</span></div><div class="apBar"></div><div class="apT">business connectivity in about 10 minutes</div>';
+    document.body.appendChild(el);
+    var gone = false, leave = function () {
+      if (gone) return; gone = true;
+      el.classList.add('out');
+      setTimeout(function () { el.remove(); st.remove(); }, 700);
+    };
+    el.addEventListener('click', leave);
+    setTimeout(leave, 2300);
+  }
+  window.apReplayIntro = function () { try { sessionStorage.removeItem('apIntro'); } catch (e) {} var o = document.getElementById('apIntro'); if (o) o.remove(); intro(); };   /* for rehearsals and checks */
+
   /* ---------- start ---------- */
   function start() {
+    intro();
     document.body.classList.add('app');
     home(true);
     if (Splash) setTimeout(function () { safe(Splash.hide()); }, 300);
