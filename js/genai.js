@@ -33,20 +33,34 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function strip(s) { var d = document.createElement('div'); d.innerHTML = String(s || ''); return d.textContent; }
   function inEn(fn) { var l = S.lang; S.lang = 'en'; try { return fn(); } finally { S.lang = l; } }
-  function hasKey() { return typeof KEY !== 'undefined' && !!KEY; }
+  function ownKey() { return typeof KEY !== 'undefined' && !!KEY; }
+  /* the server's AI (key kept on the server) counts too, unless the server has said its AI is off */
+  function serverAI() { var A = window.AccelSync; return !!(A && A.api && A.serverAI !== false); }
+  function hasKey() { return ownKey() || serverAI(); }
   function lang() { return LN[S.lang] || 'English'; }
   function scrub(s) { return String(s || '').replace(/\d[\d\s-]{5,}\d/g, '[number removed]').slice(0, 400); }
 
   /* ---------- one AI call: system + user text -> text. Throws on failure. ---------- */
+  /* which fixed server task a prompt is (the server keeps its own copy of each prompt) */
+  function taskOf(system) { return system === SYS_QA() ? 'qa' : system === SYS_FIX() ? 'fix' : system === SYS_BRIEF() ? 'brief' : system === SYS_NUDGE() ? 'nudge' : null; }
   async function llm(system, user, maxTokens, json) {
-    var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 12000);
+    var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, ownKey() ? 15000 : 28000);   /* the server may retry a slow answer once */
     try {
+      if (!ownKey()) {   /* no key in this app: ask our server, which holds the key */
+        var task = taskOf(system), A = window.AccelSync;
+        if (!task || !A || !A.api) throw new Error('no AI available');
+        var rs = await fetch(A.api + '/api/ai/write', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ task: task, text: String(user).slice(0, 20000), lang: S.lang }) });
+        if (!rs.ok) throw new Error('server AI ' + rs.status);
+        var js = await rs.json(); if (!js.text) throw new Error('empty answer'); return js.text;
+      }
       if (PROV === 'gemini') {
-        var ms = [MOD(), 'gemini-2.5-flash-lite', 'gemini-2.5-flash'].filter(function (m, i, a) { return a.indexOf(m) === i; }), last;
+        var ms = [MOD(), 'gemini-3.5-flash-lite', 'gemini-flash-latest'].filter(function (m, i, a) { return a.indexOf(m) === i; }), last;
         for (var i = 0; i < ms.length; i++) {
           var m = ms[i], cfg = { maxOutputTokens: maxTokens || 400 };
           if (json) cfg.responseMimeType = 'application/json';
           if (/gemini-2\.5-flash/.test(m)) cfg.thinkingConfig = { thinkingBudget: 0 };
+          else if (/gemini-[3-9]/.test(m)) cfg.thinkingConfig = { thinkingLevel: 'minimal' };
           var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
             method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
             body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: cfg })
@@ -122,7 +136,7 @@
     return JSON.stringify({
       chosen_bundle: { name: p.name, monthly_total_inr: t.m, setup_inr: t.s, contract: '12 months',
         items: p.it.map(function (i) { return { id: i.id, name: i.n, qty: i.q, inr_per_month_each: i.p }; }) },
-      owner: { business_type: S.ans[0] != null ? K[OPT[0][S.ans[0]]].split('|')[0] : 'unknown', staff_band: ['1-8', '9-15', '16+'][p.n], has_gst: ['yes', 'no', 'not sure'][S.ans[3]] || 'unknown', city_tier: S.a.tier },
+      owner: { business_type: S.ans[0] != null ? K[OPT[0][S.ans[0]]].split('|')[0] : 'unknown', staff_band: ['1-8', '9-15', '16+'][p.n], has_gst: ['yes', 'no', 'not sure'][S.ans[3]] || 'unknown', city_tier: S.a.tier, locations: p.sites, segment: p.seg },
       add_ons: ADD.map(function (y) { return { id: y[0], name: K['a' + y[0]].split('|')[0], inr_per_month: y[1], setup_inr: y[2], needs_verified_gst: !!y[3], min_staff: y[4] }; }),
       catalogue: D.cat.map(function (c) { return { id: c.product_id, name: c.product_name, unit: c.unit, inr_per_month_from: +c.price_min_inr_per_month, setup_inr: +c.one_time_setup_inr, min_staff: +c.min_employees, needs_gst: c.requires_gstin === 'Y', install_days: +c.typical_install_days }; }),
       install_days_for_this_order: days()
@@ -161,15 +175,17 @@
     if (!q) return;
     tap(); S.qaTxt = ''; var clean = scrub(q);   /* clear the box once asked */
     S.qa = { q: q, state: 'wait' }; render(); qaShow();
-    var done = function (o) { S.qa = Object.assign({ q: q }, o); if (S.scr !== 'price') return; render(); qaShow(); };
+    var done = function (o) { S.qa = Object.assign({ q: q }, o); if (!qaHere()) return; render(); qaShow(); };
     if (!hasKey()) { var off = offlineQA(clean); return done(off ? { state: 'off', a: off } : { state: 'off', a: '', handoff: true }); }
     window.genaiCall(SYS_QA(), 'DATA:\n' + grounding() + '\n\nQUESTION: ' + clean, 350, true).then(function (t) {
       var o = parseJson(t); done({ state: 'ok', a: String(o.answer || '').slice(0, 600), handoff: !!o.handoff, products: o.products || [] });
     }).catch(function () { var off = offlineQA(clean); done(off ? { state: 'off', a: off } : { state: 'off', a: '', handoff: true }); });
     try { logEvent('plan_question', { mode: hasKey() ? 'ai' : 'offline' }); } catch (e) {}
   };
+  /* on the price screen, and on the advisor screen once a bundle is recommended */
+  function qaHere() { return S.scr === 'price' || (S.scr === 'chat' && S.ans && S.ans.length >= OPT.length); }
   function planQA() {
-    if (S.scr !== 'price') return '';
+    if (!qaHere()) return '';
     var a = S.qa, out = '';
     if (a && a.state === 'wait') out = '<p class="m">' + x('aith') + '</p>';
     else if (a) {
@@ -218,7 +234,7 @@
     var id = 'gb' + Date.now();
     var show = function (o, src) {
       var el = document.getElementById(id); if (!el) return;
-      el.innerHTML = '<b>🧾 Agent brief</b> <span class="pill">' + (src === 'ai' ? 'AI-written' : 'rule-based (no AI key)') + '</span>' +
+      el.innerHTML = '<b>🧾 Agent brief</b> <span class="pill">' + (src === 'ai' ? 'AI-written' : 'rule-based (AI not available)') + '</span>' +
         '<div class="row" style="align-items:flex-start"><span>What happened</span><b style="text-align:right;max-width:230px;font-size:12px">' + fill(o.what, f.vals) + '</b></div>' +
         '<div class="row" style="align-items:flex-start"><span>Say first</span><b style="text-align:right;max-width:230px;font-size:12px">' + fill(o.say, f.vals) + '</b></div>' +
         '<div class="row" style="align-items:flex-start"><span>Next step</span><b style="text-align:right;max-width:230px;font-size:12px">' + fill(o.next, f.vals) + '</b></div>';
@@ -241,7 +257,7 @@
 
   function resumeLink() {
     var step = ['price', 'consent'].indexOf(S.scr) >= 0 ? S.scr : ['kyc', 'pay'].indexOf(S.scr) >= 0 ? 'kyc' : 'chat';
-    return location.origin + location.pathname + '?lead=' + encodeURIComponent(S.a.id) + '&step=' + step + (S.ans.length === 4 ? '&a=' + S.ans.join('') : '');
+    return location.origin + location.pathname + '?lead=' + encodeURIComponent(S.a.id) + '&step=' + step + (S.ans.length === OPT.length ? '&a=' + S.ans.join('') : '');
   }
   var SYS_NUDGE = function () {
     return 'Write a WhatsApp message from Accel to a small-business owner who started signing up for Accel Biz office broadband and stopped. ' +
@@ -254,7 +270,7 @@
       var el = document.getElementById(id); if (!el) return;
       if (msg.indexOf('{LINK}') < 0) msg += ' {LINK}';
       var text = msg.replace(/\{NAME\}/g, first).replace(/\{LINK\}/g, link);
-      el.innerHTML = '<b>📲 Come-back message</b> <span class="pill">' + (src === 'ai' ? 'AI-written' : 'template (no AI key)') + '</span>' +
+      el.innerHTML = '<b>📲 Come-back message</b> <span class="pill">' + (src === 'ai' ? 'AI-written' : 'template (AI not available)') + '</span>' +
         '<div class="wa" style="white-space:pre-wrap;word-break:break-word">' + esc(text) + '</div>' +
         '<div class="chips"><span class="chip" onclick="window.open(\'https://wa.me/?text=\'+encodeURIComponent(this.parentNode.previousSibling.textContent),\'_blank\')">Send on WhatsApp</span>' +
         '<span class="chip" onclick="try{navigator.clipboard.writeText(this.parentNode.previousSibling.textContent)}catch(e){}">Copy</span></div>' +
