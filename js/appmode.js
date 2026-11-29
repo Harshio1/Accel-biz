@@ -109,9 +109,8 @@
     var sheet = document.getElementById('sheet'), mx = document.getElementById('mx');
     if (sheet && sheet.style.display === 'flex') { sheet.style.display = 'none'; return; }
     if (mx && mx.style.display === 'flex') { mx.style.display = 'none'; return; }
-    if (!window.S || S.scr === 'welcome' || S.scr === 'track' || !PREV[S.scr]) { home(true); return; }
-    if (S.scr === 'chat' && S.ans && S.ans.length) { S.ans.pop(); render(); return; }   /* undo the last answer first */
-    S.scr = PREV[S.scr]; render();
+    if (!window.S || S.scr === 'welcome' || S.scr === 'track' || S.paid || !PREV[S.scr]) { home(true); return; }
+    if (window.canBack && canBack()) goBack();   /* same as the on-screen back arrow: nothing on the earlier screen changes */
   }
   if (App) App.addListener('backButton', back);
   window.apBack = back;

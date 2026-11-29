@@ -10,7 +10,7 @@
 #wrap{width:390px;flex:none}#phone{width:390px;height:844px;background:#111;border-radius:48px;padding:10px;transform-origin:top left;box-shadow:0 20px 50px #0004}
 #scr{position:relative;background:#fff;border-radius:38px;height:100%;overflow:hidden;display:flex;flex-direction:column}
 #sb{height:34px;padding:10px 24px 0;display:flex;justify-content:space-between;font-size:12px;font-weight:bold;flex:none}
-#top{padding:6px 16px 8px;flex:none}#top .r{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--gr)}
+#top{padding:6px 16px 8px;flex:none}#top .r{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--gr)}.bk{border:0;background:none;color:var(--red);font-size:19px;font-weight:bold;line-height:1;padding:0 10px 0 0;margin:0;cursor:pointer;vertical-align:-2px}
 #bar{height:4px;background:var(--ln);border-radius:4px;margin-top:6px}#bar i{display:block;height:4px;background:var(--red);border-radius:4px;transition:.3s}
 #body{flex:1;overflow:auto;padding:6px 16px 16px}#foot{padding:10px 16px 18px;flex:none;border-top:1px solid var(--ln)}
 h1{font-size:21px;margin:6px 0}h2{font-size:17px;margin:4px 0 8px}.m{color:var(--gr);font-size:13px}
@@ -54,7 +54,7 @@ const TAGS={K01:'GST cancelled',K02:'Tilted GST photo',K03:'Happy path',K04:'Blu
 const LI={en:0,hi:1,mr:2,ta:3},LOC=['en-IN','hi-IN','mr-IN','ta-IN'];
 const LANGS=[['en','English'],['hi','हिन्दी'],['mr','मराठी'],['ta','தமிழ்'],['kn','ಕನ್ನಡ'],['gu','ગુજરાતી'],['te','తెలుగు'],['bn','বাংলা'],['pa','ਪੰਜਾਬੀ'],['ml','മലയാളം']];
 const K={
-step:'Step {0} of 6|चरण {0} / 6|पायरी {0} / 6|படி {0} / 6',
+step:'Step {0} of 6|चरण {0} / 6|पायरी {0} / 6|படி {0} / 6',bk:'Back|पीछे|मागे|பின்செல்',
 t10:'in 10 minutes|10 मिनट में|१० मिनिटांत|10 நிமிடத்தில்',
 wel:'{0}, welcome. Opened from a referral link for {1}.|{0}, स्वागत है। {1} के लिए रेफ़रल लिंक से खोला गया।|{0}, स्वागत आहे. {1} साठी रेफरल लिंकवरून उघडले.|{0}, வரவேற்கிறோம். {1}க்கான பரிந்துரை இணைப்பிலிருந்து திறக்கப்பட்டது.',
 hi:'Hi! Four quick questions and you get your plan and price.|नमस्ते! 4 सवालों में आपका सही प्लान और कीमत।|नमस्कार! ४ प्रश्नांत तुमचा योग्य प्लॅन आणि किंमत.|வணக்கம்! 4 கேள்விகளில் உங்கள் திட்டமும் விலையும்.',
@@ -242,6 +242,11 @@ function fresh(a){clearInterval(timer);S={a,lang:'en',scr:'welcome',ans:[],t0:0,
 function tap(){if(!S.t0){S.t0=Date.now();S.rec.started=1;timer=setInterval(upd,500)}S.taps++;S.last=Date.now();upd()}
 function upd(){if(!S)return;const s=S.done||Math.floor((Date.now()-(S.t0||Date.now()))/1000);$('tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('tp').textContent=S.taps;$('cc').textContent=S.rec.ho.length;$('dy').textContent=S.paid?'0':S.rec.ho.some(k=>k!='staff16')?'with agent':'–';S.rec.taps=S.taps}
 function go(s){tap();S.scr=s;render()}
+/* back: one screen back, exactly as the owner left it (answers, add-ons, consent and documents are kept, nothing is logged again).
+   Not while documents are being read or checked, and not after payment (the order is placed). */
+const PREV={chat:'welcome',price:'chat',consent:'price',kyc:'consent',pay:'kyc'};
+function canBack(){const s=S&&S.scr;return !!PREV[s]&&!S.paid&&!S.reading&&!(s=='kyc'&&S.run>0&&S.run<checks().length)}
+function goBack(){if(!canBack())return;tap();S.scr=PREV[S.scr];render()}
 function sug(q){const a=S.a;return q==0?(/Dental|Physio|Clinic/i.test(a.type)?0:/CA|Legal|law/i.test(a.type)?1:/Real|Insur|Tour|Travel|Stays/i.test(a.type)?2:/Retail|\bShop|\bStore|Bakery|Salon|Hotel|Restaurant/i.test(a.type)?3:/Factory|Wood|Electron|manuf|Workshop/i.test(a.type+a.name)?4:3):q==1?(a.emp<=8?0:a.emp<=15?1:2):q==2?(a.emp<=8?1:2):q==4?siteBand(S.nsites||a.sites||1):0}
 function noGst(){return S.ans[3]==1||(S.run>0&&!S.ver&&checks().some(c=>c.s=='no'&&(c.t==x('k4')||c.t==x('k5'))))}
 function lk(k){tap();if(noGst())help('gst',k)}
@@ -254,7 +259,7 @@ function whyNoun(p){const gen=x({micro:'nShop',mfg:'nWork',multi:'nBiz'}[p.seg]|
  const src=((S.aiTxt||'')+' '+(S.ai?'':(S.a.type||''))).toLowerCase(),m=WHY_NOUNS.find(w=>w[0].test(src));return m?'your '+m[1]:gen}
 function whyStaff(){const c=advCtx();return S.nemp?x('fStaff',S.nemp):!S.aiTxt&&S.a.emp&&c.emp==S.a.emp?x('fStaff',S.a.emp):x(OPT[1][S.ans[1]!=null?S.ans[1]:c.n])}
 const whyCap=s=>s.charAt(0).toUpperCase()+s.slice(1),whyHas=(p,ids)=>p.it.find(i=>ids.includes(i.id));
-function whyHead(p){const f=[whyStaff()];if(p.sites>1)f.push(x('fSites',p.sites));f.push(x(p.gst?'fGst':'fNoGst'));return x('bestFor',whyNoun(p),f.join(', '),p.name)}
+function whyHead(p){const f=[whyStaff()];if(p.sites>1)f.push(x('fSites',p.sites));f.push(x(p.gst?'fGst':'fNoGst'));return x('bestFor',whyNoun(p),f.join(', '),'<b>'+esc(p.name)+'</b>')}
 function whyLines(p){const c=advCtx(),nn=whyNoun(p),L=[];
  if(p.seg=='micro')L.push(x('rMicro',nn));
  else if(p.seg=='mfg')L.push(x('rMfg',nn,x(whyHas(p,['P05','P06'])?'phLL':'phFibre'),x(whyHas(p,['P21'])?'phFw':'phAv')));
@@ -272,7 +277,7 @@ function itemWhy(i,p){const id=i.id;
  if(id=='P19')return p.sites>1?x('iPosN',p.sites):x('iPos1');
  return x(i.why,i.wa)}
 const ICON={ok:'✓',no:'✗',wn:'!'};
-function render(){const s=S.scr,a=S.a;$('top').innerHTML=`<div class="r"><span><b style="color:var(--red)">accel</b> Biz</span><span>${s=='welcome'?'':`⏱ ${$('tm').textContent} · ${x('step',STEP[s])}`}</span></div><div id="bar"><i style="width:${STEP[s]/6*100}%"></i></div>`;let h='',f='';
+function render(){const s=S.scr,a=S.a;$('top').innerHTML=`<div class="r"><span>${canBack()?`<button class="bk" onclick="goBack()" aria-label="${x('bk')}" title="${x('bk')}">&#8592;</button>`:''}<b style="color:var(--red)">accel</b> Biz</span><span>${s=='welcome'?'':`⏱ ${$('tm').textContent} · ${x('step',STEP[s])}`}</span></div><div id="bar"><i style="width:${STEP[s]/6*100}%"></i></div>`;let h='',f='';
  if(s=='welcome'){h=`<h1>Accel Biz<br><span style="color:var(--red)">${x('t10')}</span></h1><p class="m">${x('wel',a.contact,a.name)}</p><div class="card t">${x('hi')}</div><div class="chips">${LANGS.map((l,i)=>{const live=i<LANGS.length;return`<span class="chip" style="${S.lang==l[0]?'border-color:var(--red);font-weight:bold':''}${live?'':';color:#9ca3af'}" onclick="${live?`S.lang='${l[0]}';S.note='';render()`:`S.note=x('soon','${l[1]}');render()`}">${l[1]}</span>`}).join('')}</div>${S.note?`<p class="m" style="color:var(--red)">${S.note}</p>`:''}<p class="m">${x('nov')}</p>`;f=`<button class="btn" onclick="go('chat')">${x('go')}</button>`}
  if(s=='chat'){const n=S.ans.length;h=`<h2>${x('adv')}</h2>`;if(S.ai)h+=`<div class="b u">${esc(S.ai.text)}</div><div class="b a">${esc(S.ai.reply)}</div>${S.rec.ai==2?`<span class="lg">${x('ailb')}${S.aiWhy?' ('+esc(S.aiWhy)+')':''}</span>`:''}`;if(!S.ai&&n==0)h+=`<div class="card">${KEY||(window.AccelSync&&AccelSync.serverAI)||window.ACCEL_APP?'':`<div class="m" style="color:#6b7280;font-size:11.5px;margin-bottom:6px">${x('aioff')}</div>`}<div class="row"><input class="ai" id="ai" value="${esc(S.aiTxt)}" placeholder="${esc(x('aiph'))}" onkeydown="if(event.key=='Enter')askAI()"><button class="chip" onclick="askAI()">${x('aisend')}</button></div><span class="lg">${x('aihint')}</span>${S.aiNote?`<div class="m" style="color:var(--red);margin-top:6px">${S.aiNote}</div>`:''}</div>`;for(let i=0;i<=Math.min(n,OPT.length-1);i++){h+=`<div class="b a">${x('q'+i)}</div>`;if(i<n)h+=`<div class="b u">${x(OPT[i][S.ans[i]])}</div>`}
   if(n<OPT.length)h+=`<div class="chips">${OPT[n].map((o,j)=>`<span class="chip ${sug(n)==j?'sug':''}" onclick="S.ans[${n}]=${j};tap();render()">${x(o)}</span>`).join('')}</div>`;
@@ -280,7 +285,7 @@ function render(){const s=S.scr,a=S.a;$('top').innerHTML=`<div class="r"><span><
  if(s=='price'){const t=tot(),p=t.p,sp=a.spend,df=t.m-sp;h=`<h2>${p.name}</h2><div class="card t"><div class="big">${R(t.m)}<small style="font-size:14px;color:var(--gr)"> ${x('mo')}</small></div><div class="m">${x('pr1',R(t.s))}</div></div>
   <div class="card">${p.it.map(i=>`<div class="row"><span>${i.q>1?i.q+' × ':''}${i.n}</span><b>${R(i.p*i.q)}</b></div>`).join('')}</div>
   <p class="m">${x('spend',R(sp))} ${df>0?x('more',R(df)):x('less',R(-df))}</p><h2 style="margin-top:14px">${x('adds')}</h2><div class="card">${addons()}</div>${p.n==2?`<div class="card t m">${x('big16')}</div>`:''}`;f=`<button class="btn" onclick="go('consent')">${x('cont')}</button>`}
- if(s=='consent'){h=`<h2>${x('ch')}</h2><div class="card"><b>${x('c1t')}</b><p class="m">${x('c1')}</p><b>${x('c2t')}</b><p class="m">${x('c2')}</p><b>${x('c3t')}</b><p class="m">${x('c3')}</p></div><label style="font-size:13.5px;display:flex;gap:10px"><input type="checkbox" id="cb" onchange="$('nx').disabled=!this.checked"> ${x('agree')}</label>`;f=`<button class="btn" id="nx" disabled onclick="S.rec.consent=1;go('kyc')">${x('agb')}</button>`}
+ if(s=='consent'){h=`<h2>${x('ch')}</h2><div class="card"><b>${x('c1t')}</b><p class="m">${x('c1')}</p><b>${x('c2t')}</b><p class="m">${x('c2')}</p><b>${x('c3t')}</b><p class="m">${x('c3')}</p></div><label style="font-size:13.5px;display:flex;gap:10px"><input type="checkbox" id="cb"${S.rec.consent?' checked':''} onchange="$('nx').disabled=!this.checked"> ${x('agree')}</label>`;f=`<button class="btn" id="nx"${S.rec.consent?'':' disabled'} onclick="${S.rec.consent?"tap();S.scr='kyc';render()":"S.rec.consent=1;go('kyc')"}">${x('agb')}</button>`}
  if(s=='kyc'){const L=S.run?checks():[],bad=L.filter(c=>c.s=='no'),sh=S.run>0?L.slice(0,S.run):[],id=a.id;
   h=`<h2>${x('kh')}</h2>${kycTiles()}<div class="sp"></div>`;kycPrefetch();
   if(!S.run&&!S.reading)h+=`<div class="row"><input id="gi" placeholder="${x('gi')}" style="flex:1;padding:9px;border:1px solid var(--ln);border-radius:10px;text-transform:uppercase;margin-right:6px"><button class="chip" onclick="look()">${x('lk')}</button></div><div id="lr" class="m"></div>`;
