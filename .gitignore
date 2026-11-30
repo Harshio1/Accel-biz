@@ -16,3 +16,6 @@ deploy/dist/
 # local tools
 .claude/settings.local.json
 backend/accel_local.db
+
+# private working notes, kept only on this computer
+CLAUDE.md
