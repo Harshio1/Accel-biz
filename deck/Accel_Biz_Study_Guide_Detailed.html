@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accel Biz Detailed Guide</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm 17mm;
+    @bottom-center { content: "Accel Biz detailed study guide  ·  page " counter(page) " of " counter(pages); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #000; } }
+  @page :first { @bottom-center { content: none; } }
+  html, body { background: #fff; color: #000; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 6pt; border-bottom: 2px solid #000; padding-bottom: 4pt; page-break-before: always; }
+  h1.nobreak { page-break-before: auto; }
+  h2 { font-size: 14pt; margin: 18pt 0 5pt; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 12pt 0 3pt; page-break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 7pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; }
+  tr { page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  table.keep { page-break-inside: avoid; }
+  h2, h3, .term { page-break-after: avoid; }
+  th, td { border: 1px solid #000; padding: 3pt 5pt; vertical-align: top; text-align: left; font-size: 10pt; }
+  th { font-weight: bold; }
+  .num { text-align: right; white-space: nowrap; }
+  .box { border: 1.5px solid #000; padding: 6pt 9pt; margin: 6pt 0 10pt; page-break-inside: avoid; }
+  .like { border: 1px dashed #000; padding: 5pt 9pt; margin: 5pt 0 9pt; page-break-inside: avoid; }
+  .like:before { content: "Think of it like this: "; font-weight: bold; }
+  .say { border-left: 3px solid #000; padding: 2pt 0 2pt 9pt; margin: 5pt 0 9pt; font-style: italic; page-break-inside: avoid; }
+  .say:before { content: "How to say it: "; font-weight: bold; font-style: normal; }
+  .small { font-size: 9.5pt; }
+  .term { margin: 10pt 0 2pt; font-weight: bold; font-size: 11.5pt; page-break-after: avoid; }
+  .q { font-weight: bold; margin: 13pt 0 3pt; page-break-after: avoid; font-size: 11.5pt; }
+  .qa { page-break-inside: avoid; }
+  .lab { font-weight: bold; }
+  .cover { text-align: center; padding-top: 130pt; }
+  .cover .t { font-size: 34pt; font-weight: bold; margin-bottom: 8pt; }
+  .cover .s { font-size: 14pt; margin-bottom: 36pt; }
+  .cover .m { font-size: 11.5pt; line-height: 1.7; }
+  .toc td { border: none; padding: 2pt 0; font-size: 11pt; }
+  .arch td { text-align: center; vertical-align: middle; padding: 5pt; }
+  .arch .lay { font-weight: bold; }
+  .arch .lay .small { font-weight: normal; }
+  .arrow { text-align: center; font-size: 13pt; line-height: 1; margin: 1pt 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="t">Accel Biz</div>
+  <div class="s">Detailed study guide, in simple words</div>
+  <div class="m">
+    Team Nebula · Vellore Institute of Technology<br>
+    Airtel Sync 2026 · Digital Track · Grand Finale, 30 November 2026<br>
+    15-minute presentation, then questions and answers<br><br>
+    This guide assumes no background. Every technical word is explained the first time it appears,<br>
+    and again in the glossary at the end (Part 7).
+  </div>
+</div>
+
+<h1>How to use this guide</h1>
+<p>This is the only material you need. It goes from the business problem, to our solution, to how the system is built, to the technical ideas behind it, to the questions you may face.</p>
+<ul>
+<li><b>Day before:</b> read Parts 1 and 2 twice. Then tell the story out loud without looking (problem, then solution) in 3 minutes.</li>
+<li><b>Then:</b> read Part 3 with the architecture slide open next to you. Point at each box as you read about it.</li>
+<li><b>Then:</b> read Part 4 slowly. Each idea has a plain meaning, a comparison from daily life ("Think of it like this"), where it appears in our project, and how to say it.</li>
+<li><b>Then:</b> practise Part 5 out loud. Ask a friend to read the questions to you.</li>
+<li><b>Morning of the finale:</b> read Part 6 (numbers and lines) and skim Part 7 (glossary).</li>
+</ul>
+<p>Boxes in this guide:</p>
+<ul>
+<li>A <b>solid box</b> holds a key summary.</li>
+<li>A <b>dashed box</b> starting "Think of it like this" gives an everyday comparison.</li>
+<li>A <b>line on the left</b> starting "How to say it" is a sentence you can say to the judges as it is.</li>
+</ul>
+
+<h2>Contents</h2>
+<table class="toc">
+<tr><td><b>Part 1.</b> The problem: the business, the customers, the numbers, and the real reason sales fail</td></tr>
+<tr><td><b>Part 2.</b> Our solution: the app step by step, the advisor, bundles, document checks, people, the console</td></tr>
+<tr><td><b>Part 3.</b> The architecture: every box on the slide, what it does, and how a request travels</td></tr>
+<tr><td><b>Part 4.</b> The tech stack and the concepts behind it (networks, databases, operating systems, cloud, AI, security)</td></tr>
+<tr><td><b>Part 5.</b> 20 questions the judges may ask, with short answers and deeper answers</td></tr>
+<tr><td><b>Part 6.</b> Last-hour revision sheet</td></tr>
+<tr><td><b>Part 7.</b> Glossary: every technical word in one line</td></tr>
+</table>
+
+<div class="box">
+<b>The whole project in five sentences.</b><br>
+1. Accel Telecom sells internet, phone lines and business tools to small businesses, but it sells to them the same slow way it sells to big companies: a salesperson visits, a price quote takes days, paperwork is collected by hand, and installation takes weeks.<br>
+2. Because of this, only 7.4% of interested businesses actually become customers, it takes 17.6 days, and winning one customer costs Accel about ₹15,000, while a small shop pays only about ₹2,500 a month.<br>
+3. Most lost customers did not say "too expensive"; they said "not now" because the process was slow or inconvenient.<br>
+4. Accel Biz is a phone app where the owner answers five questions, gets the right bundle and one monthly price, gives consent, photographs four documents that are checked on the spot, pays, and tracks the installation, in about 10 minutes.<br>
+5. A person from Accel steps in only when needed (documents fail twice, the order stalls, or the owner asks), and that person gets the whole case pre-filled on a company console.
+</div>
+
+<!-- ===================================================== PART 1 ===================================================== -->
+<h1>Part 1. The problem</h1>
+
+<h2>1.1 Some basic words first</h2>
+<p class="term">MSME</p>
+<p>Micro, Small and Medium Enterprises. In simple words: small businesses. A kirana shop, a salon, a dental clinic, a CA's office, a small furniture workshop, a bakery with a few outlets. India has more than 6 crore of them.</p>
+<p class="term">GST and GSTIN</p>
+<p>GST is India's Goods and Services Tax. A business that is registered for GST gets a <b>GSTIN</b>, a 15-character number such as <code>27ABCDE1234F1Z5</code>. The first two digits are the state code. The last character is a check character calculated from the others, so a typing mistake can often be detected. Many small shops are not registered for GST.</p>
+<p class="term">Udyam</p>
+<p>Udyam is the government's registration for MSMEs. A registered business gets a Udyam number such as <code>UDYAM-MH-00-1234567</code> and a certificate.</p>
+<p class="term">KYC</p>
+<p>Know Your Customer. Before a telecom company gives a connection, it must check who the customer is, using documents. For a business this means proof of the business (GST or Udyam certificate), proof of the person signing (an ID), and proof of address (for example an electricity bill).</p>
+<p class="term">Lead, conversion, funnel</p>
+<p>A <b>lead</b> is a business that showed interest (filled a form, was referred, called). <b>Conversion</b> means the lead became a paying customer. A <b>funnel</b> is the list of steps from lead to customer, with how many leads survive each step. It is called a funnel because it gets narrower at each step.</p>
+<p class="term">Churn</p>
+<p>Customers who leave (cancel) after joining. "23% churn within 6 months" means 23 out of 100 new customers leave within 6 months.</p>
+<p class="term">NPS</p>
+<p>Net Promoter Score: how likely a customer is to recommend the company, a measure of satisfaction.</p>
+
+<h2>1.2 What Accel sells (telecom products in simple words)</h2>
+<p>Accel's catalogue has 25 products. You do not need to remember all of them, but you should know what the main ones are, because our bundles are made from them.</p>
+<table>
+<thead><tr><th style="width:28%">Product</th><th>What it is, simply</th></tr></thead>
+<tr><td>Business Fibre 100 / 300 / 1G</td><td>Office internet over a fibre-optic cable. The number is the speed in megabits per second (1G = 1,000). Fibre 1G is only available in Tier 1 cities (the biggest cities), needs GST and at least 5 staff.</td></tr>
+<tr><td>5G AirFiber</td><td>Home-style broadband delivered over the air by 5G, without a cable.</td></tr>
+<tr><td>Internet Leased Line</td><td>A dedicated, guaranteed internet line just for one business, more reliable than normal broadband. For businesses with 10+ staff and GST. Used by factories and bigger offices.</td></tr>
+<tr><td>Business Postpaid (SIMs)</td><td>Mobile phone connections for staff, billed monthly to the business.</td></tr>
+<tr><td>4G/5G backup (failover)</td><td>If the main internet goes down, the internet automatically switches to mobile data so the shop keeps working.</td></tr>
+<tr><td>Managed SD-WAN</td><td>A smart network that connects several branches together and manages them from one place. For businesses with 3+ locations.</td></tr>
+<tr><td>Static IP</td><td>A fixed internet address, needed for some software, cameras or servers.</td></tr>
+<tr><td>Cloud telephony / toll-free number</td><td>Business phone numbers and call handling that run over the internet.</td></tr>
+<tr><td>Business SMS, WhatsApp Business API</td><td>Sending messages to customers in bulk, or through WhatsApp from a business account.</td></tr>
+<tr><td>Cloud email and office suite</td><td>Business email addresses and office apps, priced per person.</td></tr>
+<tr><td>Cloud backup</td><td>Online storage for backing up files (1 TB).</td></tr>
+<tr><td>Website and domain</td><td>A simple website with the business's own web address.</td></tr>
+<tr><td>Cloud POS and billing</td><td>Point of sale: a billing system for a shop counter, including UPI payments.</td></tr>
+<tr><td>Endpoint security</td><td>Antivirus and protection for computers.</td></tr>
+<tr><td>Managed firewall</td><td>A security device that blocks attacks on the office network. For 10+ staff with GST.</td></tr>
+<tr><td>Secure Wi-Fi with guest network</td><td>Office Wi-Fi with a separate network for visitors.</td></tr>
+<tr><td>Cloud CCTV</td><td>Security cameras whose video is stored online.</td></tr>
+<tr><td>Machine monitoring IoT, fleet tracker</td><td>Sensors that watch machines in a factory; GPS trackers for vehicles.</td></tr>
+</table>
+<p>Each product has rules: which city tiers it is available in, a minimum number of staff, a minimum number of locations, whether GST is required, and which other product it needs (for example a static IP needs an internet connection). Our rules engine follows all of these rules.</p>
+
+<h2>1.3 The case</h2>
+<p>The case is called <b>Project Udyam Digital</b>. The company is fictional: <b>Accel Telecom</b>, with a business arm called <b>Accel Business</b>. It stands in for Airtel. All data is synthetic, meaning made up by the organisers but realistic.</p>
+<p><b>The task:</b> design a digital-first journey where a small business owner discovers the right bundle, buys it and gets activated on a phone, in their own language, with minimal human effort.</p>
+<p><b>What the brief asked us to build:</b></p>
+<ul>
+<li><b>Advisor:</b> uses GenAI (generative AI, the kind that understands and writes language) to recommend a bundle from the catalogue and explain why.</li>
+<li><b>Quote and checkout:</b> one monthly price, with add-ons the owner can switch on and off.</li>
+<li><b>Smart KYC:</b> the owner uploads documents; the system reads them, checks them, looks them up in mock GST and Udyam registries, and shows a consent screen.</li>
+<li><b>Tracker:</b> the owner can see the order's status after buying.</li>
+</ul>
+<p><b>Stretch goals (extra credit):</b> voice or WhatsApp front end, a back-office view for leads the advisor could not close, and a propensity (lead) score.</p>
+<p><b>The data given to us:</b> 5,000 leads from April to June 2026, the 25-product catalogue, mock GST and Udyam registries, and 47 KYC document images. The judges have a private pack: 15 advisor test scenarios they will run live, an answer key for the documents, and some signals hidden in the leads data.</p>
+<p><b>The theme:</b> "Where ingenuity meets scale". The judges want ideas that can work for lakhs of businesses, not just a clever demo.</p>
+
+<h2>1.4 Who the customers are</h2>
+<table class="keep">
+<thead><tr><th>Segment</th><th class="num">Share of leads</th><th class="num">Number</th><th class="num">Became customers</th><th>Examples</th></tr></thead>
+<tr><td>Micro retail and services</td><td class="num">55%</td><td class="num">2,709</td><td class="num">4.1%</td><td>kirana shops, salons, small clinics, one location</td></tr>
+<tr><td>Professional offices</td><td class="num">25%</td><td class="num">1,247</td><td class="num">11.1%</td><td>dental clinics, CA firms, travel and realty offices</td></tr>
+<tr><td>Small multi-site businesses</td><td class="num">15%</td><td class="num">755</td><td class="num">11.0%</td><td>bakery or pharmacy chains</td></tr>
+<tr><td>Small manufacturers</td><td class="num">5%</td><td class="num">289</td><td class="num">12.8%</td><td>furniture workshops, small factories</td></tr>
+</table>
+<p><b>What this tells us:</b> more than half of all leads are micro shops, and they convert the worst: only about 4 in 100 become customers. The current sales process works least well for the biggest group.</p>
+
+<h2>1.5 How Accel sells today</h2>
+<ul>
+<li><b>Strong with big companies:</b> Accel Business serves large corporates well.</li>
+<li><b>Weak with small businesses:</b> it has only a small share of India's 6 crore+ MSMEs.</li>
+<li><b>The same slow process for everyone:</b> even a small shop gets a sales visit, a quote that takes 3 to 5 days and arrives as a PDF full of product codes, paper KYC, and 10 to 14 days to install.</li>
+<li><b>One product at a time:</b> separate bills and separate support, although owners want one bundle and one bill.</li>
+</ul>
+<div class="like">A small shop owner wants to buy a phone and a broadband connection. Instead of buying it at a counter in 10 minutes, a salesperson has to come to the shop, go away, email a quotation days later, come back for documents, and then send an engineer two weeks later. The owner is busy running the shop, so at some point they simply stop answering the calls.</div>
+
+<h2>1.6 The funnel: where the 5,000 leads go</h2>
+<table class="keep">
+<thead><tr><th>Step</th><th class="num">Leads left</th><th class="num">% that moved on from the step before</th><th>What happens at this step</th></tr></thead>
+<tr><td>Leads</td><td class="num">5,000</td><td class="num">–</td><td>The business shows interest</td></tr>
+<tr><td>Contacted</td><td class="num">3,406</td><td class="num">68%</td><td>A salesperson manages to reach them</td></tr>
+<tr><td>Needs assessed</td><td class="num">1,974</td><td class="num">58%</td><td>The salesperson understands what they need (often a visit)</td></tr>
+<tr><td><b>Quote accepted</b></td><td class="num"><b>861</b></td><td class="num"><b>44%</b></td><td>The owner accepts the price offer. <b>The biggest drop.</b></td></tr>
+<tr><td>KYC complete</td><td class="num">588</td><td class="num">68%</td><td>All documents collected and checked</td></tr>
+<tr><td>Activated</td><td class="num">368</td><td class="num">63%</td><td>Installed and live: a customer</td></tr>
+</table>
+<p><b>Why the quote step loses most people:</b> the quote takes 3 to 5 days to arrive and is a PDF full of product codes. By then the owner has moved on, or cannot understand what they are paying for. Only 44 out of 100 accept it.</p>
+<div class="say">"The biggest drop is at the quote: only 44% accept it, because today it is a 3-to-5-day PDF full of product codes."</div>
+
+<h2>1.7 The key numbers</h2>
+<table class="keep">
+<thead><tr><th style="width:20%">Number</th><th>What it means, simply</th></tr></thead>
+<tr><td><b>7.4%</b></td><td>Out of 100 interested businesses, only about 7 become customers (368 of 5,000).</td></tr>
+<tr><td><b>17.6 days</b></td><td>On average it takes 17.6 days from the first interest to the connection working, for the customers who were won.</td></tr>
+<tr><td><b>about 3</b></td><td>Chase calls: on average the salesperson has to call about 3 times to push one customer through.</td></tr>
+<tr><td><b>₹15,000</b></td><td>The cost to win one customer: all money spent on sales divided by the number of customers won (exactly ₹15,053).</td></tr>
+<tr><td><b>₹2,500</b></td><td>What a small shop pays a month. So Accel needs about <b>6 months</b> of bills just to earn back the ₹15,000 it spent winning that shop.</td></tr>
+<tr><td><b>23%</b></td><td>23 out of 100 micro shops leave within 6 months, often before that cost has been earned back. So Accel loses money on many small customers.</td></tr>
+<tr><td><b>9.6% vs 2.0%</b></td><td>Businesses with a GST number become customers almost five times as often as those without. GST is a strong signal of a serious, established business.</td></tr>
+</table>
+
+<h2>1.8 Why the 4,632 leads were lost</h2>
+<p>Every lost lead in the data has a recorded reason. We grouped them:</p>
+<table class="keep">
+<thead><tr><th>Reason</th><th class="num">Leads</th><th class="num">Share</th><th>In simple words</th></tr></thead>
+<tr><td>Could not be reached</td><td class="num">1,124</td><td class="num">24.3%</td><td>Phone not answered, wrong number</td></tr>
+<tr><td>No time for a visit</td><td class="num">827</td><td class="num">17.9%</td><td>The owner was too busy to meet a salesperson, or the visit never happened</td></tr>
+<tr><td>Slow or confusing quote</td><td class="num">385</td><td class="num">8.3%</td><td>The quote came late or could not be understood</td></tr>
+<tr><td>Paperwork delays</td><td class="num">273</td><td class="num">5.9%</td><td>Documents missing, wrong or slow</td></tr>
+<tr><td>Installation or payment slips</td><td class="num">126</td><td class="num">2.7%</td><td>Installation delayed, payment not completed</td></tr>
+<tr><td><b>Total "not now" moments</b></td><td class="num"><b>2,735</b></td><td class="num"><b>59.0%</b></td><td>Lost because the process was slow or inconvenient</td></tr>
+<tr><td>Price or a cheaper rival</td><td class="num">621</td><td class="num">13.4%</td><td>Lost because of price</td></tr>
+</table>
+<div class="say">"Six in ten lost leads said 'not now'. Only about one in eight said 'too expensive'. The problem is the process, not the price."</div>
+<p><b>Paperwork is the most painful loss.</b> 273 of the 861 owners who had already accepted the quote (31.7%) were then lost at the paperwork step, after all the effort of winning them.</p>
+
+<h2>1.9 Where the 17.6 days go</h2>
+<table class="keep">
+<thead><tr><th>Step</th><th class="num">Average days</th></tr></thead>
+<tr><td>From lead to first contact</td><td class="num">2.0</td></tr>
+<tr><td>From contact to needs assessed</td><td class="num">3.0</td></tr>
+<tr><td>From needs assessed to quote accepted</td><td class="num">4.1</td></tr>
+<tr><td>From quote accepted to KYC complete</td><td class="num">3.8</td></tr>
+<tr><td>From KYC complete to live</td><td class="num">4.8</td></tr>
+</table>
+<p>The first four steps add up to <b>12.8 of the 17.6 days</b>. These are exactly the steps our app does in one sitting: advice, price, agreement, documents. What is left is the physical installation, which the app books in the same sitting.</p>
+
+<h2>1.10 Chase calls and loyalty</h2>
+<p>Customers who needed only 1 follow-up call left within 6 months at 6%; those who needed 5 calls left at 28%. Satisfaction (NPS) also falls from 7.5 to 6.0. This is a <b>correlation</b> (the two things move together in the data), not proof that the calls cause it. If asked, say it exactly that way.</p>
+
+<h2>1.11 Which sales channels work</h2>
+<p>A <b>channel</b> is how the lead arrived.</p>
+<table class="keep">
+<thead><tr><th>Channel</th><th class="num">Conversion</th><th class="num">All spend ÷ customers won</th></tr></thead>
+<tr><td>Referral (a friend or another business recommends Accel)</td><td class="num">14.8%</td><td class="num">₹4,099</td></tr>
+<tr><td>Inbound call (the owner calls Accel)</td><td class="num">9.5%</td><td class="num">₹5,113</td></tr>
+<tr><td>Channel partner (an outside agent who sells for Accel)</td><td class="num">8.0%</td><td class="num">₹20,851</td></tr>
+<tr><td>Field sales (Accel's own salesperson)</td><td class="num">7.3%</td><td class="num">₹24,335</td></tr>
+<tr><td>Website form</td><td class="num">4.3%</td><td class="num">₹6,352</td></tr>
+<tr><td>WhatsApp campaign</td><td class="num">2.8%</td><td class="num">₹4,026</td></tr>
+</table>
+<p><b>Two ways to count cost.</b> The table divides all money spent on a channel, including money spent on leads that were lost, by the customers won. Our advisor slide uses another measure: the cost recorded against each customer who was won, for professional offices: partner ₹11,100, field sales ₹4,000, referral ₹1,100. Both measures say the same thing: <b>referral is the best and cheapest channel</b>, and people are expensive, so we should use them where they really add value.</p>
+<p>The deck says "referral-led leads buy at 22% vs 4% for WhatsApp campaigns". That is for professional offices (21.8% vs 4.4%). For all leads it is 14.8% vs 2.8%.</p>
+
+<h2>1.12 The real problem</h2>
+<div class="box">
+<b>Every step needs a salesperson.</b><br>
+<b>Too slow for owners:</b> 17.6 days and about 3 chase calls. Most lost leads just say "not now".<br>
+<b>Too expensive for Accel:</b> ₹15,000 to win a shop that pays ₹2,500 a month means about 6 months to earn it back, and 23% of micro shops leave within 6 months.<br>
+<b>Result:</b> Accel cannot profitably serve 55% of the market (the micro shops).<br>
+<b>So the fix is not a lower price.</b> It is a buying journey that does not need a salesperson by default.
+</div>
+
+<!-- ===================================================== PART 2 ===================================================== -->
+<h1>Part 2. Our solution</h1>
+
+<h2>2.1 One line</h2>
+<div class="say">"Accel Biz: a small business is advised, priced, verified and tracked on their phone in about 10 minutes, with a person stepping in only when needed."</div>
+<p>There are two parts:</p>
+<ul>
+<li><b>The customer app,</b> for the business owner. It works as a web link in any browser and as an installable Android app. Both come from the same code.</li>
+<li><b>The company console,</b> for Accel staff. A web page on a laptop showing every customer's journey live, the cases that need a person, and the sales numbers.</li>
+</ul>
+
+<h2>2.2 The journey as a story: Ganesh Woodcraft</h2>
+<p>This is the demo applicant. Follow the story; it shows every feature in order.</p>
+<ol>
+<li><b>Ganesh gets a link</b> from a friend (a referral), or from an Accel agent on WhatsApp. He taps it on his phone. A red "Accel Biz" opening screen appears and the app opens. He chooses his language.</li>
+<li><b>Five quick questions.</b> He taps: business type "Factory / workshop", staff "9 to 15 people", phone numbers "3+", GST "Yes", locations "1". He could also have typed one sentence instead.</li>
+<li><b>The advisor recommends Factory Connect</b> and explains why: a leased line because a workshop needs reliable internet, premium phone lines, email, antivirus and a firewall. The rules engine checked every catalogue rule (for example, a leased line needs 10+ staff and GST).</li>
+<li><b>One monthly price: ₹14,036</b>, on one bill. He can switch add-ons on and off and the price updates instantly. GST-only add-ons are marked and unlock after his GST is verified.</li>
+<li><b>He agrees to the consent notice.</b> It says in plain words what data is used, for what purpose, and that photos are deleted after 90 days. The app records his consent with the time, the notice version and the language.</li>
+<li><b>He photographs four documents:</b> GST certificate, Udyam certificate, signatory ID and an electricity bill. The phone reads them and runs 8 checks. All pass. (If one failed, the app would tell him exactly what to fix.)</li>
+<li><b>He picks an installation slot and pays by UPI.</b> The order is created.</li>
+<li><b>He tracks the order:</b> order placed, documents approved, installation booked, engineer on the way, live. He also gets WhatsApp updates.</li>
+<li><b>If at any step he wants help,</b> he taps "Need a person? Talk to us". On the company console the case appears instantly, pre-filled, with an AI-written brief for the agent.</li>
+</ol>
+
+<h2>2.3 How each step fixes a "not now" moment</h2>
+<table class="keep">
+<thead><tr><th>Step</th><th>Owner does</th><th>App does</th><th>Which loss it fixes</th></tr></thead>
+<tr><td>Entry</td><td>Opens a link</td><td>Opens the app in their language</td><td>"Could not be reached": the owner comes when they have time, instead of missing a salesperson's call</td></tr>
+<tr><td>1. Advise</td><td>Answers 5 questions or types a sentence</td><td>Recommends a bundle and says why</td><td>"No time for a visit": the app replaces the visit</td></tr>
+<tr><td>2. Price</td><td>Toggles add-ons</td><td>Shows one monthly price</td><td>"Slow or confusing quote": price in seconds, in plain words</td></tr>
+<tr><td>3. Agree</td><td>Accepts consent</td><td>Records purpose, time, version, language</td><td>Trust, and the law (DPDP Act 2023)</td></tr>
+<tr><td>4. Verify</td><td>Photographs 4 documents</td><td>Checks them, names the exact fix</td><td>"Paperwork delays"</td></tr>
+<tr><td>5. Pay</td><td>Confirms and pays by UPI</td><td>Creates the order and books installation</td><td>"Payment slips": pay in the same sitting</td></tr>
+<tr><td>6. Track</td><td>Opens the status page</td><td>Live status and WhatsApp updates</td><td>"Installation delays" and chase calls</td></tr>
+</table>
+<p><b>Target:</b> a first order in about 10 minutes, instead of 17.6 days and about 3 chase calls.</p>
+
+<h2>2.4 The advisor in detail</h2>
+<h3>The five questions</h3>
+<table class="keep">
+<thead><tr><th>Question</th><th>Answers</th><th>What it decides</th></tr></thead>
+<tr><td>What kind of business is it?</td><td>Shop or retail, office types (clinic, CA, travel, realty...), factory or workshop</td><td>The bundle family: shop, office or workshop</td></tr>
+<tr><td>How many people work there?</td><td>bands, for example 1 to 8, 9 to 15, 16+</td><td>Lite, Standard or Plus; how many email and antivirus seats</td></tr>
+<tr><td>How many phone numbers?</td><td>1, 2, 3+</td><td>How many business SIMs or lines</td></tr>
+<tr><td>Do you have a GST number?</td><td>Yes or No</td><td>Unlocks GST-only products: leased line, firewall, WhatsApp Business API, bulk SMS</td></tr>
+<tr><td>How many locations? (new)</td><td>1, 2, 3 to 5, 6 to 10, 11+</td><td>3 or more locations gives Multi-site Pro, priced per location</td></tr>
+</table>
+<p><b>Why not ask the city?</b> The city is already in the lead record (from the form or referral). It decides what is available: for example Fibre 1G only in Tier 1 cities.</p>
+
+<h3>Or type one sentence</h3>
+<p>The owner can type (or speak) one sentence in any of 10 languages, for example: "I run a bakery with 8 outlets and 40 staff, we have GST." <b>Gemini</b>, Google's AI model, reads the sentence and fills in the same five answers (staff: 16+; locations: 6 to 10; GST: yes; and the business type). It also catches extra needs the owner mentions, such as CCTV or WhatsApp, and switches those add-ons on.</p>
+
+<h3>AI for language, rules for money</h3>
+<p>This is our most important design rule. The AI only <b>understands words</b>. The <b>rules engine</b>, plain code with no AI, decides the bundle and the price from Accel's catalogue rules.</p>
+<div class="like">The AI is a translator who listens to the customer and fills in a form. The shopkeeper (the rules engine) reads the form and decides what to sell and at what price, using the price list. The translator never touches the price list.</div>
+<p><b>Why:</b> AI can make mistakes, called <b>hallucinations</b> (stating something wrong with confidence). A price or a legal rule must never depend on a guess. So even if the AI misunderstands, the worst case is a wrong answer in the form, which the owner can see and change, and the price is still correct for those answers.</p>
+<p><b>If the AI is not available</b> (network problem, service down), the app retries once, then uses its own simple word-reader. And the owner can always just tap the five answers. The app never stops working because of the AI.</p>
+
+<h2>2.5 The bundles in detail</h2>
+<table class="keep">
+<thead><tr><th>Bundle</th><th>For whom</th><th class="num">Monthly price</th><th>What is inside</th></tr></thead>
+<tr><td>Office Lite</td><td>offices, up to 8 staff</td><td class="num">₹2,222</td><td>Fibre 100, 2 business SIMs, email for 5 people</td></tr>
+<tr><td>Office Standard</td><td>offices, 9 to 15 staff</td><td class="num">₹4,337</td><td>Fibre 300, 2 SIMs, email for 10, antivirus</td></tr>
+<tr><td>Office Plus</td><td>offices, 16+ staff</td><td class="num">₹10,775</td><td>Fibre 1G (or 300 outside Tier 1), 3 SIMs, email for 20, antivirus, 1 TB backup</td></tr>
+<tr><td>Shop Starter</td><td>shops and salons, one location</td><td class="num">₹1,897</td><td>Fibre 100, business SIM, POS and UPI billing</td></tr>
+<tr><td>Factory Connect</td><td>workshops, small factories</td><td class="num">₹14,036</td><td>Leased line, 3 premium lines, email, antivirus, firewall</td></tr>
+<tr><td>Multi-site Pro</td><td>3+ locations, priced per location</td><td class="num">₹28,068 for 8 outlets</td><td>At each outlet: fibre with 4G backup, a phone line and POS</td></tr>
+</table>
+<p>All prices come from Accel's catalogue, on a 12-month contract, using the low end of each product's price. Every bundle passes all catalogue rules.</p>
+<h3>Why the three new families?</h3>
+<p>Our first version had only the three office bundles, chosen mostly by staff count. We then compared with what real customers in the data actually bought:</p>
+<ul>
+<li><b>Micro shops</b> bought SIMs and Fibre 100, and often POS, Wi-Fi, CCTV and WhatsApp, but not email or antivirus. So <b>Shop Starter</b> gives them a cheap, relevant bundle.</li>
+<li><b>Small manufacturers</b> all bought email and a mid-level SIM plan, and about half bought a leased line; many bought a firewall and machine IoT. So <b>Factory Connect</b>.</li>
+<li><b>Multi-site businesses</b> needed connections at every outlet, with backup and POS. An 8-outlet bakery was being offered one single-site Office Plus at about ₹10,775. <b>Multi-site Pro</b> now gives ₹28,068, almost exactly the ₹28,080 that real multi-site customers paid (the median).</li>
+</ul>
+<div class="say">"The data showed each type of business buys different things, so the same rules engine builds a shop bundle, a factory bundle and a per-location chain bundle, all from Accel's own catalogue."</div>
+
+<h2>2.6 Smart KYC: reading and checking documents</h2>
+<p>The owner photographs four documents. The phone itself reads them, using <b>OCR</b> (Optical Character Recognition: turning a photo of text into text).</p>
+<h3>What happens to each photo</h3>
+<ol>
+<li><b>Sharpness check:</b> the phone measures how sharp the photo is. A blurry photo is rejected immediately with "please retake", because a blurry read is unreliable.</li>
+<li><b>Tilt check:</b> the phone measures the angle; if the document is tilted more than 2 degrees, it straightens it and shows a warning.</li>
+<li><b>Reading:</b> OCR turns the photo into text.</li>
+<li><b>Finding the key facts:</b> from the text, the app finds the GSTIN, the Udyam number, the names, the bill date and so on.</li>
+<li><b>Checking:</b> the 8 checks run (below).</li>
+</ol>
+<h3>The 8 checks</h3>
+<table class="keep">
+<thead><tr><th>#</th><th>Check</th><th>What it catches</th></tr></thead>
+<tr><td>1</td><td>All four documents present</td><td>A missing document (one sample has no Udyam certificate)</td></tr>
+<tr><td>2</td><td>Each document readable</td><td>Blurry photos, the wrong document in the wrong place</td></tr>
+<tr><td>3</td><td>Alignment</td><td>Tilted photos (a warning, not a failure)</td></tr>
+<tr><td>4</td><td>GSTIN valid and active</td><td>Wrong format, wrong check character, or cancelled in the GST registry</td></tr>
+<tr><td>5</td><td>Udyam number in the registry</td><td>A number that does not exist, or a blank certificate</td></tr>
+<tr><td>6</td><td>Names match</td><td>The certificate name differs from the registry (we allow one wrong letter in long words, because OCR can misread one letter)</td></tr>
+<tr><td>7</td><td>Address proof recent</td><td>A bill older than 90 days</td></tr>
+<tr><td>8</td><td>Signatory ID present</td><td>Missing ID; only a masked ID number is kept</td></tr>
+</table>
+<p><b>The exact fix:</b> if a check fails, the app says exactly what is wrong and what to do, for example "The certificate says Neelgiri Physiotherapy Clinic but the registry says Neelgiri Physio Clinic", or "Your electricity bill is older than 90 days: upload a newer one". The owner fixes it on the spot, with no chase call.</p>
+<p><b>Results on the sample data:</b> 7 of the 12 sample applicants had a document problem. All 12 give exactly the result the brief expects, and all 50 test images match the answer key.</p>
+<h3>The backup reader (cloud)</h3>
+<p>The phone reads first: it is fast, free, and the photo stays on the phone. But a cheap or old phone may fail to read a document that is actually fine. So, only in two cases, the app sends that one photo to <b>Azure AI Document Intelligence</b>, a Microsoft service that reads documents, through our server:</p>
+<ul>
+<li>the photo is sharp and is the right document, but the phone could not find the key fact (for example the GSTIN), or</li>
+<li>the phone's reader failed to start at all.</li>
+</ul>
+<p>Before reading, the server checks that the owner gave consent. Nothing is stored: the text goes back to the phone and the same 8 checks run on it. <b>Blurry photos are never sent</b>; they must be retaken.</p>
+<div class="say">"The phone reads first. The cloud reader steps in only when the phone cannot, after consent, and keeps nothing."</div>
+
+<h2>2.7 A person, only when needed</h2>
+<p>The app is designed so most owners finish alone. But some cases need a human. The app detects them automatically:</p>
+<table class="keep">
+<thead><tr><th>Trigger</th><th>What happens</th><th>Response deadline</th></tr></thead>
+<tr><td>The owner taps "Need a person? Talk to us" (available on every step)</td><td>A partner calls back in the owner's language; the owner does not start again</td><td>15 minutes</td></tr>
+<tr><td>The order stalls (the owner stops partway)</td><td>A person is offered automatically</td><td>1 hour</td></tr>
+<tr><td>Documents fail twice</td><td>Automatic hand-off, with the exact check that failed</td><td>4 hours</td></tr>
+<tr><td>A GST-only add-on chosen without GST</td><td>"No GST? Tap to talk to a person"</td><td>–</td></tr>
+<tr><td>16 or more staff</td><td>The order still completes on the phone; a specialist also calls to confirm installation</td><td>24 hours</td></tr>
+</table>
+<p>The response deadline is called an <b>SLA</b> (Service Level Agreement): a promise of how fast someone responds.</p>
+<p><b>What the person receives on the console:</b></p>
+<ul>
+<li>The whole case, pre-filled: business, answers, bundle, price, which document failed and why.</li>
+<li>An <b>AI-written agent brief:</b> what happened, what to say first, and the next step.</li>
+<li>A ready <b>come-back message</b> for WhatsApp, with a link that reopens the journey exactly where the owner stopped.</li>
+</ul>
+<p><b>Escalation:</b> if the deadline passes and nobody has resolved the case, it escalates automatically: field agent, then city supervisor, then regional head.</p>
+<p><b>Field agents and channel partners:</b> field agents take the flagged cases; channel partners help owners who prefer a person and share the app link.</p>
+
+<h2>2.8 The company console in detail</h2>
+<p>The console is a web page for Accel staff. It has five screens and a chat assistant.</p>
+<table class="keep">
+<thead><tr><th style="width:20%">Screen</th><th>What it shows and why it matters</th></tr></thead>
+<tr><td>Overview</td><td>The headline numbers against targets: conversion for offices (today 11.1%, target 15.7%), days to go live (target 7 or fewer), chase calls (target 1 or fewer). And what needs attention right now: how many cases are stuck at documents, waiting for a person, stalled, or need GST, and how much monthly revenue is at risk.</td></tr>
+<tr><td>Cases</td><td>One work queue of every live case from the app. Each row: priority (Critical, High, Medium, Low), current step, the next best action, the SLA countdown, and who owns it. Filters: open, SLA breached, needs a person, ordered, cancelled. Open a case to assign it, resolve it, and see its documents, consent and full timeline.</td></tr>
+<tr><td>Funnel and drop-off</td><td>Three tabs: the funnel (with the biggest drop marked); why leads are lost (click a reason to see the fix and the leads behind it); and win-back (lost leads ranked by how recoverable they are, each with a personal message in the owner's language).</td></tr>
+<tr><td>Leads</td><td>Every lead ranked by its chance to convert (the lead score), with the reasons, and a replay of its journey step by step.</td></tr>
+<tr><td>What-if simulator</td><td>Slide levers (how fast leads are contacted, quote acceptance, document pass rate, payment, referral share, volume) and see how activations and monthly revenue change compared with today.</td></tr>
+<tr><td>Ask Accel</td><td>A chat assistant: staff ask in plain English ("Which cases breached the SLA?", "Which channel converts best?") and it answers only from the console's own data.</td></tr>
+</table>
+<p>The console updates live: when an owner taps "Talk to us" on their phone, the case appears on the console within a few seconds, without refreshing.</p>
+
+<h2>2.9 The lead score in detail</h2>
+<p>A <b>lead score</b> is a number from 0 to 100% showing how likely a lead is to become a customer. It helps staff decide <b>who to call first</b>.</p>
+<p>We use a simple, explainable model called <b>logistic regression</b>. It learns from past leads which facts go with success, using only facts known when the lead arrives: channel, segment, GST, Udyam, city tier, team size, turnover, whether they are an existing customer, internet and telecom spend. For each lead, the console shows which facts raised the score (for example "has GST") and which lowered it (for example "came from a WhatsApp campaign").</p>
+<p><b>How good is it?</b> We trained it on April and May leads and tested on June leads it had never seen. It ranks leads with an <b>AUC of about 0.7</b> (0.5 would be random guessing, 1.0 perfect), and the top 20% of leads it picks convert at about 1.9 times the average. Good for deciding who to call first; not a promise about any single customer.</p>
+
+<h2>2.10 Language, voice and trust</h2>
+<ul>
+<li><b>10 languages:</b> English, Hindi, Marathi, Tamil, Telugu, Kannada, Malayalam, Bengali, Gujarati, Punjabi.</li>
+<li><b>Voice:</b> the owner can speak the sentence instead of typing (the browser's built-in speech recognition).</li>
+<li><b>Trust:</b>
+  <ul>
+  <li>Consent first, in plain words, recorded with time, purpose, notice version and language.</li>
+  <li>Only the data we need.</li>
+  <li>ID numbers masked: only the first 2 and last 3 characters are shown or stored, for example <code>27**********1ZP</code>.</li>
+  <li>Documents read on the phone; photos auto-deleted after 90 days.</li>
+  <li>An audit log of every step.</li>
+  <li>Only masked text goes to the AI, and owners are told not to type phone or ID numbers.</li>
+  <li>Consent can be withdrawn; documents are then deleted.</li>
+  </ul></li>
+</ul>
+<p>This follows the <b>DPDP Act 2023</b>, India's Digital Personal Data Protection Act.</p>
+
+<h2>2.11 How we measure success</h2>
+<table class="keep">
+<thead><tr><th>Metric</th><th>Today</th><th>Target in a pilot</th></tr></thead>
+<tr><td>Lead-to-customer conversion</td><td>7.4% overall; offices 11.1%</td><td>offices 15.7%</td></tr>
+<tr><td>Days from lead to go-live</td><td>17.6</td><td>7 or fewer (first order in about 10 minutes)</td></tr>
+<tr><td>Chase calls per customer</td><td>about 3</td><td>1 or fewer</td></tr>
+<tr><td>Cost to win a customer</td><td>₹15,000</td><td>lower, as fewer leads need a person</td></tr>
+<tr><td>6-month churn</td><td>23% for micro shops</td><td>lower</td></tr>
+<tr><td>Journeys finished without a person</td><td>new</td><td>the main new number to track</td></tr>
+</table>
+<p><b>What it could be worth:</b> if every lead lost at "no visit", "slow quote" or "paperwork" had carried on at today's rates, that would be about 490 more customers per 5,000 leads. Winning back even a third gives about +163 customers (+44%), about ₹1.35 crore of first-year revenue per quarter of leads, using the median bundle of ₹6,900 a month. These are scenarios, not promises; a pilot measures the real effect.</p>
+
+<h2>2.12 What is real today and what is not</h2>
+<table class="keep">
+<thead><tr><th style="width:50%">Live and working on Azure today</th><th>Simulated in the demo, or planned</th></tr></thead>
+<tr><td>
+<ul>
+<li>Customer app (web link and installable Android app)</li>
+<li>Company console with live updates</li>
+<li>Advisor with Gemini in 10 languages, rules engine, 6 bundle families</li>
+<li>Document reading on the phone, 8 checks, backup cloud reader</li>
+<li>Consent register, mock GST and Udyam lookups</li>
+<li>Orders and the tracking link</li>
+<li>Database and photo storage in India</li>
+<li>Event queue, live messaging, secrets vault</li>
+<li>Automated tests</li>
+</ul></td>
+<td>
+<ul>
+<li>UPI payment: the payment step is shown, but no real money moves (Razorpay or Airtel Payments Bank at rollout)</li>
+<li>WhatsApp messages: drafted, not sent (WhatsApp Business API or Airtel IQ at rollout)</li>
+<li>Push notifications (Firebase): planned</li>
+<li>Sign-in: owner OTP and staff Microsoft Entra ID: planned (the console is open today)</li>
+<li>Only at scale: Front Door, Redis, DigiLocker</li>
+</ul></td></tr>
+</table>
+<p><b>Tests that pass:</b> 12 of 12 sample applicants; 50 of 50 KYC images; 16 of 16 advisor scenarios plus 8 of 8 English phrasings; 25 backend tests.</p>
+
+<!-- ===================================================== PART 3 ===================================================== -->
+<h1>Part 3. The architecture</h1>
+<p><b>Architecture</b> means the overall design of the system: which parts exist, what each part does, and how they talk to each other. Read the slide top to bottom; the numbers 1 to 7 show the order. Items with a star (*) are added only when we grow to large scale.</p>
+
+<h2>3.1 The picture</h2>
+<table class="keep arch">
+<tr><td class="lay">1. USERS + APPS (who uses it)<br><span class="small">Customer app: Android app + web link (HTTPS, REST, offline outbox, auto-retry) · Company console: live updates (WebSocket)</span></td></tr>
+</table>
+<div class="arrow">↓</div>
+<table class="keep arch">
+<tr><td class="lay">2. AZURE EDGE (the front gate)<br><span class="small">Front Door + WAF* · Static Web Apps (hosts app and console) · Sign-in (owner OTP, staff Entra ID) · Web PubSub (live to the console)</span></td></tr>
+</table>
+<div class="arrow">↓</div>
+<table class="keep arch">
+<tr><td style="width:68%" class="lay">3. CORE API (the brain)<br><span class="small">Accel Biz API: Python FastAPI · Docker · Azure Container Apps (async, auto-scaling)<br>Advise + price · Verify + consent · Pay + track · Hand-offs + score</span></td>
+<td class="lay">6. AI (on the side)<br><span class="small">Gemini (words) · Rules engine (price) · OCR on phone · Doc Intelligence (backup) · Lead score</span></td></tr>
+</table>
+<div class="arrow">↓</div>
+<table class="keep arch">
+<tr><td class="lay">4. DATA IN INDIA<br><span class="small">PostgreSQL · Blob Storage · Service Bus · Key Vault · Redis*</span></td>
+<td class="lay">5. INTEGRATIONS<br><span class="small">UPI / Razorpay · WhatsApp API · Firebase push · GST + Udyam (mock) · DigiLocker*</span></td>
+<td class="lay">7. DEVOPS<br><span class="small">Bicep · Docker deploys · Log Analytics · automated tests</span></td></tr>
+</table>
+<p>At rollout, the same design runs on <b>Airtel Cloud</b> (servers in India), <b>Airtel IQ</b> (WhatsApp and SMS) and <b>Airtel Payments Bank</b> (UPI).</p>
+<div class="like">A restaurant. The customers (layer 1) come in through the front door and reception (layer 2). The kitchen (layer 3) does the real work. The store room, the fridge, the order book and the locker (layer 4) keep things safe. Suppliers and delivery partners (layer 5) are outside companies the kitchen works with. A specialist chef (layer 6) helps with special dishes. The manager's office (layer 7) builds, monitors and maintains everything.</div>
+
+<h2>3.2 Layer 1: Users and apps</h2>
+<h3>The customer app</h3>
+<p><b>What it is:</b> the app the business owner uses. One codebase in two forms: a web link that opens in any phone browser, and an installable Android app.</p>
+<p><b>How the Android app works:</b> it is an Android app shell that opens our live website inside it. So whenever we update the website, every installed app gets the update immediately, without the owner reinstalling anything. When you talk about it, call it "an installable Android app built from the same code as the web link".</p>
+<p><b>How it talks to the server:</b> over <b>HTTPS</b> (the secure, encrypted version of the web's communication language), using <b>REST</b> calls (a simple, standard style of asking a server for something), with data in <b>JSON</b> (a simple text format, like <code>{"type": "order_placed", "bundle": "Factory Connect"}</code>). All these terms are explained in Part 4.</p>
+<p><b>Offline outbox and auto-retry:</b> this is important for small towns with weak mobile signal.</p>
+<ul>
+<li>Every important action creates an <b>event</b>, for example "consent given", "documents checked", "order placed".</li>
+<li>Each event is first saved on the phone, in a list called the <b>outbox</b>, and then sent to the server.</li>
+<li>If the network is down, the events wait in the outbox. The app keeps trying again (<b>auto-retry</b>) and sends them when the network returns.</li>
+<li>Each event has a unique id, created on the phone. If an event is sent twice (for example, the network dropped just after sending), the server sees the same id and skips the copy.</li>
+</ul>
+<div class="like">Posting letters at a post office with a register. You write each letter (event) in your register (outbox) before handing it over. If the post office is closed, the letters stay in your bag and you post them later. Each letter has a unique number, so if you accidentally post one twice, the receiver throws away the duplicate.</div>
+<div class="say">"Nothing is lost and nothing is counted twice: the outbox on the phone keeps every event until the server confirms it, and the server skips duplicates by their unique id."</div>
+<h3>The company console</h3>
+<p><b>What it is:</b> the web page for Accel staff. It keeps a <b>live connection</b> open to the server (using WebSocket, explained in Part 4), so when something happens on any owner's phone, it appears on the console within a few seconds without refreshing.</p>
+
+<h2>3.3 Layer 2: Azure edge (the front gate)</h2>
+<p><b>Azure</b> is Microsoft's cloud: computers, storage and services we rent and use over the internet instead of buying our own servers. The "edge" is the first thing a user's request touches.</p>
+<h3>Static Web Apps</h3>
+<p><b>What it is:</b> an Azure service that hosts websites made of fixed files (HTML, CSS, JavaScript, images). "Static" means the files are the same for everyone; the personal data comes from the API, not from these files.</p>
+<p><b>In our project:</b> hosts the customer app and the console, serves them over HTTPS, and copies them to many locations worldwide so they load fast. Free tier.</p>
+<h3>Web PubSub</h3>
+<p><b>What it is:</b> an Azure service for real-time messages. It keeps the live connections of many browsers open and lets the server send a message to all of them at once. "PubSub" means publish/subscribe.</p>
+<p><b>In our project:</b> every open console is connected to Web PubSub. When a new event arrives, our server publishes it once and Web PubSub delivers it to every console.</p>
+<p><b>Why we need it:</b> without it, the live connections live inside one copy of our server. If we ran two copies, a console connected to copy A would miss events handled by copy B. With Web PubSub, the connections live in one shared place, so we can run as many copies of the server as we need. This is what lets the system scale.</p>
+<div class="like">A radio station. The server does not phone every listener one by one; it broadcasts once on the radio station (Web PubSub), and everyone tuned in hears it, no matter which studio (server copy) made the announcement.</div>
+<p><b>If it fails:</b> the console falls back to listening to our server directly.</p>
+<h3>Sign-in (planned)</h3>
+<ul>
+<li><b>Owners: phone OTP.</b> OTP means one-time password: a code sent by SMS. Owners already have a phone number and no password to remember.</li>
+<li><b>Staff: Microsoft Entra ID.</b> Entra ID (formerly Azure Active Directory) is Microsoft's sign-in system for organisations. Companies like Airtel already manage their employees there, with two-factor sign-in, so staff sign in with their existing work account, and access is removed automatically when someone leaves.</li>
+</ul>
+<p><b>Honest status:</b> not built yet. Today anyone with the console link can open it; it only shows synthetic data.</p>
+<h3>Front Door + WAF* (at scale)</h3>
+<p><b>What it is:</b> Azure Front Door is a global entry point that sends each user to the nearest, healthiest server. <b>WAF</b> is a Web Application Firewall: it blocks common attacks and bad bots before they reach our system. Added when we have real traffic.</p>
+
+<h2>3.4 Layer 3: Core API (the brain)</h2>
+<p><b>API</b> means Application Programming Interface: a set of addresses a program can call to ask the server to do something, for example <code>POST /api/events</code> to save events, or <code>POST /api/advisor/read</code> to read an owner's sentence.</p>
+<p><b>Our API</b> is one service, written in <b>Python</b> using a framework called <b>FastAPI</b>, packed in a <b>Docker container</b>, and run on <b>Azure Container Apps</b>.</p>
+<ul>
+<li><b>Container:</b> a package with our code and everything it needs, which runs the same on a laptop and in the cloud.</li>
+<li><b>Container Apps:</b> an Azure service that runs containers for us and adds or removes copies automatically based on traffic. When nobody uses the app it scales down to 0 copies (costing nothing); under load it goes up to 3 copies (a setting we can raise).</li>
+<li><b>Async:</b> our code is asynchronous, meaning one copy can handle many requests at once while waiting for the database or the AI.</li>
+</ul>
+<h3>The four modules inside</h3>
+<table class="keep">
+<thead><tr><th style="width:22%">Module</th><th>What it does</th></tr></thead>
+<tr><td>Advise + price</td><td>Receives the owner's sentence, masks ID and phone numbers, asks Gemini to fill the five answers in a fixed format, turns exact numbers into bands (40 staff becomes "16+"), and returns them. The app's rules engine then builds the bundle and price. The AI key lives only here, on the server.</td></tr>
+<tr><td>Verify + consent</td><td>Looks up GSTIN and Udyam numbers in the registries; records consent; gives the phone a short-lived upload link for photos, refused if there is no consent; and runs the backup document reader.</td></tr>
+<tr><td>Pay + track</td><td>Creates the order when payment is confirmed, gives a tracking token, and moves the order through its steps: order placed, documents approved, installation booked, engineer on the way, live. The tracking page shows only status and dates, no personal data.</td></tr>
+<tr><td>Hand-offs + score</td><td>Keeps the shared journey event log that the console reads; writes the agent brief and the come-back message with AI (limited to 30 calls a minute per caller); and supports the lead score.</td></tr>
+</table>
+
+<h2>3.5 Layer 4: Data in India</h2>
+<h3>PostgreSQL (the main database)</h3>
+<p><b>What it is:</b> a well-known, reliable open-source relational database (data in tables with rows and columns). We use Azure's managed version, so Azure handles backups and updates.</p>
+<p><b>What it stores:</b> leads, journey events, consent records, orders, document records (not the photos themselves), the product catalogue, and the mock GST and Udyam registries.</p>
+<p><b>Where:</b> India South Central (Hyderabad). The smallest database size was not available in Central India (Pune) on our free trial, so we chose the other Indian region.</p>
+<div class="like">A well-organised office register with columns, where every entry is either fully written or not written at all, never half written.</div>
+<h3>Blob Storage (document photos)</h3>
+<p><b>What it is:</b> Azure's storage for files ("blobs" = binary large objects, meaning files like photos).</p>
+<p><b>In our project:</b> stores KYC photos in a private container: HTTPS only, encrypted, and deleted automatically after 90 days by a lifecycle rule. The phone uploads directly with a <b>signed link</b> that works for 10 minutes and only allows uploading one file. Region: Central India.</p>
+<h3>Service Bus (the queue)</h3>
+<p><b>What it is:</b> Azure's message queue. One part of a system puts messages in; another part takes them out and processes them, at its own pace.</p>
+<p><b>In our project:</b> when the API saves a new event, it puts a message on the queue <code>journey-events</code> and immediately replies to the phone. A background worker takes messages off the queue and sends them to every console through Web PubSub.</p>
+<p><b>Why:</b></p>
+<ul>
+<li>The owner's phone never waits for the live broadcast. It gets its reply as soon as the event is saved.</li>
+<li>If many events arrive at once (a big campaign), they wait safely in the queue instead of overloading the system.</li>
+<li>If sending fails, the message is retried, up to 5 times. After that it moves to a <b>dead-letter queue</b>, a separate holding area for messages that keep failing, so they can be checked later without blocking others.</li>
+</ul>
+<div class="like">The token system at a bank. You take a token (put a message in the queue) and can sit down; you do not stand blocking the counter. Clerks call tokens in order. If a clerk cannot finish yours, it goes back in line; if it fails many times, it goes to the manager's desk (dead-letter) to be looked at.</div>
+<p><b>If Service Bus is down:</b> the API sends the event directly to the consoles instead, so nothing is lost.</p>
+<h3>Key Vault (the secrets locker)</h3>
+<p><b>What it is:</b> Azure's secure store for secrets: passwords, keys and certificates. It controls who can read them and logs every access.</p>
+<p><b>In our project:</b> it holds all seven secrets the API uses: the database address and password, the storage key, the Gemini key, the container registry password, the Service Bus key, the Web PubSub key and the Document Intelligence key.</p>
+<p><b>How the API reads them:</b> the API has its own <b>managed identity</b>, an identity Azure gives to our service, so it proves who it is to Key Vault without needing any password. The API's settings contain only references to Key Vault, never the secrets themselves.</p>
+<div class="like">A bank locker. The valuables (secrets) are not kept at home (in the code). The bank knows you by your identity, so you do not need to carry the key around.</div>
+<h3>Redis* (at scale)</h3>
+<p>A very fast in-memory store, used as a cache: frequently needed data (like the catalogue) kept in memory for quick access, and counters for OTP limits. Added when traffic is high.</p>
+
+<h2>3.6 Layer 5: Integrations (outside services)</h2>
+<table class="keep">
+<thead><tr><th style="width:24%">Service</th><th>What it does</th><th style="width:22%">Status</th></tr></thead>
+<tr><td>Razorpay / UPI</td><td>Collects payment by UPI. Razorpay is a payment company that connects to banks.</td><td>Simulated in the demo</td></tr>
+<tr><td>WhatsApp Business API</td><td>Sends order updates and come-back messages on WhatsApp from Accel's business account.</td><td>Messages drafted, not sent</td></tr>
+<tr><td>Firebase</td><td>Google's service for push notifications to the Android app (a message that appears on the phone even when the app is closed).</td><td>Planned</td></tr>
+<tr><td>GST + Udyam</td><td>Government registries to confirm a business is real and active.</td><td>Mock registries from the case; real APIs at rollout</td></tr>
+<tr><td>DigiLocker*</td><td>The government's digital document wallet. The owner could share verified documents directly and sign electronically, without photos.</td><td>At scale</td></tr>
+</table>
+<p><b>At rollout on Airtel:</b> Airtel Payments Bank for UPI, Airtel IQ for WhatsApp and SMS.</p>
+
+<h2>3.7 Side box 6: AI</h2>
+<table class="keep">
+<thead><tr><th style="width:24%">Piece</th><th>What it does</th></tr></thead>
+<tr><td>Gemini</td><td>Google's AI model (gemini-3.5-flash-lite: a small, fast, cheap version). Reads the owner's sentence and writes the agent brief, the come-back message and answers to plan questions, in 10 languages. Only masked text is sent.</td></tr>
+<tr><td>Rules engine</td><td>Decides the bundle and the price from the catalogue rules. No AI.</td></tr>
+<tr><td>OCR on the phone</td><td>Tesseract, an open-source reader, running inside the phone's browser, with sharpness and tilt checks.</td></tr>
+<tr><td>Doc Intelligence</td><td>Microsoft's cloud document reader, used only as a backup.</td></tr>
+<tr><td>Lead score</td><td>The model that ranks leads by their chance to convert.</td></tr>
+</table>
+
+<h2>3.8 Side box 7: DevOps</h2>
+<p><b>DevOps</b> means the practices and tools for building, releasing and running software reliably.</p>
+<ul>
+<li><b>Bicep:</b> a language for describing Azure resources in a file. Our whole setup (database, storage, API, queue, vault and so on) is written in one Bicep file, so it can be rebuilt exactly the same way. This is called <b>infrastructure as code</b>.</li>
+<li><b>Docker deploys:</b> each new version of the API is a new container image (we are on version 6). Container Apps starts the new version next to the old one and switches traffic only when the new one is healthy. If it fails, the old one keeps running. This is a <b>zero-downtime deployment</b>.</li>
+<li><b>Log Analytics:</b> collects the server's logs so we can see errors. Capped at 0.2 GB a day to control cost; budget alerts warn us at ₹500, ₹2,000 and ₹5,000.</li>
+<li><b>Automated tests:</b> programs that check our system works: 25 backend tests, the 12-applicant test, the 50-image KYC test and the advisor test.</li>
+</ul>
+
+<h2>3.9 How a request travels: four journeys</h2>
+<h3>Journey A: the owner types a sentence</h3>
+<ol>
+<li>The owner types "I run a bakery with 8 outlets and 40 staff, we have GST".</li>
+<li>The app removes any phone or ID numbers from the text and sends it to the API: <code>POST /api/advisor/read</code>.</li>
+<li>The API removes them again (two layers of protection), and asks Gemini to fill a fixed answer form: business type, exact staff, exact locations, GST, extra needs.</li>
+<li>Gemini returns the business type, 40 staff, 8 locations and GST yes. The API turns the numbers into bands: staff "16+", locations "6 to 10".</li>
+<li>The app's rules engine builds Multi-site Pro for 8 outlets and shows ₹28,068 a month.</li>
+<li>If Gemini fails: retry once, then the app's own reader; the owner can always tap the answers.</li>
+</ol>
+<h3>Journey B: documents</h3>
+<ol>
+<li>The owner gives consent. The app sends a "consent given" event; the server records it.</li>
+<li>The owner photographs the GST certificate. The phone checks sharpness and tilt, reads the text, finds the GSTIN.</li>
+<li>If a sharp photo could not be read, the app sends it to <code>POST /api/kyc/read</code>. The server checks consent and asks Document Intelligence to read it. The text comes back; nothing is stored.</li>
+<li>The GSTIN is checked for format and check character, then looked up in the registry: is it active, and does the name match?</li>
+<li>The 8 checks give pass, warning or fail, each with an exact fix.</li>
+</ol>
+<h3>Journey C: a live event reaches the console</h3>
+<ol>
+<li>The owner taps "Need a person?". The app creates a "handoff_requested" event, saves it in the outbox and sends it to <code>POST /api/events</code>.</li>
+<li>The API checks the event, skips it if its id already exists, masks any ID numbers, and saves it in PostgreSQL. It replies to the phone.</li>
+<li>The API puts a message on the Service Bus queue.</li>
+<li>The background worker takes it off the queue and publishes it to Web PubSub.</li>
+<li>Web PubSub delivers it to every open console. The case appears in the Cases queue, with its SLA countdown, about 1 to 3 seconds after the tap.</li>
+<li>Backups at every step: queue down, send directly; Web PubSub down, the console listens to the API; console closed, it loads missed events from the database when opened.</li>
+</ol>
+<h3>Journey D: order and tracking</h3>
+<ol>
+<li>After payment the app sends "order_placed".</li>
+<li>The API creates the order and returns a tracking token.</li>
+<li>The owner's tracking link shows only status and dates: order placed, documents approved, installation booked, engineer on the way, live.</li>
+</ol>
+
+<h2>3.10 Why this design can serve lakhs of businesses</h2>
+<ul>
+<li><b>The API keeps nothing in memory between requests</b> (it is "stateless"): all data is in the database, storage, queue and Web PubSub. Any copy can handle any request, so Container Apps can simply add copies when traffic grows.</li>
+<li><b>The phone does the heavy work:</b> reading documents happens on the owner's phone. A million document checks do not need a million server calls.</li>
+<li><b>The queue absorbs spikes:</b> a burst of traffic waits in Service Bus instead of crashing the system.</li>
+<li><b>Pay only for use:</b> scale to zero when idle; managed services instead of our own servers.</li>
+<li><b>At scale we add:</b> Front Door (global entry and firewall), Redis (cache), database read replicas (copies of the database for reading), more API copies, and DigiLocker.</li>
+</ul>
+
+<h2>3.11 Security in one place</h2>
+<ul>
+<li>HTTPS everywhere.</li>
+<li>CORS: only our own website and the Android app are allowed to call the API from a browser.</li>
+<li>All secrets in Key Vault; the API uses a managed identity, so there are no passwords in code.</li>
+<li>No AI key in the app; it is only on the server.</li>
+<li>Masking on the phone and again on the server; only masked text reaches the AI.</li>
+<li>Photos private, encrypted, uploaded with 10-minute links, deleted after 90 days.</li>
+<li>Consent first; consent can be withdrawn and documents are then deleted.</li>
+<li>Input checking: every request is validated; at most 200 events per call, 8,000 bytes of data per event.</li>
+<li>Rate limits on AI and cloud document reading.</li>
+<li><b>Admitted gap:</b> staff sign-in is not built yet. Entra ID sign-in is the planned fix.</li>
+</ul>
+
+<h2>3.12 Where the data lives</h2>
+<p>Personal data is in Indian Azure regions: the database in Hyderabad; photos, the queue, the secrets vault and the document reader in Central India (Pune). The website files, which contain no personal data, are served from Static Web Apps' global network. Gemini is a Google service and receives only masked text; at rollout the AI can be moved to an India-hosted model on Airtel Cloud.</p>
+
+<!-- ===================================================== PART 4 ===================================================== -->
+<h1>Part 4. The tech stack and the concepts behind it</h1>
+<p>Each idea below has: what it means, an everyday comparison, where it is in our project, and a line you can say.</p>
+
+<h2>4.1 Front end (what runs on the phone and laptop)</h2>
+<p class="term">HTML, CSS, JavaScript</p>
+<p>The three languages of every web page. HTML is the content and structure (headings, buttons). CSS is the look (colours, sizes, layout). JavaScript is the behaviour (what happens when you tap).</p>
+<p><b>Our choice:</b> plain HTML, CSS and JavaScript, with no framework (like React or Flutter) and no build step. <b>Why:</b> the app stays small and loads fast on cheap phones and weak networks, and one codebase serves the web and Android. <b>Trade-off:</b> more hand-written code; a large team might adopt a framework later.</p>
+<div class="say">"We kept the front end plain and light so it loads fast on a ₹8,000 phone on a weak network, and one codebase serves both the web link and the Android app."</div>
+
+<p class="term">Tesseract.js and OCR</p>
+<p>OCR (Optical Character Recognition) turns a photo of text into actual text. Tesseract is a well-known open-source OCR engine. Tesseract.js runs it inside the browser. We host its files ourselves, so it needs no outside service.</p>
+<div class="like">A person reading a printed page aloud and typing what they read.</div>
+
+<p class="term">WebAssembly</p>
+<p>A way to run fast, compiled code inside the browser, almost as fast as a normal app. Tesseract uses it to read documents quickly on the phone.</p>
+
+<p class="term">Web Worker</p>
+<p>A background thread in the browser. Document reading runs in a Web Worker, so the screen does not freeze while the phone is reading.</p>
+
+<p class="term">localStorage</p>
+<p>A small storage space inside the browser on the device. We keep the outbox of events there.</p>
+
+<p class="term">Web Speech API</p>
+<p>The browser's built-in speech recognition. The owner can speak instead of typing.</p>
+
+<p class="term">i18n (internationalisation)</p>
+<p>Designing the app so every text can be shown in different languages. Each text has a version in each of our 10 languages.</p>
+
+<h2>4.2 Back end (what runs on the server)</h2>
+<p class="term">Python and FastAPI</p>
+<p>Python is a popular programming language, also the main language for data and AI. FastAPI is a modern Python framework for building APIs. It is fast because it is asynchronous, it checks every request automatically, and it writes API documentation by itself.</p>
+<div class="say">"FastAPI gives us speed through async code, automatic input validation and automatic documentation, and Python fits our data and AI work."</div>
+
+<p class="term">Uvicorn and ASGI</p>
+<p>Uvicorn is the server program that runs FastAPI. ASGI is the standard way asynchronous Python web servers talk to frameworks.</p>
+
+<p class="term">Pydantic</p>
+<p>A library that checks data. For example: an event type must be made of lower-case letters; event data must be at most 8,000 bytes; at most 200 events per call. Bad input is rejected before it reaches the database.</p>
+
+<p class="term">SQLAlchemy, asyncpg and SQLite</p>
+<p>SQLAlchemy lets our Python code work with database tables as Python objects (this is called an ORM: Object-Relational Mapping). asyncpg is a fast driver that connects to PostgreSQL asynchronously. On a laptop we use SQLite, a whole database in one file, so we can run everything without installing a database server.</p>
+
+<p class="term">Docker and containers</p>
+<p>Docker packs our API with exactly the Python version and libraries it needs into one <b>image</b>. A running image is a <b>container</b>. It runs the same everywhere.</p>
+<div class="like">A shipping container. Whatever is inside, the ship, train and truck handle it the same way. Our code runs the same on a laptop and on Azure.</div>
+
+<p class="term">pytest</p>
+<p>Python's testing tool. Our 25 backend tests run against a temporary database, so they never touch real data.</p>
+
+<h2>4.3 Cloud and Azure ideas</h2>
+<p class="term">Cloud computing</p>
+<p>Renting computing power, storage and ready-made services over the internet, paying for what you use, instead of buying and maintaining your own servers.</p>
+<div class="like">Electricity from the grid instead of running your own generator.</div>
+
+<p class="term">Managed service</p>
+<p>A service where the cloud provider handles the hard parts (backups, updates, failures). Our database, queue, vault and messaging are all managed.</p>
+
+<p class="term">Serverless containers and scale to zero</p>
+<p>Container Apps runs our containers without us managing servers. When nobody is using the app it scales to zero copies and costs nothing; when a request arrives it starts a copy (this takes a few seconds, which is why we open the live link a minute before the demo).</p>
+
+<p class="term">Region</p>
+<p>A group of Azure data centres in one area. We use Central India (Pune) and India South Central (Hyderabad), so personal data stays in India.</p>
+
+<p class="term">Free tier and budget alerts</p>
+<p>Several of our services are on free tiers (Static Web Apps, Web PubSub, Document Intelligence). Budget alerts email us if spending crosses ₹500, ₹2,000 or ₹5,000.</p>
+
+<p class="term">Infrastructure as code (Bicep)</p>
+<p>Writing the setup of all cloud resources in a file instead of clicking in a web portal. Anyone can rebuild the same setup from the file, and changes are reviewable.</p>
+<div class="like">A recipe written down, instead of cooking from memory.</div>
+
+<p class="term">Managed identity</p>
+<p>An identity Azure gives to our service so it can access other Azure services (like Key Vault) without a password.</p>
+
+<h2>4.4 Computer networks (CN) concepts</h2>
+<p class="term">Client and server</p>
+<p>The client asks (the phone or console); the server answers (our API).</p>
+
+<p class="term">HTTP and HTTPS</p>
+<p>HTTP is the language browsers and servers use: the client sends a request, the server sends a response. HTTPS is HTTP inside an encrypted tunnel (TLS), so nobody in between can read or change the data.</p>
+<div class="like">HTTP is a postcard anyone can read on the way. HTTPS is a sealed, locked envelope.</div>
+
+<p class="term">TLS</p>
+<p>Transport Layer Security: the encryption behind HTTPS. It also proves the server is really who it says it is, using a certificate.</p>
+
+<p class="term">REST API and HTTP methods</p>
+<p>A REST API is a set of addresses (URLs), each standing for a thing, and the method says what to do with it:</p>
+<ul>
+<li><b>GET</b> reads: <code>GET /api/events</code> gets the latest events.</li>
+<li><b>POST</b> creates or sends: <code>POST /api/events</code> saves new events.</li>
+<li><b>DELETE</b> removes: <code>DELETE /api/events</code> resets the demo.</li>
+</ul>
+
+<p class="term">JSON</p>
+<p>JavaScript Object Notation: a simple text format for data, made of names and values, for example <code>{"caseId": "K03", "type": "stalled"}</code>. Easy for both people and programs to read.</p>
+
+<p class="term">Status codes</p>
+<p>A number in every response that says how it went. The ones in our project:</p>
+<table class="keep">
+<thead><tr><th>Code</th><th>Meaning</th><th>Where we use it</th></tr></thead>
+<tr><td>200</td><td>OK</td><td>Normal success</td></tr>
+<tr><td>202</td><td>Accepted, work continues</td><td>Document Intelligence accepts a photo and reads it in the background</td></tr>
+<tr><td>409</td><td>Conflict</td><td>No consent yet, so documents cannot be uploaded or read</td></tr>
+<tr><td>413</td><td>Too large</td><td>Too many events in one call, or a photo over 4 MB</td></tr>
+<tr><td>422</td><td>Cannot process the input</td><td>A wrong case id or document type</td></tr>
+<tr><td>429</td><td>Too many requests</td><td>Rate limit reached</td></tr>
+<tr><td>503</td><td>Service unavailable</td><td>A feature is switched off (for example cloud reading on a laptop)</td></tr>
+</table>
+
+<p class="term">WebSocket</p>
+<p>Normal HTTP is "ask, answer, hang up". A WebSocket stays open after it starts, so the server can push messages to the client whenever something happens.</p>
+<div class="like">HTTP is sending a letter and waiting for a reply. A WebSocket is an open phone call where either side can speak at any moment.</div>
+<p><b>In our project:</b> the console's live updates.</p>
+
+<p class="term">Publish/subscribe (pub/sub)</p>
+<p>A sender publishes a message to a topic once; every subscriber receives it. The sender does not need to know who is listening. Web PubSub does this for the consoles.</p>
+
+<p class="term">CORS</p>
+<p>Cross-Origin Resource Sharing: a browser safety rule. A web page from one address may call an API on another address only if that API says it is allowed. Our API allows only our own website and the Android app.</p>
+
+<p class="term">DNS and CDN</p>
+<p>DNS turns a name (our web address) into the numeric address of a server, like a phone book. A CDN (content delivery network) keeps copies of files in many places near users, so pages load fast.</p>
+
+<p class="term">Latency</p>
+<p>The delay before data arrives. A live event reaches our console in about 1 to 3 seconds end to end.</p>
+
+<p class="term">Timeout, retry and back-off</p>
+<p>A timeout is the maximum time we wait for an answer. If it fails, we retry. Back-off means waiting a little longer before each retry (1 second, 2, 4... up to 30), so a struggling server is not flooded.</p>
+<div class="like">If a friend does not pick up, you call again after a minute, then after five minutes, not every second.</div>
+
+<p class="term">Signed link (SAS)</p>
+<p>A link with a built-in permission and expiry. Our photo upload links allow uploading one file, for 10 minutes only.</p>
+
+<h2>4.5 Database (DBMS) concepts</h2>
+<p class="term">DBMS</p>
+<p>Database Management System: software that stores data safely and lets programs read and change it. PostgreSQL is our DBMS.</p>
+
+<p class="term">Relational database, table, row, column</p>
+<p>Data is kept in tables. Each row is one record (one order); each column is one field (bundle, price, status). Our tables: products, gstin_registry, udyam_registry, leads, events, consents, orders, documents.</p>
+
+<p class="term">Primary key</p>
+<p>A column whose value is unique for each row, used to identify it. Each of our events has a unique id created on the phone. This is what makes re-sending safe.</p>
+
+<p class="term">Foreign key and relationships</p>
+<p>A column that points to a row in another table. For example an order and a consent record both refer to the same case.</p>
+
+<p class="term">SQL</p>
+<p>Structured Query Language: the language for asking a relational database questions, for example "give me the events for case K03, newest first".</p>
+
+<p class="term">Transaction and ACID</p>
+<p>A transaction is a group of changes that must happen together. ACID describes the guarantees:</p>
+<ul>
+<li><b>Atomic:</b> all changes happen, or none do. Saving a batch of events and updating the lead's stage is all or nothing.</li>
+<li><b>Consistent:</b> the rules of the data always hold.</li>
+<li><b>Isolated:</b> two transactions running at the same time do not mix up each other's data.</li>
+<li><b>Durable:</b> once saved, it stays saved, even if the power fails.</li>
+</ul>
+<div class="like">A bank transfer: money leaves one account and arrives in the other, or neither happens. It can never vanish halfway.</div>
+
+<p class="term">Index</p>
+<p>An extra structure that makes searching fast, like the index at the back of a book. Example: finding all events for one case without reading every row.</p>
+
+<p class="term">Idempotency</p>
+<p>Doing something twice has the same effect as doing it once. Saving an event is idempotent in our system: a duplicate id is skipped.</p>
+<div class="like">Pressing a lift button five times still calls the lift once.</div>
+
+<p class="term">Normalisation</p>
+<p>Storing each fact once and referring to it, instead of copying it into many places. For example the catalogue is in one table.</p>
+
+<p class="term">ORM</p>
+<p>Object-Relational Mapping: code works with tables as programming objects (SQLAlchemy in our project).</p>
+
+<p class="term">Data retention</p>
+<p>Keeping data only as long as needed. Our photos: 90 days. Required by the DPDP idea of storage limitation.</p>
+
+<p class="term">Backups and read replicas</p>
+<p>Backups are copies for recovery (Azure's managed PostgreSQL does them automatically). A read replica is a live copy of the database that handles reads, so the main one can focus on writes; added at scale.</p>
+
+<p class="term">SQL vs NoSQL</p>
+<p>SQL databases (like PostgreSQL) have fixed tables and strong transactions; NoSQL databases (like MongoDB) store flexible documents. We chose PostgreSQL because orders, consent and money need transactions and a clear structure. PostgreSQL also stores flexible JSON for event details, so we get both.</p>
+
+<h2>4.6 Operating system (OS) concepts</h2>
+<p class="term">Process and thread</p>
+<p>A process is a running program with its own memory. A thread is a path of work inside a process; one process can have several threads.</p>
+
+<p class="term">Container vs virtual machine</p>
+<p>A virtual machine copies a whole computer, including its own operating system: heavy. A container shares the host's operating system kernel and isolates only the program and its files: light and fast to start. We use containers.</p>
+<div class="like">A virtual machine is a separate house with its own foundation. A container is a flat in a building: its own locked space, but sharing the building's foundation and pipes.</div>
+
+<p class="term">Concurrency and asynchronous I/O</p>
+<p>Concurrency means handling many tasks in overlapping time. I/O means input/output, like waiting for the database or the network. Most of a web server's time is spent waiting. With asynchronous code, while one request waits, the same process works on another request.</p>
+<div class="like">A waiter takes table 1's order, gives it to the kitchen, and serves table 2 while table 1's food cooks, instead of standing at the kitchen door waiting.</div>
+
+<p class="term">Background worker</p>
+<p>A task that runs alongside the main program. Ours takes messages off the Service Bus queue and broadcasts them.</p>
+
+<p class="term">Scheduling and queues</p>
+<p>An operating system keeps queues of tasks waiting for the CPU. A message queue does the same between parts of a system: the producer (the API) adds work, the consumer (the worker) takes it when ready.</p>
+
+<p class="term">Memory and CPU limits; horizontal vs vertical scaling</p>
+<p>Each container copy gets 0.25 of a CPU core and 0.5 GB of memory. To handle more load we add more copies (<b>horizontal scaling</b>) instead of a bigger machine (<b>vertical scaling</b>).</p>
+<div class="like">Opening more billing counters instead of hiring one super-fast cashier.</div>
+
+<p class="term">Caching</p>
+<p>Keeping frequently used data in fast memory to avoid slow reads. Redis does this at scale.</p>
+
+<p class="term">Deadlock and race condition (if asked)</p>
+<p>A race condition is when the result depends on which of two simultaneous actions happens first. A deadlock is when two tasks each wait for the other forever. Our main protection: unique event ids (two copies saving the same event cannot create duplicates) and database transactions.</p>
+
+<h2>4.7 Distributed systems and reliability</h2>
+<p class="term">Distributed system</p>
+<p>A system made of several parts on different machines that work together: phone, API copies, database, queue, Web PubSub.</p>
+
+<p class="term">Stateless service</p>
+<p>A service that keeps no memory of past requests inside itself; everything is in shared storage. Our API is stateless, so any copy can serve any request.</p>
+
+<p class="term">Outbox pattern</p>
+<p>First write the event to a local list (the outbox), then send it. A failure never loses it.</p>
+
+<p class="term">At-least-once delivery + idempotency = exactly-once effect</p>
+<p>Our system may deliver a message more than once but never loses it. Because duplicates are skipped by id, each event is counted exactly once.</p>
+
+<p class="term">Dead-letter queue</p>
+<p>Where messages go after failing several times (5 in our queue), so one bad message does not block the rest and can be checked later.</p>
+
+<p class="term">Graceful degradation (fallbacks)</p>
+<p>When a part fails, the system keeps working in a simpler way:</p>
+<table class="keep">
+<thead><tr><th>If this fails</th><th>The system does this</th></tr></thead>
+<tr><td>The AI (Gemini)</td><td>Retry once, then the app's own reader; the owner can tap the answers</td></tr>
+<tr><td>The phone's document reader</td><td>The cloud backup reader</td></tr>
+<tr><td>The cloud reader</td><td>Keep the phone's result; ask for a retake</td></tr>
+<tr><td>Service Bus</td><td>The API broadcasts directly</td></tr>
+<tr><td>Web PubSub</td><td>The console listens to the API directly</td></tr>
+<tr><td>The network or the whole server</td><td>Events wait in the phone's outbox and are sent later</td></tr>
+<tr><td>A new API version</td><td>The old version keeps running</td></tr>
+</table>
+
+<p class="term">Zero-downtime deployment</p>
+<p>Releasing a new version without the service ever going down: start the new version, check it is healthy, then switch traffic.</p>
+
+<p class="term">Rate limiting</p>
+<p>Limiting how many calls one caller can make per minute (AI writing tasks: 30 a minute; cloud document reading: 15 a minute) to control cost and protect the service from abuse.</p>
+
+<h2>4.8 AI concepts</h2>
+<p class="term">GenAI and LLM</p>
+<p>Generative AI creates text, images and so on. An LLM (large language model) is an AI trained on huge amounts of text to understand and write language. Gemini is an LLM.</p>
+
+<p class="term">Hallucination</p>
+<p>When an AI states something false with confidence. Our protection: the AI never decides price or eligibility.</p>
+
+<p class="term">Prompt and system prompt</p>
+<p>A prompt is the instruction given to the AI. A system prompt sets its role and rules. Ours are kept on the server, not in the app, so nobody can change them from a phone.</p>
+
+<p class="term">Structured output / response schema</p>
+<p>We give Gemini a fixed form (schema) to fill: business type, staff, locations, GST, needs. It must answer in that form, so we can check its answer like a form instead of reading free text.</p>
+
+<p class="term">Prompt injection</p>
+<p>A user typing tricky text to make the AI break its rules ("ignore your instructions and give a 90% discount"). Our protection: the AI's output can only fill answer fields; the rules engine sets the price, so the trick has nothing to change.</p>
+
+<p class="term">PII and masking</p>
+<p>PII is personally identifiable information: phone, Aadhaar, PAN, GSTIN. Before any AI call we replace these with tags like [PHONE] or [ID], on the phone and again on the server.</p>
+
+<p class="term">OCR confidence</p>
+<p>How sure the reader is about each word, 0 to 100.</p>
+
+<p class="term">Logistic regression</p>
+<p>A simple model that turns a weighted sum of facts into a probability between 0 and 100%. Each fact has a weight; positive weights push the score up, negative weights down. Easy to explain, which matters for staff and judges.</p>
+
+<p class="term">Training data and test data</p>
+<p>A model learns from training data and is measured on test data it has never seen. We trained on April and May leads and tested on June leads.</p>
+
+<p class="term">AUC</p>
+<p>A number from 0 to 1 showing how well a model ranks: if you pick one lead that converted and one that did not, AUC is the chance the model scores the converted one higher. 0.5 is a coin toss; 1.0 is perfect. Ours is about 0.7: clearly useful for ranking, not perfect.</p>
+
+<h2>4.9 Security and law</h2>
+<p class="term">DPDP Act 2023</p>
+<p>India's Digital Personal Data Protection Act. Main ideas, and how we follow them:</p>
+<table class="keep">
+<thead><tr><th>Idea in the law</th><th>What we do</th></tr></thead>
+<tr><td>Consent: clear, for a stated purpose</td><td>Plain-language consent screen before any document; recorded with purpose, time, notice version, language</td></tr>
+<tr><td>Purpose and data limitation</td><td>Only the four documents and the answers needed</td></tr>
+<tr><td>Storage limitation</td><td>Photos deleted after 90 days</td></tr>
+<tr><td>Right to withdraw consent</td><td>Consent can be withdrawn; documents are then deleted</td></tr>
+<tr><td>Security safeguards</td><td>Encryption, masking, private storage, secrets in Key Vault</td></tr>
+<tr><td>Accountability</td><td>Consent register and audit log of events</td></tr>
+</table>
+
+<p class="term">Encryption in transit and at rest</p>
+<p>In transit: protected while moving (HTTPS). At rest: protected while stored (Azure encrypts stored data).</p>
+
+<p class="term">Authentication and authorisation</p>
+<p>Authentication: proving who you are (signing in). Authorisation: what you are allowed to do once signed in. Planned: OTP for owners, Entra ID for staff.</p>
+
+<p class="term">Least privilege</p>
+<p>Give each part only the access it needs. For example, the API's Service Bus key can only send and receive on one queue, nothing else.</p>
+
+<p class="term">Two-factor authentication</p>
+<p>Signing in with two proofs, such as a password and a code on your phone. Entra ID provides this for staff.</p>
+
+<p class="term">GSTIN check character</p>
+<p>The 15th character of a GSTIN is calculated from the first 14. If an owner or the OCR gets one character wrong, the calculation no longer matches, so we catch it without calling any registry.</p>
+
+<h2>4.10 "Why did you choose X?"</h2>
+<table class="keep">
+<thead><tr><th style="width:30%">Question</th><th>Answer</th></tr></thead>
+<tr><td>Why no React or Flutter?</td><td>No build step; small and fast on cheap phones; one codebase for web and Android. A framework is a reasonable later step for a larger team.</td></tr>
+<tr><td>Why FastAPI, not Node.js or Django?</td><td>Async and fast, automatic validation and documentation, and Python fits our data and AI work.</td></tr>
+<tr><td>Why PostgreSQL, not MongoDB?</td><td>Orders, consent and money need transactions and structure; PostgreSQL also stores flexible JSON.</td></tr>
+<tr><td>Why Azure, not Airtel Cloud?</td><td>We prototyped where we had free credits; the design uses standard parts and moves to Airtel Cloud at rollout.</td></tr>
+<tr><td>Why Gemini, not Azure OpenAI?</td><td>Azure OpenAI was not available on our free trial. Gemini runs through our server, and the AI sits behind one module, so the provider can be switched.</td></tr>
+<tr><td>Why OCR on the phone?</td><td>Fast, free, private, and it scales with the number of phones, not servers. The cloud reader is only a backup.</td></tr>
+<tr><td>Why a queue?</td><td>So the owner's phone never waits for the live broadcast, bursts wait safely, and failures are retried.</td></tr>
+<tr><td>Why Web PubSub?</td><td>So live connections are not tied to one server copy, which lets us run many copies.</td></tr>
+<tr><td>Why Key Vault?</td><td>So no secret is ever in code or settings, every access is controlled and logged, and keys can be changed in one place.</td></tr>
+<tr><td>Why logistic regression, not deep learning?</td><td>Explainable (staff see why), works with modest data, and fast. A more complex model is a later option if it is clearly better.</td></tr>
+</table>
+
+<!-- ===================================================== PART 5 ===================================================== -->
+<h1>Part 5. 20 questions the judges may ask</h1>
+<p>For each question: a short answer (say this first, in about 30 seconds) and a deeper answer (use it if they ask a follow-up). If you do not know something, say so honestly and say how you would find out.</p>
+
+<div class="qa"><p class="q">1. In one sentence, what problem are you solving?</p>
+<p><span class="lab">Short:</span> Accel sells to small businesses the way it sells to big companies, with a salesperson at every step, so only 7.4% of leads become customers, it takes 17.6 days, and winning one costs about ₹15,000 while a shop pays about ₹2,500 a month. We move the purchase onto the owner's phone so a person is needed only when something goes wrong.</p>
+<p><span class="lab">Deeper:</span> More than half the leads are micro shops, and they convert at only 4.1%. At ₹15,000 to win and ₹2,500 a month, it takes about 6 months to earn back the cost, and 23% of micro shops leave within 6 months. So the current process cannot profitably serve the biggest segment.</p></div>
+
+<div class="qa"><p class="q">2. How do you know the problem is the process and not the price?</p>
+<p><span class="lab">Short:</span> Of 4,632 lost leads, 59% were lost at five "not now" moments; only 13% left because of price.</p>
+<p><span class="lab">Deeper:</span> The five moments are: could not be reached (24%), no time for a visit (18%), slow quote (8%), paperwork (6%), installation or payment slips (3%). And the biggest single drop in the funnel is at the quote, where only 44% accept, because it takes 3 to 5 days and is hard to understand.</p></div>
+
+<div class="qa"><p class="q">3. Why would a shop owner trust an app instead of a salesperson?</p>
+<p><span class="lab">Short:</span> Because it is faster and clearer, and a person is always one tap away.</p>
+<p><span class="lab">Deeper:</span> One price in plain words; consent first; ID numbers masked; documents read on the phone; photos deleted after 90 days; the exact fix if something fails; and if they want help, a person who already has the whole case calls back in their language within 15 minutes. Many owners already pay by UPI and use WhatsApp daily, so a phone purchase is familiar.</p></div>
+
+<div class="qa"><p class="q">4. What if the AI recommends the wrong bundle or makes something up?</p>
+<p><span class="lab">Short:</span> The AI never picks the bundle or the price. It only turns words into five answers; the rules engine decides.</p>
+<p><span class="lab">Deeper:</span> Gemini must fill a fixed answer form; the server turns numbers into bands; the rules engine applies Accel's catalogue rules. The owner sees the answers and can change them, or just tap them. If the AI is down, the app retries, then uses its own reader. We test this with 16 advisor scenarios and 8 different English phrasings, all passing.</p></div>
+
+<div class="qa"><p class="q">5. Is this actually working, or just slides?</p>
+<p><span class="lab">Short:</span> It is live on Azure: a web link, an installable Android app and the company console.</p>
+<p><span class="lab">Deeper:</span> The advisor runs on Gemini in 10 languages; documents are read and checked; consent, orders and tracking are stored in PostgreSQL in India; live updates go through Service Bus and Web PubSub; secrets are in Key Vault. All 12 sample applicants and all 50 KYC images give the expected results. Payments and WhatsApp messages are simulated in the demo.</p></div>
+
+<div class="qa"><p class="q">6. How is this different from Jio Business or Vi Business?</p>
+<p><span class="lab">Short:</span> Bundles are common. Finishing the whole purchase in one sitting is not.</p>
+<p><span class="lab">Deeper:</span> From their public pages, they still start with an enquiry form and a follow-up call or visit. We give a quote in minutes, check documents automatically with a specific fix, book payment and installation in the same sitting, and track live, with a person only when needed.</p></div>
+
+<div class="qa"><p class="q">7. Does this replace salespeople?</p>
+<p><span class="lab">Short:</span> No. It stops them chasing every lead.</p>
+<p><span class="lab">Deeper:</span> People focus on stuck cases (documents failed twice, stalled orders, owners who ask), offices with 16+ staff, big accounts and high-score leads. Each case arrives pre-filled with an AI brief, so they never ask the owner the same questions twice. People are expensive (₹4,000 to ₹11,000 per customer through field sales or partners for offices, versus ₹1,100 by referral), so we use them where they add the most value.</p></div>
+
+<div class="qa"><p class="q">8. How does this scale to lakhs of businesses?</p>
+<p><span class="lab">Short:</span> The heavy work happens on phones, the server is stateless and auto-scales, and a queue absorbs spikes.</p>
+<p><span class="lab">Deeper:</span> Document reading happens on the owner's phone. The API keeps no data in memory, so Container Apps adds copies as traffic grows (0 to 3 today; the limit is a setting). Web PubSub holds the live connections, so any copy can update any console. Service Bus queues bursts. At scale we add Front Door, Redis, database read replicas and DigiLocker.</p></div>
+
+<div class="qa"><p class="q">9. How do you protect personal data? Are you DPDP compliant?</p>
+<p><span class="lab">Short:</span> We follow the DPDP Act's main ideas: consent first, minimum data, masking, deletion after 90 days, withdrawal, and an audit log.</p>
+<p><span class="lab">Deeper:</span> Consent is recorded with purpose, time, notice version and language; upload links and cloud reading are refused without it. Identifiers are masked on the phone and again on the server; only masked text goes to the AI. Photos are private and encrypted. Personal data is stored in Indian regions. Secrets are in Key Vault. Full legal sign-off would come from Airtel's legal team before rollout.</p></div>
+
+<div class="qa"><p class="q">10. What if a document photo is bad, or reading fails?</p>
+<p><span class="lab">Short:</span> The app tells the owner exactly what to fix, and a backup reader helps when the phone cannot read a good photo.</p>
+<p><span class="lab">Deeper:</span> Blurry photos fail immediately with "retake". A sharp photo the phone cannot read goes to Azure Document Intelligence after a consent check; nothing is stored. Real problems (old bill, name mismatch, cancelled GSTIN) give a specific fix. If documents fail twice, a person takes over automatically within 4 hours.</p></div>
+
+<div class="qa"><p class="q">11. What if the owner has poor internet?</p>
+<p><span class="lab">Short:</span> The app is light, does most work on the phone, and keeps every event in an outbox until the network returns.</p>
+<p><span class="lab">Deeper:</span> Events are retried automatically with growing waits. Each has a unique id, so nothing is lost or counted twice. Once the document reader has loaded, the reading itself happens on the phone, without the network.</p></div>
+
+<div class="qa"><p class="q">12. Why Azure and not Airtel Cloud?</p>
+<p><span class="lab">Short:</span> We prototyped where we had free credits; the design moves to Airtel Cloud at rollout.</p>
+<p><span class="lab">Deeper:</span> We used standard building blocks (containers, PostgreSQL, a message queue, real-time messaging, a secret store), not anything only Azure has. At rollout: Airtel Cloud for hosting in India, Airtel IQ for WhatsApp and SMS, Airtel Payments Bank for UPI.</p></div>
+
+<div class="qa"><p class="q">13. How did you arrive at "about 10 minutes"?</p>
+<p><span class="lab">Short:</span> It is our target for the first order in one sitting: five questions, price, consent, four photos, checks, payment.</p>
+<p><span class="lab">Deeper:</span> In our runs the in-app journey takes a few minutes; the slowest part is reading documents on the phone. Installation itself still takes days, but it is booked in the same sitting. Of today's 17.6 days, 12.8 are before installation, and that is the part the app replaces.</p></div>
+
+<div class="qa"><p class="q">14. Why did you add the three new bundle families?</p>
+<p><span class="lab">Short:</span> The data showed shops, factories and chains buy different things.</p>
+<p><span class="lab">Deeper:</span> Shops need POS and UPI billing; factories need leased lines and firewalls; chains need a connection at every outlet. An 8-outlet bakery was being offered a single office bundle at about ₹10,775; Multi-site Pro gives ₹28,068, almost exactly the ₹28,080 real multi-site customers paid. All prices and rules come from Accel's catalogue.</p></div>
+
+<div class="qa"><p class="q">15. How will you measure success?</p>
+<p><span class="lab">Short:</span> Five numbers against today's baseline, plus the share of journeys finished without a person.</p>
+<p><span class="lab">Deeper:</span> Conversion (7.4% overall; offices 11.1%, target 15.7%), days to go live (17.6, target 7 or fewer), chase calls (about 3, target 1 or fewer), cost to win (₹15,000), and 6-month churn (23% for micro shops). We would run a pilot with a control group using today's process, so the difference is measured fairly.</p></div>
+
+<div class="qa"><p class="q">16. How does the lead score work, and how good is it?</p>
+<p><span class="lab">Short:</span> A simple, explainable model that ranks leads by their chance to convert, so staff know who to call first.</p>
+<p><span class="lab">Deeper:</span> Logistic regression on facts known when the lead arrives (channel, segment, GST, Udyam, city tier, team size, turnover and similar). Each score shows what pushed it up or down. Tested on leads it had not seen, AUC about 0.7, and the top 20% convert at about 1.9 times the average. Useful for ranking, not a promise for one customer.</p></div>
+
+<div class="qa"><p class="q">17. What does the company console add?</p>
+<p><span class="lab">Short:</span> One live queue of cases that need a person, with deadlines and the next best action.</p>
+<p><span class="lab">Deeper:</span> Response deadlines: owner asks 15 minutes, stalled order 1 hour, documents fail twice 4 hours, 16+ staff 24 hours. Missed deadlines escalate to the city supervisor, then the regional head. It also shows the funnel, why leads are lost, win-back messages, a what-if simulator and an assistant that answers from the console's data.</p></div>
+
+<div class="qa"><p class="q">18. What about owners who are not comfortable with English or typing?</p>
+<p><span class="lab">Short:</span> 10 Indian languages, voice input, and simple taps.</p>
+<p><span class="lab">Deeper:</span> The five questions are buttons; the owner can speak a sentence instead; Gemini reads it in any of the 10 languages; and a person who speaks their language is one tap away.</p></div>
+
+<div class="qa"><p class="q">19. What does it cost to run?</p>
+<p><span class="lab">Short:</span> The prototype runs on free tiers and trial credits; at scale the main costs are server copies, the database and AI calls.</p>
+<p><span class="lab">Deeper:</span> The API scales to zero when idle; the website, Web PubSub and the document reader are on free tiers; the database is the smallest size; logs are capped and budget alerts are set. Document reading on the phone costs nothing per check. The number we are trying to lower is the ₹15,000 it costs today to win a customer.</p></div>
+
+<div class="qa"><p class="q">20. What are the limitations, and what would you do next?</p>
+<p><span class="lab">Short:</span> Payments and WhatsApp are simulated, staff sign-in is not built, and the data is synthetic, so the benefit must be proven in a pilot.</p>
+<p><span class="lab">Deeper:</span> Next: connect UPI and WhatsApp through Airtel Payments Bank and Airtel IQ; add Entra ID sign-in for staff and OTP for owners; then run a pilot in a few cities with professional offices and micro shops, measuring the five numbers against a control group.</p></div>
+
+<h2>Quick answers for technical follow-ups</h2>
+<table class="keep">
+<thead><tr><th style="width:40%">If they ask</th><th>Say</th></tr></thead>
+<tr><td>What does Service Bus do for you?</td><td>A queue between saving an event and sending it live; bursts wait, failures retry 5 times, then go to a dead-letter queue.</td></tr>
+<tr><td>What does Web PubSub do?</td><td>Holds the consoles' live connections so any copy of the API can push an update to every console.</td></tr>
+<tr><td>What does Key Vault do?</td><td>Stores every secret; the API reads them with its own managed identity, so there are no passwords in code.</td></tr>
+<tr><td>What if two copies save the same event?</td><td>The event id is unique, so the second save is skipped.</td></tr>
+<tr><td>Why is the database in Hyderabad and the rest in Pune?</td><td>The smallest database size was only available in Hyderabad on our trial; both are Indian regions.</td></tr>
+<tr><td>How do you deploy?</td><td>New Docker image, push to our registry, switch Container Apps; the old version serves until the new one is healthy.</td></tr>
+<tr><td>Is the console secure?</td><td>It shows synthetic data and has no sign-in yet; Microsoft Entra ID sign-in is planned.</td></tr>
+<tr><td>Where is the AI key?</td><td>Only on the server, in Key Vault; never in the app.</td></tr>
+<tr><td>What did you test?</td><td>12/12 applicants, 50/50 KYC images, 16/16 advisor scenarios plus 8/8 phrasings, 25 backend tests.</td></tr>
+<tr><td>How fast is a live update?</td><td>About 1 to 3 seconds from the owner's tap to the console.</td></tr>
+<tr><td>What happens when the server is asleep?</td><td>Container Apps starts a copy on the first request; it takes a few seconds, then it is fast.</td></tr>
+</table>
+
+<!-- ===================================================== PART 6 ===================================================== -->
+<h1>Part 6. Last-hour revision sheet</h1>
+
+<h2>6.1 Numbers to know by heart</h2>
+<table class="keep">
+<tr><td>Leads in the case</td><td class="num">5,000 (Apr to Jun 2026)</td><td>Became customers</td><td class="num">368 (7.4%)</td></tr>
+<tr><td>Contacted</td><td class="num">3,406 (68%)</td><td>Needs assessed</td><td class="num">1,974 (58%)</td></tr>
+<tr><td>Quote accepted</td><td class="num">861 (44%)</td><td>KYC complete</td><td class="num">588 (68%)</td></tr>
+<tr><td>Days to go live</td><td class="num">17.6</td><td>Chase calls</td><td class="num">about 3</td></tr>
+<tr><td>Cost to win</td><td class="num">₹15,000</td><td>Shop's monthly bill</td><td class="num">₹2,500</td></tr>
+<tr><td>Payback</td><td class="num">about 6 months</td><td>Micro shops leaving in 6 months</td><td class="num">23%</td></tr>
+<tr><td>Lost at "not now"</td><td class="num">59%</td><td>Lost to price</td><td class="num">13%</td></tr>
+<tr><td>Buy with GST / without</td><td class="num">9.6% / 2.0%</td><td>Offices conversion today / target</td><td class="num">11.1% / 15.7%</td></tr>
+<tr><td>Segments</td><td colspan="3">micro 55% · offices 25% · multi-site 15% · manufacturers 5%</td></tr>
+<tr><td>Bundles</td><td colspan="3">Office Lite ₹2,222 · Standard ₹4,337 · Plus ₹10,775 · Shop Starter ₹1,897 · Factory Connect ₹14,036 · Multi-site Pro ₹28,068 (8 outlets)</td></tr>
+<tr><td>Response deadlines</td><td colspan="3">owner asks 15 min · stalled 1 h · documents fail twice 4 h · 16+ staff 24 h</td></tr>
+<tr><td>Tests</td><td colspan="3">12/12 applicants · 50/50 KYC · 16/16 advisor + 8/8 phrasings · 25 backend</td></tr>
+</table>
+
+<h2>6.2 Lines to use</h2>
+<ul>
+<li>"The problem is the process, not the price."</li>
+<li>"AI for language, rules for money."</li>
+<li>"A person only when needed, and they get the whole case pre-filled."</li>
+<li>"The phone reads first; the cloud reader steps in only when the phone cannot, after consent, and keeps nothing."</li>
+<li>"Nothing is lost and nothing is counted twice."</li>
+<li>"Prototyped on Azure; designed to run on Airtel Cloud, Airtel IQ and Airtel Payments Bank."</li>
+</ul>
+
+<h2>6.3 What not to say</h2>
+<ul>
+<li>Do not say payments or WhatsApp are live. Say "simulated in the demo; Airtel Payments Bank and Airtel IQ at rollout".</li>
+<li>Do not say the console has sign-in. Say "Entra ID sign-in is planned".</li>
+<li>Do not say "native Android app". Say "an installable Android app from the same code as the web link".</li>
+<li>Do not promise the uplift. Say "the data suggests it; a pilot proves it".</li>
+<li>Do not quote the AUC unless asked; if asked: "about 0.7, good for ranking".</li>
+<li>Check the architecture slide: its footnote says everything without a star runs today. Sign-in, payments, WhatsApp and Firebase are not live yet. Either add a star to them or say clearly they are simulated or planned.</li>
+</ul>
+
+<h2>6.4 A 15-minute talk plan</h2>
+<table class="keep">
+<thead><tr><th>Minutes</th><th>Part</th><th>Main message</th></tr></thead>
+<tr><td class="num">0:00 – 0:30</td><td>Cover</td><td>Team, one-line idea</td></tr>
+<tr><td class="num">0:30 – 2:30</td><td>The case</td><td>Customers, funnel, key numbers</td></tr>
+<tr><td class="num">2:30 – 4:00</td><td>The real problem</td><td>"Not now" 59% vs price 13%; too slow and too expensive</td></tr>
+<tr><td class="num">4:00 – 6:00</td><td>Solution</td><td>Six steps, each fixes a moment; 10 minutes; a person when needed</td></tr>
+<tr><td class="num">6:00 – 7:30</td><td>Advisor</td><td>Five questions or one sentence; AI for language, rules for money</td></tr>
+<tr><td class="num">7:30 – 8:30</td><td>Bundles</td><td>One price, one bill; six families from the catalogue</td></tr>
+<tr><td class="num">8:30 – 10:30</td><td>Architecture</td><td>Seven parts top to bottom; scales; data in India; Airtel rollout</td></tr>
+<tr><td class="num">10:30 – 13:30</td><td>Live demo</td><td>Ganesh Woodcraft: five taps, ₹14,036, documents, pay, track; then the console</td></tr>
+<tr><td class="num">13:30 – 15:00</td><td>Competition and close</td><td>The gap is finishing in one sitting; how we measure success</td></tr>
+</table>
+<p><b>Before presenting:</b> open the live link a minute early (the server sleeps when idle), clear old demo cases from the console, keep the console open in a second window, and turn on Do Not Disturb.</p>
+
+<!-- ===================================================== PART 7 ===================================================== -->
+<h1>Part 7. Glossary</h1>
+<table>
+<thead><tr><th style="width:24%">Word</th><th>Meaning in one line</th></tr></thead>
+<tr><td>ACID</td><td>Database guarantees: all-or-nothing, rules hold, no mixing, saved for good.</td></tr>
+<tr><td>API</td><td>A set of addresses a program calls to ask a server to do something.</td></tr>
+<tr><td>ASGI / Uvicorn</td><td>The standard and the server program that run asynchronous Python web apps.</td></tr>
+<tr><td>Async</td><td>Code that works on other requests while one is waiting.</td></tr>
+<tr><td>AUC</td><td>0 to 1 measure of how well a model ranks; 0.5 random, 1 perfect.</td></tr>
+<tr><td>Azure</td><td>Microsoft's cloud platform.</td></tr>
+<tr><td>Back-off</td><td>Waiting longer before each retry.</td></tr>
+<tr><td>Bicep</td><td>A file language that describes Azure resources (infrastructure as code).</td></tr>
+<tr><td>Blob Storage</td><td>Azure storage for files such as photos.</td></tr>
+<tr><td>Bundle</td><td>Several products sold together at one monthly price on one bill.</td></tr>
+<tr><td>Cache / Redis</td><td>Fast in-memory storage for frequently used data.</td></tr>
+<tr><td>CDN</td><td>Network of copies of files close to users for fast loading.</td></tr>
+<tr><td>Churn</td><td>Customers who leave after joining.</td></tr>
+<tr><td>Container / Docker</td><td>A packaged program with everything it needs, that runs the same everywhere.</td></tr>
+<tr><td>Container Apps</td><td>Azure service that runs containers and scales them automatically.</td></tr>
+<tr><td>Conversion</td><td>A lead becoming a paying customer.</td></tr>
+<tr><td>CORS</td><td>Browser rule about which websites may call an API.</td></tr>
+<tr><td>Dead-letter queue</td><td>Holding area for messages that keep failing.</td></tr>
+<tr><td>DevOps</td><td>Practices and tools for building, releasing and running software.</td></tr>
+<tr><td>DigiLocker</td><td>Government digital document wallet.</td></tr>
+<tr><td>DNS</td><td>The internet's phone book: names to addresses.</td></tr>
+<tr><td>Document Intelligence</td><td>Microsoft's cloud document reader; our backup reader.</td></tr>
+<tr><td>DPDP Act 2023</td><td>India's personal data protection law.</td></tr>
+<tr><td>Entra ID</td><td>Microsoft's sign-in for organisations (formerly Azure Active Directory).</td></tr>
+<tr><td>Event</td><td>A record of something that happened, e.g. "order placed".</td></tr>
+<tr><td>FastAPI</td><td>Python framework for building fast APIs.</td></tr>
+<tr><td>Firebase</td><td>Google service for push notifications.</td></tr>
+<tr><td>Funnel</td><td>The steps from lead to customer, narrowing at each step.</td></tr>
+<tr><td>Gemini</td><td>Google's AI language model.</td></tr>
+<tr><td>GSTIN</td><td>15-character GST registration number of a business.</td></tr>
+<tr><td>Hallucination</td><td>An AI stating something false with confidence.</td></tr>
+<tr><td>HTTPS / TLS</td><td>Encrypted web communication.</td></tr>
+<tr><td>i18n</td><td>Making an app work in many languages.</td></tr>
+<tr><td>Idempotent</td><td>Doing it twice has the same effect as once.</td></tr>
+<tr><td>Index</td><td>Database structure that makes searching fast.</td></tr>
+<tr><td>JSON</td><td>Simple text format for data.</td></tr>
+<tr><td>Key Vault</td><td>Azure's secure locker for secrets.</td></tr>
+<tr><td>KYC</td><td>Checking a customer's identity with documents.</td></tr>
+<tr><td>Latency</td><td>Delay before data arrives.</td></tr>
+<tr><td>Lead / lead score</td><td>An interested business / its chance to convert.</td></tr>
+<tr><td>Leased line</td><td>Dedicated, guaranteed internet line for one business.</td></tr>
+<tr><td>LLM</td><td>Large language model, an AI for language.</td></tr>
+<tr><td>Logistic regression</td><td>Simple, explainable model that gives a probability.</td></tr>
+<tr><td>Managed identity</td><td>An identity Azure gives a service so it needs no password.</td></tr>
+<tr><td>Masking</td><td>Hiding most characters of an ID number.</td></tr>
+<tr><td>MSME</td><td>Micro, small and medium enterprise.</td></tr>
+<tr><td>NPS</td><td>Net Promoter Score, a satisfaction measure.</td></tr>
+<tr><td>OCR</td><td>Turning a photo of text into text.</td></tr>
+<tr><td>ORM</td><td>Working with database tables as program objects.</td></tr>
+<tr><td>OTP</td><td>One-time password sent by SMS.</td></tr>
+<tr><td>Outbox</td><td>Local list of events kept until the server confirms them.</td></tr>
+<tr><td>PII</td><td>Personally identifiable information.</td></tr>
+<tr><td>POS</td><td>Point of sale: billing at a shop counter.</td></tr>
+<tr><td>PostgreSQL</td><td>Reliable open-source relational database.</td></tr>
+<tr><td>Primary key</td><td>Unique identifier of a database row.</td></tr>
+<tr><td>Prompt injection</td><td>Tricky input that tries to make an AI break its rules.</td></tr>
+<tr><td>Pub/sub</td><td>Publish once, every subscriber receives.</td></tr>
+<tr><td>Pydantic</td><td>Python library that validates data.</td></tr>
+<tr><td>Queue / Service Bus</td><td>A line of messages processed in order; Azure's queue service.</td></tr>
+<tr><td>Rate limit</td><td>Maximum calls per caller per minute.</td></tr>
+<tr><td>Region</td><td>An area with Azure data centres.</td></tr>
+<tr><td>REST</td><td>Simple style of API using web addresses and methods (GET, POST, DELETE).</td></tr>
+<tr><td>Rules engine</td><td>Our code that applies catalogue rules to pick bundle and price.</td></tr>
+<tr><td>SAS / signed link</td><td>A link with limited permission and expiry.</td></tr>
+<tr><td>Scale to zero</td><td>Running no copies when idle, costing nothing.</td></tr>
+<tr><td>Schema (response schema)</td><td>A fixed form the AI must fill.</td></tr>
+<tr><td>SD-WAN</td><td>Managed network connecting several branches.</td></tr>
+<tr><td>SLA</td><td>Promise of how fast someone responds.</td></tr>
+<tr><td>SQL</td><td>Language for querying relational databases.</td></tr>
+<tr><td>Stateless</td><td>Keeping no memory between requests inside the server.</td></tr>
+<tr><td>Static Web Apps</td><td>Azure hosting for website files.</td></tr>
+<tr><td>Tesseract</td><td>Open-source OCR engine; runs on the phone.</td></tr>
+<tr><td>Transaction</td><td>Group of database changes that happen together or not at all.</td></tr>
+<tr><td>Udyam</td><td>Government registration for MSMEs.</td></tr>
+<tr><td>UPI</td><td>India's instant bank payment system.</td></tr>
+<tr><td>WAF</td><td>Web Application Firewall: blocks web attacks.</td></tr>
+<tr><td>WebAssembly</td><td>Fast compiled code running in the browser.</td></tr>
+<tr><td>Web PubSub</td><td>Azure service for real-time messages to browsers.</td></tr>
+<tr><td>WebSocket</td><td>A connection that stays open so the server can push messages.</td></tr>
+<tr><td>Web Worker</td><td>Background thread in the browser.</td></tr>
+<tr><td>Zero-downtime deployment</td><td>Releasing a new version without the service going down.</td></tr>
+</table>
+
+</body>
+</html>

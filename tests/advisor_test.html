@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advisor test</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:16px;color:#1f2937;background:#fff;font-size:13px}
+table{border-collapse:collapse;width:100%;margin-top:10px}th,td{border-bottom:1px solid #e5e7eb;padding:5px 6px;text-align:left;vertical-align:top}
+th{color:#6b7280;font-weight:normal;font-size:12px}.ok{color:#15803d;font-weight:bold}.no{color:#b91c1c;font-weight:bold}
+#sum{font-size:15px;margin:8px 0}small{color:#6b7280}iframe{width:420px;height:600px;border:1px solid #e5e7eb;border-radius:12px;margin-top:8px}
+</style></head><body>
+<h2>Advisor test: 16 judge-style scenarios</h2>
+<p style="color:#6b7280;margin:2px 0">Runs each scenario through the real app's advisor (<code>../index.html</code>): the owner's words go through the offline reader (the same path used when no AI is set), missing answers are tapped, then the bundle is checked against the expected family, products and catalogue rules (city tier, minimum staff, minimum locations, GST, needs a connection).</p>
+<div id="sum">Loading the app…</div>
+<table><thead><tr><th>#</th><th>Owner says</th><th>Expected</th><th>Got</th><th>Monthly</th><th>Result</th></tr></thead><tbody id="tb"></tbody></table>
+<iframe id="app" title="Accel Biz app under test"></iframe>
+<script>
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* lead: what the lead record says (city tier, staff, locations); say: the owner's words;
+   tap: answers tapped for what the words did not say [type, staff band, phones, GST, locations];
+   want: bundle family; has / not: product ids in / not in the core bundle; add / noAdd: add-ons offered or not;
+   on: add-ons switched on from what the owner asked for; max: monthly price ceiling */
+const T=[
+ {lead:{type:'Salon',emp:1,sites:1,tier:2},say:'I have a small salon, just me, no GST yet',tap:[3,0,0,1,0],want:'Shop Starter',has:['P01','P07','P19'],not:['P16'],max:3000},
+ {lead:{type:'Kirana store',emp:3,sites:1,tier:2},say:'Kirana shop with 3 people, I want CCTV cameras, we have GST',tap:[3,0,1,0,0],want:'Shop Starter',has:['P19'],on:['P23'],max:3500},
+ {lead:{type:'Dental clinic',emp:5,sites:1,tier:1},say:'Dental clinic, 5 staff, need 2 phones, we have GST',tap:[0,0,1,0,0],want:'Office Lite',has:['P01','P07','P16'],price:2222},
+ {lead:{type:'CA firm',emp:12,sites:1,tier:2},say:'CA office with 12 employees and 3 phone numbers, GST registered',tap:[1,1,2,0,0],want:'Office Standard',has:['P02','P16','P20']},
+ {lead:{type:'Law office',emp:18,sites:1,tier:2},say:'Law firm, 18 people, GST yes',tap:[1,2,2,0,0],want:'Office Plus',has:['P02','P08'],not:['P03']},
+ {lead:{type:'Real estate agency',emp:20,sites:1,tier:1},say:'Real estate agency with 20 staff in Mumbai, we have GST',tap:[2,2,2,0,0],want:'Office Plus',has:['P03']},
+ {lead:{type:'Real estate agency',emp:20,sites:1,tier:1},say:'Property agency, 20 people, no GST',tap:[2,2,2,1,0],want:'Office Plus',has:['P02'],not:['P03']},
+ {lead:{type:'Insurance agency',emp:25,sites:2,tier:2},say:'Insurance agency, 25 staff across 2 offices, GST registered',tap:[2,2,2,0,1],want:'Office Plus',has:['P02'],qty:{P02:2}},
+ {lead:{type:'Furniture workshop',emp:15,sites:1,tier:2},say:'Furniture workshop with 15 workers, GST registered, 3 phones',tap:[4,1,2,0,0],want:'Factory Connect',has:['P05','P08','P16','P21'],add:['P24']},
+ {lead:{type:'Fabrication unit',emp:6,sites:1,tier:2},say:'Small fabrication workshop, 6 workers, no GST',tap:[4,0,1,1,0],want:'Factory Connect',has:['P02'],not:['P05','P21'],noAdd:['P24']},
+ {lead:{type:'Bakery chain',emp:117,sites:8,tier:2},say:'We run a bakery chain with 8 outlets and 117 staff, GST registered',tap:[3,2,2,0,3],want:'Multi-site Pro',has:['P02','P09','P19','P08'],qty:{P02:8,P09:8,P19:8},add:['P10']},
+ {lead:{type:'Electronics retail chain',emp:44,sites:11,tier:2},say:'Electronics retail chain, 11 stores, 44 staff, GST yes',tap:[3,2,2,0,4],want:'Multi-site Pro',has:['P01','P09','P19'],qty:{P01:11}},
+ {lead:{type:'Budget hotel group',emp:106,sites:4,tier:1},say:'Budget hotel group with 4 hotels and 106 staff, GST registered',tap:[3,2,2,0,2],want:'Multi-site Pro',has:['P02','P09','P19'],qty:{P02:4}},
+ {lead:{type:'Physiotherapy clinic',emp:6,sites:2,tier:1},say:'Physio clinic with 2 clinics and 6 staff, have GST',tap:[0,0,1,0,1],want:'Office Lite',has:['P01'],qty:{P01:2},noAdd:['P10']},
+ {lead:{type:'Hotel group',emp:100,sites:4,tier:1},say:'We have 4 hotels and around 100 staff, GST registered',tap:[2,2,2,0,2],want:'Multi-site Pro',has:['P02','P19'],qty:{P02:4,P19:4},nolocal:1},
+ {lead:{type:'Cafe',emp:25,sites:3,tier:1},say:'We have 3 cafes, 25 staff, GST registered and want WhatsApp for customers',tap:[3,2,2,0,2],want:'Multi-site Pro',has:['P02','P19'],on:['P15'],add:['P10']}
+];
+async function loadFresh(){
+ try{const html=await (await fetch('../index.html',{cache:'reload'})).text();
+  const urls=[...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)].map(m=>'../'+m[1]);
+  await Promise.all(urls.map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));}catch(e){}
+ const f=$('app');await new Promise(ok=>{f.onload=ok;f.src='../index.html?test='+Date.now()});
+}
+window.addEventListener('load',async()=>{
+ await loadFresh();const W=$('app').contentWindow;for(let i=0;i<100&&!(W.plan&&W.ADV&&W.fit);i++)await wait(200);
+ const g=n=>W.eval(n);let pass=0;const out=[];window.OUT=out;
+ let saved=null;try{saved=localStorage.getItem('accel_events')}catch(e){}
+ T.forEach((t,k)=>{
+  const a=Object.assign({},g('D').apps[0],{id:'T'+(k+1),name:'Scenario '+(k+1)},t.lead);
+  W.fresh(a);W.go('chat');const S=g('S');
+  if(t.nolocal){S.ans=t.tap.slice();S.aiTxt=t.say}   /* what the AI answered (e.g. hotels filed under travel) */
+  else{const read=W.localRead(t.say);W.applyAns(read,t.say,1)}
+  for(let q=S.ans.length;q<g('OPT').length;q++)S.ans[q]=t.tap[q];
+  const p=W.plan(),tt=W.tot(),ids=p.it.map(i=>i.id),adds=g('ADD').map(y=>y[0]),errs=[];
+  if(p.name!=t.want)errs.push('bundle '+p.name);
+  (t.has||[]).forEach(id=>{if(!ids.includes(id))errs.push('missing '+id)});
+  (t.not||[]).forEach(id=>{if(ids.includes(id))errs.push('should not have '+id)});
+  Object.entries(t.qty||{}).forEach(([id,q])=>{const i=p.it.find(z=>z.id==id);if(!i||i.q!=q)errs.push(id+' qty '+(i?i.q:0)+' not '+q)});
+  (t.add||[]).forEach(id=>{if(!adds.includes(id))errs.push('add-on '+id+' not offered')});
+  (t.noAdd||[]).forEach(id=>{if(adds.includes(id))errs.push('add-on '+id+' offered')});
+  (t.on||[]).forEach(id=>{if(!S.add[id])errs.push('add-on '+id+' not switched on')});
+  if(t.price&&tt.m!=t.price)errs.push('price '+tt.m+' not '+t.price);
+  if(t.max&&tt.m>t.max)errs.push('price over '+t.max);
+  /* every catalogue rule holds for every product in the bundle */
+  const c=W.advCtx(),have=[];p.it.forEach(i=>{const r=W.ADV.rule(i.id,c,have);if(r)errs.push(i.id+' breaks rule: '+r);have.push(i.id)});
+  if(tt.m!=p.base+g('ADD').filter(y=>S.add[y[0]]&&!(y[3]&&!S.ver)).reduce((s,y)=>s+y[1],0))errs.push('price does not add up');
+  /* a GST-only add-on stays locked until the GST is verified */
+  g('ADD').forEach(y=>{if(y[3]&&S.add[y[0]]&&!S.ver&&W.tot().m!==tt.m)errs.push('locked add-on charged')});
+  const ok=!errs.length;if(ok)pass++;
+  out.push({k:k+1,ok,errs,name:p.name,ids,m:tt.m});
+  $('tb').insertAdjacentHTML('beforeend',`<tr><td>${k+1}</td><td>${esc(t.say)}<br><small>${esc(t.lead.type)} · tier ${t.lead.tier} · ${t.lead.emp} staff · ${t.lead.sites} location(s)</small></td><td>${esc(t.want)}<br><small>${(t.has||[]).join(', ')}</small></td><td>${esc(p.name)}<br><small>${p.it.map(i=>(i.q>1?i.q+'×':'')+i.id).join(', ')}${adds.length?' · add-ons: '+adds.join(', '):''}</small></td><td>₹${tt.m.toLocaleString('en-IN')}</td><td class="${ok?'ok':'no'}">${ok?'Pass':'Fail'}${ok?'':'<br><small>'+esc(errs.join('; '))+'</small>'}</td></tr>`);
+ });
+ /* the offline reader on everyday English phrasings: [words, expected {field: value}] */
+ const rbadS=[];const RD=[['I own a small salon, just me, no GST',{q0:3,q1:0,emp:1,q3:1}],['Law office, 18 lawyers and staff, 3 lines, GST',{q0:1,q1:2,emp:18,q2:2,q3:0}],
+  ['Two-branch physio clinic, 6 staff, have GST, 2 phones',{q0:0,q1:0,sites:2,q4:1,q2:1,q3:0}],['We have 4 hotels and around 100 staff, GST registered',{q0:3,q1:2,emp:100,sites:4,q4:2,q3:0}],
+  ['kirana store, 3 people, want cctv and whatsapp, gst yes',{q0:3,q1:0,q3:0}],['Furniture workshop with 15 workers, GST yes, 3 phones',{q0:4,q1:1,q2:2,q3:0}],
+  ['Electronics retail chain, 11 stores, 44 staff, not sure about GST',{q0:3,q1:2,sites:11,q4:4,q3:2}],['We are a CA firm of 12 people, need 3 numbers, GST registered',{q0:1,q1:1,q2:2,q3:0}]];
+ /* the 12 sample applicants with the suggested (red-dot) answers get their segment's bundle */
+ const FAM={K03:'Factory Connect',K06:'Shop Starter',K10:'Multi-site Pro',K11:'Multi-site Pro',K12:'Multi-site Pro'};
+ g('D').apps.forEach(a=>{W.fresh(a);W.go('chat');for(let q=0;q<g('OPT').length;q++)g('S').ans[q]=W.sug(q);const n=W.plan().name,want=FAM[a.id]||'Office';
+  if(n.indexOf(want)!==0)RD.push(['__sample '+a.id,{}]),rbadS.push(a.id+' '+a.type+' got '+n+' (want '+want+')')});
+ let rp=0;const rbad=rbadS.slice();RD.filter(r=>r[0].indexOf('__sample')!==0).forEach(([t,e])=>{const o=W.localRead(t),bad=Object.keys(e).filter(k=>o[k]!==e[k]);if(bad.length)rbad.push(t+' → '+bad.map(k=>k+'='+o[k]+' (want '+e[k]+')').join(', '));else rp++});
+ try{saved==null?localStorage.removeItem('accel_events'):localStorage.setItem('accel_events',saved)}catch(e){}
+ $('sum').innerHTML=`<b class="${pass==T.length?'ok':'no'}">${pass}/${T.length} scenarios pass</b> · <b class="${rp==RD.length?'ok':'no'}">${rp}/${RD.length} English phrasings read right</b>${rbad.length?'<br><small>'+esc(rbad.join(' | '))+'</small>':''}`;window.DONE=pass+'/'+T.length+' reader '+rp+'/'+RD.length;window.RBAD=rbad;
+});
+</script></body></html>

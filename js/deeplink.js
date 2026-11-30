@@ -16,8 +16,9 @@
     if (target >= 1) go('chat');
     if (target >= 2) {
       /* a=0110: the owner's own four answers (from a resume link); otherwise the suggested ones */
-      var ans = (q.get('a') || '').split('').map(Number), lim = [5, 3, 3, 3];
-      for (var i = 0; i < 4; i++) S.ans[i] = ans.length === 4 && ans[i] >= 0 && ans[i] < lim[i] ? ans[i] : sug(i);
+      var ans = (q.get('a') || '').split('').map(Number), lim = OPT.map(function (r) { return r.length; }), N = OPT.length;
+      if (ans.length === 4) ans.push(sug(4));   /* a link made before the locations question */
+      for (var i = 0; i < N; i++) S.ans[i] = ans.length === N && ans[i] >= 0 && ans[i] < lim[i] ? ans[i] : sug(i);
       tap(); go('price');
     }
     if (target >= 3) go('consent');

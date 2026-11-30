@@ -5,7 +5,7 @@ body.app { margin: 0 !important; padding: 0 !important; display: block !importan
   min-height: 0 !important; height: 100%; overflow: hidden; overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body.app input, body.app textarea { -webkit-user-select: text; user-select: text; }
-body.app > *:not(.dc-main):not(#wrap):not(#mx):not(#ap-home):not(#ap-toast) { display: none !important; }
+body.app > *:not(.dc-main):not(#wrap):not(#mx):not(#ap-home):not(#ap-toast):not(#apIntro) { display: none !important; }
 body.app .dc-main, body.app .dc-center { display: block !important; padding: 0 !important; margin: 0 !important; gap: 0 !important;
   grid-template-columns: none !important; height: 100% !important; min-height: 0 !important; width: 100% !important; }
 body.app .dc-left, body.app .dc-right, body.app .dc-top, body.app #side, body.app #accel-sync { display: none !important; }

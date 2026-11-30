@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bundles One Page</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm 14mm; }
+  html, body { background: #fff; color: #000; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 9.8pt; line-height: 1.36; margin: 0; }
+  h1 { font-size: 16pt; margin: 0 0 2pt; }
+  h2 { font-size: 11pt; margin: 9pt 0 3pt; border-bottom: 1.2px solid #000; padding-bottom: 1pt; }
+  p { margin: 0 0 4pt; }
+  ol, ul { margin: 0 0 4pt; padding-left: 15pt; }
+  li { margin-bottom: 1.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: 3pt 0 5pt; }
+  th, td { border: 1px solid #000; padding: 2.5pt 4pt; vertical-align: top; text-align: left; font-size: 9pt; }
+  .num { text-align: right; white-space: nowrap; }
+  .box { border: 1.2px solid #000; padding: 4pt 7pt; margin: 4pt 0 6pt; }
+  .small { font-size: 8.6pt; }
+</style>
+</head>
+<body>
+
+<h1>How we built the six Accel Biz bundles</h1>
+<p class="small">Team Nebula · VIT · Airtel Sync 2026 · all figures from the case data pack and Accel's 25-product catalogue</p>
+
+<div class="box"><b>In short:</b> we looked at what real customers in each segment actually bought, built each bundle only from Accel's own catalogue at its <b>lowest listed price</b> (12-month contract), and wrote rules that pick the bundle and quantities from the owner's five answers while obeying every catalogue rule.</div>
+
+<h2>How we built them, in 4 steps</h2>
+<ol>
+<li><b>Segments:</b> the case data has four: micro shops (55% of leads), offices (25%), multi-site chains (15%), manufacturers (5%).</li>
+<li><b>Evidence:</b> for the 368 customers who bought, we checked which products each segment bought most. Example: 100% of shops bought a SIM and 92% Fibre 100; 100% of offices bought email; half of manufacturers bought a leased line; most chains bought backup internet and POS.</li>
+<li><b>Contents:</b> products almost everyone bought became the core, plus each business type's defining need (POS for shops, leased line and firewall for workshops, backup and POS at every outlet for chains). The rest became add-ons.</li>
+<li><b>Price:</b> each item at the catalogue's lowest monthly price × the quantity from the owner's answers. Offices differ by team size, so three tiers; shops, workshops and chains get one bundle each. That makes six.</li>
+</ol>
+
+<h2>How a business is mapped to a bundle</h2>
+<p><b>3+ locations</b> → Multi-site Pro &nbsp;·&nbsp; else <b>workshop / factory</b> → Factory Connect &nbsp;·&nbsp; else <b>shop / retail</b> → Shop Starter &nbsp;·&nbsp; else <b>office</b> by staff: 1–8 → Lite, 9–15 → Standard, 16+ → Plus.<br>
+Staff sets email seats (5/10/20) and antivirus; phone numbers set SIM lines; GST unlocks leased line, firewall and Fibre 1G; city decides Fibre 1G (Tier 1 only).</p>
+
+<h2>The six bundles</h2>
+<table>
+<tr><th style="width:17%">Bundle</th><th style="width:16%">For</th><th>What's inside</th><th class="num" style="width:10%">Per month</th><th style="width:22%">Why (what real customers bought)</th></tr>
+<tr><td><b>Office Lite</b></td><td>offices, 1–8 staff</td><td>Fibre 100 · 2 business SIMs · email for 5</td><td class="num">₹2,222</td><td>Every office bought email (100%)</td></tr>
+<tr><td><b>Office Standard</b></td><td>offices, 9–15 staff</td><td>Fibre 300 · 2 SIMs · email for 10 · antivirus for 10</td><td class="num">₹4,337</td><td>Fibre 300 (44%) and antivirus (49%) as teams grow</td></tr>
+<tr><td><b>Office Plus</b></td><td>offices, 16+ staff</td><td>Fibre 1G · 3 SIMs · email for 20 · antivirus for 20 · 1 TB backup</td><td class="num">₹10,775*</td><td>Higher SIM plan (52%), backup (41%)</td></tr>
+<tr><td><b>Shop Starter</b></td><td>shops, salons, one location</td><td>Fibre 100 · business SIM · POS and UPI billing</td><td class="num">₹1,897</td><td>SIM (100%), Fibre 100 (92%), POS is the shop's main need</td></tr>
+<tr><td><b>Factory Connect</b></td><td>workshops, small factories</td><td>Leased line · 3 premium SIMs · email · antivirus · firewall</td><td class="num">₹14,036</td><td>Leased line (51%), firewall (38%): machines can't stop</td></tr>
+<tr><td><b>Multi-site Pro</b></td><td>3+ locations, priced per outlet</td><td>At each outlet: fibre + 4G backup + a line + POS; email for the team</td><td class="num">₹28,068**</td><td>Backup internet (57%), POS (52%) at every branch</td></tr>
+</table>
+<p class="small">* Tier 1 city. Elsewhere Fibre 1G is not available, so it uses Fibre 300: ₹8,275. &nbsp;** 8 outlets, 117 staff (sample K11, Trinity Bake House); a bakery with 8 outlets and 40 staff gets Fibre 100: ₹24,068. Without GST, Factory Connect uses Fibre 300 instead of the leased line and firewall. One-time setup fees (e.g. leased line ₹10,000, firewall ₹4,000, POS ₹2,500) are shown separately and paid once.</p>
+
+<h2>Proof it's realistic</h2>
+<p>Real median monthly bills in the case data: chains ₹28,080 vs our Multi-site Pro ₹28,068 · manufacturers ₹15,910 vs Factory Connect ₹14,036 · offices ₹6,580, between Standard and Plus · shops ₹2,480 vs Shop Starter ₹1,897 (add-ons close the gap).</p>
+
+<h2>One line for the judges</h2>
+<p><i>"We grouped the customers who actually bought in the case data by type of business, saw what each group bought most, and built each bundle from Accel's own catalogue at its lowest price. The rules engine then matches a new owner to the right bundle from their five answers."</i></p>
+
+</body>
+</html>

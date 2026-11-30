@@ -49,7 +49,7 @@ window.addEventListener('load',async()=>{
  let pass=0;const out=[];window.OUT=out;
  for(const id of Object.keys(EXP)){const e=EXP[id];$('sum').textContent='Running '+id+'…';
   try{localStorage.removeItem('accel_events')}catch(x){}
-  g('$')('sheet').style.display='none';W.fresh(g('D').apps.find(a=>a.id==id));W.go('chat');for(let q=0;q<4;q++)g('S').ans[q]=W.sug(q);W.tap();W.go('price');W.go('consent');W.go('kyc');
+  g('$')('sheet').style.display='none';W.fresh(g('D').apps.find(a=>a.id==id));W.go('chat');for(let q=0;q<g('OPT').length;q++)g('S').ans[q]=W.sug(q);W.tap();W.go('price');W.go('consent');W.go('kyc');
   await W.scan();await until(settled,60000);await wait(600);
   const C1=W.checks(),f1=[...new Set(C1.filter(c=>c.s=='no').map(c=>c.doc))],w1=C1.filter(c=>c.s=='wn').map(c=>c.doc);
   let how='',C2=null,f2=[];

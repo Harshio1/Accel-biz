@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How We Built the Bundles</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm 17mm;
+    @bottom-center { content: "How we built the Accel Biz bundles  ·  page " counter(page) " of " counter(pages); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #000; } }
+  html, body { background: #fff; color: #000; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.48; margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 4pt; }
+  h2 { font-size: 14pt; margin: 18pt 0 5pt; border-bottom: 1.5px solid #000; padding-bottom: 2pt; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 12pt 0 3pt; page-break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 7pt; padding-left: 18pt; }
+  li { margin-bottom: 2.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #000; padding: 3pt 5pt; vertical-align: top; text-align: left; font-size: 10pt; }
+  .num { text-align: right; white-space: nowrap; }
+  .box { border: 1.5px solid #000; padding: 6pt 9pt; margin: 6pt 0 10pt; page-break-inside: avoid; }
+  .say { border-left: 3px solid #000; padding: 2pt 0 2pt 9pt; margin: 5pt 0 9pt; font-style: italic; page-break-inside: avoid; }
+  .small { font-size: 9.5pt; }
+  .bundle, .keep { page-break-inside: avoid; }
+  .flow td { text-align: center; vertical-align: middle; }
+  .tot td { font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>How we built the six Accel Biz bundles</h1>
+<p class="small">Team Nebula · VIT · Airtel Sync 2026. Every number here comes from the case data pack (5,000 leads, 25-product catalogue) and from the app's own rules engine.</p>
+
+<div class="box">
+<b>In one paragraph.</b> We did not invent the bundles. We (1) took the four customer segments in the case data, (2) looked at what the customers who actually bought in each segment bought, and how much they paid, (3) built each bundle only from products in Accel's own 25-product catalogue, priced at the catalogue's lowest listed monthly price on a 12-month contract, and (4) wrote rules that pick the right bundle and quantities from the owner's five answers, while obeying every catalogue rule (city tier, minimum staff, minimum locations, GST, and which product needs which). Offices vary most by team size, so they get three tiers (Lite, Standard, Plus). Shops, workshops and chains each need something different, so they get one bundle each (Shop Starter, Factory Connect, Multi-site Pro). That makes six.
+</div>
+
+<h2>1. Where we started: the four segments in the case data</h2>
+<table>
+<thead><tr><th>Segment (case data)</th><th class="num">Share of 5,000 leads</th><th class="num">Customers won</th><th>Bundles we built for it</th></tr></thead>
+<tr><td>Micro retail and services (shops, salons, small clinics)</td><td class="num">55%</td><td class="num">110</td><td>Shop Starter</td></tr>
+<tr><td>Professional offices (clinics, CA and law firms, agencies)</td><td class="num">25%</td><td class="num">138</td><td>Office Lite, Office Standard, Office Plus</td></tr>
+<tr><td>Small multi-site businesses (chains with several outlets)</td><td class="num">15%</td><td class="num">83</td><td>Multi-site Pro</td></tr>
+<tr><td>Small manufacturers (workshops, small factories)</td><td class="num">5%</td><td class="num">37</td><td>Factory Connect</td></tr>
+</table>
+<p>"Customers won" are the leads in the case data that were activated (368 in total). Their purchases are our evidence for what each kind of business really needs.</p>
+
+<h2>2. The evidence: what real customers in each segment bought</h2>
+<p>For every activated customer the case data records which catalogue products they bought and their monthly bill. We counted, for each segment, the share of customers who bought each product, and the median monthly bill.</p>
+<table>
+<thead><tr><th style="width:24%">Segment</th><th>Most-bought products (share of that segment's customers)</th><th class="num">Median monthly bill</th></tr></thead>
+<tr><td>Micro retail and services (110)</td><td>Business Postpaid 299 SIM <b>100%</b> · Fibre 100 <b>92%</b> · Cloud POS &amp; billing 34% · Secure Wi-Fi 31% · Cloud CCTV 30% · WhatsApp Business 25%</td><td class="num">₹2,480</td></tr>
+<tr><td>Professional offices (138)</td><td>Cloud email <b>100%</b> · Postpaid 599 SIM 52% · Endpoint security (antivirus) 49% · Postpaid 299 SIM 48% · Fibre 300 44% · Cloud backup 1 TB 41%</td><td class="num">₹6,580</td></tr>
+<tr><td>Small manufacturers (37)</td><td>Postpaid 599 SIM <b>100%</b> · Cloud email <b>100%</b> · Internet leased line 51% · Antivirus 43% · Managed firewall 38% · Cloud CCTV 35% · Machine-monitoring IoT 32%</td><td class="num">₹15,910</td></tr>
+<tr><td>Small multi-site (83)</td><td>Postpaid 599 SIM <b>100%</b> · 4G/5G backup (failover) 57% · Fibre 100 52% · Cloud POS 52% · Fibre 300 48% · Cloud CCTV 46% · Managed SD-WAN 46%</td><td class="num">₹28,080</td></tr>
+</table>
+<p><b>How we turned this into bundle contents:</b></p>
+<ul>
+<li>Products bought by almost everyone in a segment became the <b>core</b> of that segment's bundle (for example the SIM and Fibre 100 for shops; email for offices).</li>
+<li>The product that defines how that kind of business works also went into the core, even when fewer customers bought it: <b>POS billing</b> for shops (a shop's main need is taking payment at the counter), the <b>leased line and firewall</b> for workshops (machines need a line that never slows down), and <b>backup internet and POS at every outlet</b> for chains.</li>
+<li>Products bought by a smaller share (Wi-Fi, CCTV, WhatsApp, SD-WAN, IoT and so on) became <b>add-ons</b>: shown on the price screen, each with a "how this helps you" line, and switched on automatically if the owner mentions them ("I need CCTV").</li>
+</ul>
+
+<h2>3. Our building rules</h2>
+<ol>
+<li><b>Only Accel's catalogue.</b> Every item is one of the 25 products in the case's product catalogue. Nothing is invented.</li>
+<li><b>The lowest listed price.</b> Each product has a monthly price range in the catalogue (for example Fibre 100: ₹999 to ₹1,199). We always use the <b>lowest</b> price, on a 12-month contract, so the quote is clear and competitive. Bundle price = sum of (lowest monthly price × quantity).</li>
+<li><b>Quantities come from the owner's answers</b> (team size, phone numbers, locations), not from guesses.</li>
+<li><b>Every catalogue rule is obeyed.</b> If a product is not allowed for this business, the engine uses the allowed alternative (see the table below).</li>
+<li><b>One-time setup fees</b> come from the catalogue too and are shown separately (paid once with the first month).</li>
+</ol>
+<table>
+<thead><tr><th>Product</th><th class="num">Lowest monthly price</th><th>Priced</th><th>Catalogue rule</th><th class="num">One-time setup</th></tr></thead>
+<tr><td>Biz Fibre 100</td><td class="num">₹999</td><td>per location</td><td>–</td><td class="num">–</td></tr>
+<tr><td>Biz Fibre 300</td><td class="num">₹1,499</td><td>per location</td><td>–</td><td class="num">–</td></tr>
+<tr><td>Biz Fibre 1G</td><td class="num">₹3,999</td><td>per location</td><td>Tier 1 cities only, GST, 5+ staff</td><td class="num">–</td></tr>
+<tr><td>Internet Leased Line 20</td><td class="num">₹8,000</td><td>per location</td><td>GST, 10+ staff</td><td class="num">₹10,000</td></tr>
+<tr><td>Business Postpaid 299 (SIM)</td><td class="num">₹299</td><td>per line</td><td>–</td><td class="num">–</td></tr>
+<tr><td>Business Postpaid 599 (SIM)</td><td class="num">₹599</td><td>per line</td><td>–</td><td class="num">–</td></tr>
+<tr><td>Backup 4G/5G failover</td><td class="num">₹499</td><td>per location</td><td>needs a fixed connection</td><td class="num">₹1,500</td></tr>
+<tr><td>Cloud email &amp; office suite</td><td class="num">₹125</td><td>per user</td><td>–</td><td class="num">–</td></tr>
+<tr><td>Endpoint security (antivirus)</td><td class="num">₹99</td><td>per device</td><td>–</td><td class="num">–</td></tr>
+<tr><td>Cloud backup 1 TB</td><td class="num">₹499</td><td>per account</td><td>–</td><td class="num">–</td></tr>
+<tr><td>Cloud POS &amp; billing</td><td class="num">₹599</td><td>per counter</td><td>–</td><td class="num">₹2,500</td></tr>
+<tr><td>Managed firewall</td><td class="num">₹1,999</td><td>per location</td><td>GST, 10+ staff, needs a fixed connection</td><td class="num">₹4,000</td></tr>
+</table>
+
+<h2>4. How a business is mapped to a bundle</h2>
+<p>The advisor asks five questions (or reads one typed sentence): type of business, staff (1–8, 9–15, 16+), phone numbers (1, 2, 3+), GST (yes/no) and locations (1, 2, 3–5, 6–10, 11+). The city comes from the lead record. The rules engine then decides in this order:</p>
+<table class="flow">
+<thead><tr><th>Check, in order</th><th>If yes</th></tr></thead>
+<tr><td>3 or more locations?</td><td><b>Multi-site Pro</b> (whatever the business type)</td></tr>
+<tr><td>Business type is "Factory / workshop"?</td><td><b>Factory Connect</b></td></tr>
+<tr><td>Business type is "Shop / retail"?</td><td><b>Shop Starter</b></td></tr>
+<tr><td>Otherwise: an office (clinic / health, CA / law / consulting, realty / insurance / travel)</td><td>by staff: 1–8 → <b>Office Lite</b>; 9–15 → <b>Office Standard</b>; 16+ → <b>Office Plus</b></td></tr>
+</table>
+<div class="keep"><p><b>How each answer changes the bundle:</b></p>
+<table>
+<thead><tr><th style="width:22%">Answer</th><th>What it changes</th></tr></thead>
+<tr><td>Type of business</td><td>Which family: shop, office or workshop (and which add-ons are suggested).</td></tr>
+<tr><td>Staff</td><td>Office tier; email seats (5 / 10 / 20); antivirus devices (Standard 10, Plus 20, Factory 5/10/20); POS counters for shops (1 / 2 / 3); fibre speed for shops (Fibre 100 for 1–8 staff, Fibre 300 for 9+).</td></tr>
+<tr><td>Phone numbers</td><td>Number of business SIM lines (1, 2 or 3). For chains: at least one line per outlet.</td></tr>
+<tr><td>GST</td><td>Unlocks GST-only products: leased line, firewall, Fibre 1G, WhatsApp Business, bulk SMS, SD-WAN. Without GST the engine uses the allowed alternative (for example Fibre 300 instead of a leased line).</td></tr>
+<tr><td>Locations</td><td>3 or more → Multi-site Pro, priced per outlet (fibre, backup, line and POS at each).</td></tr>
+<tr><td>City (from the lead)</td><td>Fibre 1G only in Tier 1 cities; elsewhere Office Plus uses Fibre 300.</td></tr>
+</table></div>
+
+<h2>5. The six bundles, item by item</h2>
+<p>The prices below are exactly the ones on our slide. Each is the catalogue's lowest monthly price × quantity.</p>
+
+<div class="bundle">
+<h3>Office Lite · offices with up to 8 staff · ₹2,222 a month</h3>
+<table>
+<thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Monthly</th></tr></thead>
+<tr><td>Biz Fibre 100 (one per location)</td><td class="num">1</td><td class="num">₹999</td><td class="num">₹999</td></tr>
+<tr><td>Business Postpaid 299 (one per phone number asked)</td><td class="num">2</td><td class="num">₹299</td><td class="num">₹598</td></tr>
+<tr><td>Cloud email (seats for a small team)</td><td class="num">5</td><td class="num">₹125</td><td class="num">₹625</td></tr>
+<tr class="tot"><td colspan="3">Total (example: 2 phone numbers)</td><td class="num">₹2,222</td></tr>
+</table>
+<p><b>Why:</b> every office customer bought email (100%); small offices need a connection and a couple of lines, not security extras. No setup fee.</p>
+</div>
+
+<div class="bundle">
+<h3>Office Standard · offices with 9 to 15 staff · ₹4,337 a month</h3>
+<table>
+<thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Monthly</th></tr></thead>
+<tr><td>Biz Fibre 300 (faster, for a bigger team)</td><td class="num">1</td><td class="num">₹1,499</td><td class="num">₹1,499</td></tr>
+<tr><td>Business Postpaid 299</td><td class="num">2</td><td class="num">₹299</td><td class="num">₹598</td></tr>
+<tr><td>Cloud email</td><td class="num">10</td><td class="num">₹125</td><td class="num">₹1,250</td></tr>
+<tr><td>Endpoint security (antivirus)</td><td class="num">10</td><td class="num">₹99</td><td class="num">₹990</td></tr>
+<tr class="tot"><td colspan="3">Total (example: 2 phone numbers)</td><td class="num">₹4,337</td></tr>
+</table>
+<p><b>Why:</b> Fibre 300 (44% of office customers) and antivirus (49%) appear once teams grow; email seats double to 10.</p>
+</div>
+
+<div class="bundle">
+<h3>Office Plus · offices with 16+ staff · ₹10,775 a month (Tier 1 city)</h3>
+<table>
+<thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Monthly</th></tr></thead>
+<tr><td>Biz Fibre 1G (Tier 1 city, GST, 5+ staff)</td><td class="num">1</td><td class="num">₹3,999</td><td class="num">₹3,999</td></tr>
+<tr><td>Business Postpaid 599</td><td class="num">3</td><td class="num">₹599</td><td class="num">₹1,797</td></tr>
+<tr><td>Cloud email</td><td class="num">20</td><td class="num">₹125</td><td class="num">₹2,500</td></tr>
+<tr><td>Endpoint security (antivirus)</td><td class="num">20</td><td class="num">₹99</td><td class="num">₹1,980</td></tr>
+<tr><td>Cloud backup 1 TB</td><td class="num">1</td><td class="num">₹499</td><td class="num">₹499</td></tr>
+<tr class="tot"><td colspan="3">Total (Tier 1 city, 3 phone numbers)</td><td class="num">₹10,775</td></tr>
+</table>
+<p><b>Why:</b> larger offices bought the higher SIM plan (52%) and backup (41%). <b>Outside Tier 1 cities</b> Fibre 1G is not allowed, so the engine uses Fibre 300 (₹1,499) and the total becomes <b>₹8,275</b> (for example Nagpur). Offices with 16+ staff also get a specialist call to confirm installation.</p>
+</div>
+
+<div class="bundle">
+<h3>Shop Starter · shops and salons, one location · ₹1,897 a month</h3>
+<table>
+<thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Monthly</th></tr></thead>
+<tr><td>Biz Fibre 100 (Fibre 300 if 9+ staff)</td><td class="num">1</td><td class="num">₹999</td><td class="num">₹999</td></tr>
+<tr><td>Business Postpaid 299</td><td class="num">1</td><td class="num">₹299</td><td class="num">₹299</td></tr>
+<tr><td>Cloud POS &amp; billing (UPI at the counter)</td><td class="num">1</td><td class="num">₹599</td><td class="num">₹599</td></tr>
+<tr class="tot"><td colspan="3">Total (1–8 staff, 1 phone number)</td><td class="num">₹1,897</td></tr>
+</table>
+<p><b>Why:</b> almost every shop customer bought a SIM (100%) and Fibre 100 (92%); POS is the shop's defining need. Office extras (email, antivirus) are left out, so it is the cheapest bundle, which matters because micro shops pay about ₹2,500 a month and churn easily. Wi-Fi, CCTV and WhatsApp (25–31% of shops) are add-ons. One-time setup: ₹2,500 for the POS.</p>
+</div>
+
+<div class="bundle">
+<h3>Factory Connect · workshops and small factories · ₹14,036 a month</h3>
+<table>
+<thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Monthly</th></tr></thead>
+<tr><td>Internet Leased Line 20 (GST, 10+ staff)</td><td class="num">1</td><td class="num">₹8,000</td><td class="num">₹8,000</td></tr>
+<tr><td>Business Postpaid 599</td><td class="num">3</td><td class="num">₹599</td><td class="num">₹1,797</td></tr>
+<tr><td>Cloud email</td><td class="num">10</td><td class="num">₹125</td><td class="num">₹1,250</td></tr>
+<tr><td>Endpoint security (antivirus)</td><td class="num">10</td><td class="num">₹99</td><td class="num">₹990</td></tr>
+<tr><td>Managed firewall (GST, 10+ staff)</td><td class="num">1</td><td class="num">₹1,999</td><td class="num">₹1,999</td></tr>
+<tr class="tot"><td colspan="3">Total (9–15 staff, GST, 3 phone numbers)</td><td class="num">₹14,036</td></tr>
+</table>
+<p><b>Why:</b> every manufacturer bought the higher SIM plan and email (100%); half bought a leased line (51%) and many a firewall (38%), because machines and orders need a line that never slows down. One-time setup: ₹14,000 (leased line ₹10,000 + firewall ₹4,000). <b>Without GST or with fewer than 10 staff</b>, the leased line and firewall are not allowed, so the engine uses Fibre 300 and antivirus instead (for example Ganesh Woodcraft tapped as "no GST": ₹4,937). CCTV and machine-monitoring IoT are add-ons.</p>
+</div>
+
+<div class="bundle">
+<h3>Multi-site Pro · businesses with 3+ locations · priced per outlet · ₹28,068 for 8 outlets</h3>
+<table>
+<thead><tr><th>Item (per outlet unless noted)</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Monthly</th></tr></thead>
+<tr><td>Biz Fibre 300 (Fibre 100 if 8 or fewer staff per outlet)</td><td class="num">8</td><td class="num">₹1,499</td><td class="num">₹11,992</td></tr>
+<tr><td>Backup 4G/5G failover</td><td class="num">8</td><td class="num">₹499</td><td class="num">₹3,992</td></tr>
+<tr><td>Business Postpaid 599 (at least one per outlet)</td><td class="num">8</td><td class="num">₹599</td><td class="num">₹4,792</td></tr>
+<tr><td>Cloud email (whole business)</td><td class="num">20</td><td class="num">₹125</td><td class="num">₹2,500</td></tr>
+<tr><td>Cloud POS &amp; billing (shops, food, pharmacies)</td><td class="num">8</td><td class="num">₹599</td><td class="num">₹4,792</td></tr>
+<tr class="tot"><td colspan="3">Total: sample lead K11 Trinity Bake House (8 outlets, 117 staff, GST)</td><td class="num">₹28,068</td></tr>
+</table>
+<p><b>Why:</b> every chain customer bought the higher SIM plan (100%); most bought backup internet (57%) and POS (52%), because a chain loses sales if any outlet goes offline. Pricing per outlet makes it fair for 3 outlets or 30. With 8 or fewer staff per outlet the fibre is Fibre 100, so <b>a bakery with 8 outlets and 40 staff</b> (5 per outlet) comes to <b>₹24,068</b>. SD-WAN, CCTV, Wi-Fi and firewall are add-ons (SD-WAN and firewall need GST and 10+ staff).</p>
+</div>
+
+<h2>6. How close our prices are to what real customers paid</h2>
+<table>
+<thead><tr><th>Segment</th><th class="num">Real median monthly bill (case data)</th><th>Our bundle</th><th>Comment</th></tr></thead>
+<tr><td>Micro retail and services</td><td class="num">₹2,480</td><td>Shop Starter ₹1,897</td><td>Base price is below the median; add-ons such as Wi-Fi or CCTV bring it close to it.</td></tr>
+<tr><td>Professional offices</td><td class="num">₹6,580</td><td>₹2,222 / ₹4,337 / ₹10,775</td><td>The real median sits between Standard and Plus, as expected for a mix of team sizes.</td></tr>
+<tr><td>Small manufacturers</td><td class="num">₹15,910</td><td>Factory Connect ₹14,036</td><td>Close; real customers often added CCTV or IoT.</td></tr>
+<tr><td>Small multi-site</td><td class="num">₹28,080</td><td>Multi-site Pro ₹28,068 (8 outlets)</td><td>Almost exactly the real median.</td></tr>
+</table>
+<p>This check matters: before Multi-site Pro existed, an 8-outlet bakery was offered a single-office bundle at about ₹10,775, far below what real chains need and pay.</p>
+
+<h2>7. If a judge asks</h2>
+<div class="keep"><p><b>"How did you arrive at these bundles?"</b></p>
+<div class="say">We started from the four segments in the case data and looked at what the customers who actually bought in each segment bought. The common products became each bundle's core, the defining need of each business type was added, and the rest became add-ons. Every item is from Accel's own catalogue at its lowest price, and the rules engine applies every catalogue rule.</div></div>
+<div class="keep"><p><b>"Where do the prices come from?"</b></p>
+<div class="say">Each bundle price is the catalogue's lowest monthly price for each item, times the quantity the owner's answers call for, on a 12-month contract. For example Office Lite is Fibre 100, two SIMs and five email seats: 999 plus 598 plus 625, which is ₹2,222.</div></div>
+<div class="keep"><p><b>"Why three office tiers but one bundle for the others?"</b></p>
+<div class="say">Offices differ mainly by team size, which changes email seats, antivirus and speed, so they get Lite, Standard and Plus. Shops, workshops and chains differ by what kind of business they are, so each gets one bundle that scales with its own numbers: counters, staff or outlets.</div></div>
+<div class="keep"><p><b>"Are the prices fixed?"</b></p>
+<div class="say">No. The prices on the slide are examples. The rules engine recalculates for every owner: more phone numbers, more outlets, a different city or no GST all change the items and the price, and the owner sees exactly why on the recommendation screen.</div></div>
+
+</body>
+</html>

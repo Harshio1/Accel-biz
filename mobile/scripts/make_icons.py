@@ -52,20 +52,11 @@ for dens, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 
     '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#E40000</color>\n</resources>\n',
     encoding="utf-8")
 
-# splash screens: replace every splash.png at its own size
+# splash screens: plain red at every size. The words appear in the app's animated opening screen
+# (js/appmode.js), which takes over from this one, so they are not drawn twice.
 count = 0
 for p in RES.rglob("splash.png"):
     w, h = Image.open(p).size
-    img = Image.new("RGBA", (w, h), RED)
-    d = ImageDraw.Draw(img)
-    s = min(w, h)
-    f1, f2, f3 = font(BOLD, int(s * 0.11)), font(REG, int(s * 0.11)), font(REG, int(s * 0.04))
-    word1, word2 = "accel ", "Biz"
-    tw = d.textlength(word1, font=f1) + d.textlength(word2, font=f2)
-    x0, y0 = (w - tw) / 2, h / 2 - s * 0.09
-    d.text((x0, y0), word1, font=f1, fill=WHITE)
-    d.text((x0 + d.textlength(word1, font=f1), y0), word2, font=f2, fill=WHITE)
-    centred(d, w / 2, y0 + s * 0.15, "business connectivity in about 10 minutes", f3, WHITE)
-    img.save(p)
+    Image.new("RGBA", (w, h), RED).save(p)
     count += 1
 print("icons written; splash images replaced:", count)

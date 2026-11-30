@@ -5,7 +5,16 @@
       "name": "accel-biz",
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8080"],
-      "port": 8080
+      "port": 8080,
+      "autoPort": false
+    },
+    {
+      "name": "accel-api",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd backend && .venv\\Scripts\\python.exe -m uvicorn app.main:app --port 8000"],
+      "port": 8000,
+      "autoPort": false,
+      "url": "http://localhost:8000"
     }
   ]
 }
