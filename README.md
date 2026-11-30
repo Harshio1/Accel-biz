@@ -1,124 +1,140 @@
-# Accel Biz in 10 Minutes
+# Accel Biz: buy business connectivity in 10 minutes
 
-A prototype mobile app where a small office is **advised, priced, verified and tracked in about 10 minutes**, with a person stepping in only when needed.
+**Team Nebula · Vellore Institute of Technology · Airtel Sync 2026, Digital Track (Grand Finale)**
 
-> All data is synthetic. Registries, payment, billing and consent logging are simulated.
+A small business owner is **advised, priced, verified and tracked on their phone in about 10 minutes**, with a person from Accel stepping in only when needed. Accel's team sees every journey live on a company console.
+
+> All data is synthetic (the case pack's "Accel Telecom"). Payments (UPI) and WhatsApp messages are simulated in the demo. Staff and owner sign-in are designed but not built yet.
+
+## Try it
+
+| What | Link |
+|---|---|
+| Customer app (web link) | https://wonderful-sea-09c2e5900.5.azurestaticapps.net/ |
+| Company console | https://wonderful-sea-09c2e5900.5.azurestaticapps.net/console/ |
+| Android app (APK) | [apk/AccelBiz.apk](apk/AccelBiz.apk) · [direct download](https://github.com/Harshio1/Accel-biz/raw/main/apk/AccelBiz.apk) |
+| Backend health check | https://accelbiz-api.agreeabletree-7a91b142.centralindia.azurecontainerapps.io/api/health |
+
+**Android:** download the APK, open it on the phone and allow "install unknown apps" when asked. The app opens the live site, so it always has the latest version. The backend wakes up on the first request; open the link a moment before a demo.
+
+**Quick demo:** pick **K03 Ganesh Woodcraft**, answer the five questions (or type *"I run a bakery with 8 outlets and 40 staff, 3 phone numbers, we have GST"*), see the recommendation, upload the four documents, choose an installation slot and pay. Tap **"Need a person? Talk to us"** and watch the case appear on the console.
 
 ## The problem
 
-Small offices are rarely lost on price. In a sample of 5,000 leads, only 13% left over price or a cheaper rival, while 59% dropped off at five "not now" moments: couldn't be reached, no time for a visit, slow or confusing quote, paperwork delays, and install or payment slips. Today that means about 17.6 days and 3 chase calls from first contact to go-live.
+In the case data's 5,000 small-business leads, only **368 became customers (7.4%)**. It took **17.6 days** and about **3 chase calls**, and cost about **₹15,000** to win a customer who pays about ₹2,500 a month. Of the 4,632 lost leads, **59% said "not now"** (could not be reached, no time for a visit, slow quote, paperwork, install or payment slips) and only **13% left over price**. The problem is a salesperson-led process that costs too much for the size of the deal.
 
 ## The solution
 
-One phone app that handles the whole journey:
+Every step of the app removes one "not now" moment:
 
-1. **Advise:** the owner answers 4 quick questions or types a sentence, and the app picks a bundle
-2. **Price:** one monthly price in plain words, with add-ons
-3. **Agree:** consent is shown and accepted before any document is taken
-4. **Verify:** the owner photographs documents; the app checks them and names the exact fix if something fails
-5. **Pay:** the owner pays in the same sitting and the install is booked
-6. **Track:** live order status, with a person available if the owner is stuck
+1. **Advise:** five quick questions or one typed sentence; the app recommends a bundle and explains why, personalised to the owner's answers.
+2. **Price:** one clear monthly price, the one-time setup shown separately, and add-ons with a "how this helps you" line each.
+3. **Agree:** consent first, recorded with purpose, notice version and language (DPDP Act 2023).
+4. **Verify:** four document photos read on the phone; 8 checks; the exact fix if something fails.
+5. **Pay:** UPI in the same sitting; pick a suggested installation slot or your own date and time.
+6. **Track:** live order status and WhatsApp updates.
 
-**Target:** a first order in about 10 minutes.
+A person steps in only when needed: documents fail twice, the order stalls, the owner asks, or an office has 16+ staff. The case reaches the console pre-filled with an AI-written brief.
 
-## Key features
+## Features
 
-- **Rules-based advisor:** a rules engine picks the bundle from the product catalogue, so every bundle follows catalogue rules
-- **Free-text advisor:** the owner can type a sentence instead of tapping; an AI model fills in the same answers, with an offline keyword reader as fallback
-- **Automated document checks:** GSTIN lookup, name match, image sharpness, address-proof age and a required-documents checklist
-- **Human hand-off:** a field agent takes over when a document fails twice, an order stalls, a GST-only add-on is chosen without GST, or the owner asks for help. The case arrives pre-filled
-- **Multilingual:** English, Hindi, Marathi and Tamil
-- **Pilot metrics dashboard:** conversion, time to order, hand-offs and cost per customer, computed live
+- **Advisor: AI for language, rules for money.** Gemini reads the owner's sentence in 10 languages (English, Hindi, Marathi, Tamil, Telugu, Kannada, Malayalam, Bengali, Gujarati, Punjabi) and fills in the five answers; a rules engine picks the bundle and price from Accel's catalogue, so the AI never sets a price. If the main Gemini model is busy, two backup models answer; with no AI at all, an offline reader and tap answers still work.
+- **Six bundles** built from what real customers in the case data bought (see below and `deck/How_we_built_the_bundles.pdf`).
+- **Document checks (KYC):** OCR on the phone (Tesseract.js, self-hosted), sharpness and tilt checks, GSTIN format and registry lookup, Udyam lookup, name match, bill age, signatory ID. If the phone cannot read a sharp photo, Azure AI Document Intelligence reads it as a backup, after a consent check, and stores nothing.
+- **Hand-offs with response deadlines (SLA):** owner asked for a person 1 h, order stalled 1 h, repeated document failure 4 h, payment stalled 6 h, specialist call 24 h. Missed deadlines escalate: field agent → city supervisor → regional head.
+- **Company console:** Overview against targets, Cases (one live queue with priority, next action and SLA countdown), Funnel & drop-off, Leads (explainable lead score and journey replay), What-if simulator, and the **Ask Accel** assistant.
+- **Voice input**, a **back arrow** on every step (the previous screen comes back unchanged), **consent withdrawal** with document deletion, and **deep links** that reopen a journey where it stopped.
 
-## Bundles
+## The six bundles
 
-| Bundle | Staff | Price / month |
-|---|---|---|
-| Office Lite | up to 8 | ₹2,222 |
-| Office Standard | 9 to 15 | ₹4,337 |
-| Office Plus | 16+ | ₹10,775 |
+The advisor maps a business like this: **3+ locations → Multi-site Pro**; otherwise **workshop / factory → Factory Connect**; otherwise **shop / retail → Shop Starter**; otherwise an **office** by staff: 1–8 Lite, 9–15 Standard, 16+ Plus. Each price is the catalogue's lowest monthly price × the quantity the answers call for (12-month contract).
 
-## Files
+| Bundle | For | What's inside | Example price / month |
+|---|---|---|---|
+| Office Lite | offices, up to 8 staff | Fibre 100 · 2 business SIMs · email for 5 | ₹2,222 |
+| Office Standard | offices, 9–15 staff | Fibre 300 · 2 SIMs · email for 10 · antivirus | ₹4,337 |
+| Office Plus | offices, 16+ staff | Fibre 1G (Tier 1 cities, else Fibre 300) · 3 SIMs · email for 20 · antivirus · 1 TB backup | ₹10,775 (₹8,275 outside Tier 1) |
+| Shop Starter | shops, salons, one location | Fibre 100 · business SIM · POS and UPI billing | ₹1,897 |
+| Factory Connect | workshops, small factories | Leased line · 3 premium SIMs · email · antivirus · firewall (leased line and firewall need GST and 10+ staff) | ₹14,036 |
+| Multi-site Pro | 3+ locations, priced per outlet | At each outlet: fibre + 4G backup + a line + POS; email for the team | ₹28,068 (8 outlets, 117 staff) |
 
-- `index.html`: the app
-- `css/demo.css`, `js/layout.js`: the demo console around the phone (top bar; applicants on the left; live journey, company side, tools and AI settings on the right). The phone and the customer app are unchanged.
-- `data.js`: sample applicants, GST/Udyam registries and the product catalogue
+## Architecture
 
-## Document reading (KYC)
+Seven components, top to bottom:
 
-Every document is read from its image in the browser. The sample applicants' images in `docs/` are treated as the uploaded files, and the owner can tap any document tile to upload their own photo instead; both go through the same pipeline. Images never leave the browser.
+1. **Users and apps:** the customer app (web link and installable Android app from the same code; every event is saved on the phone first and retried, so nothing is lost or counted twice) and the company console.
+2. **Azure edge:** Static Web Apps hosts the app and console; **Web PubSub** pushes each new case to every console in about two seconds. Sign-in (owner OTP, staff Microsoft Entra ID) and Front Door with a firewall are planned.
+3. **Core API:** Python FastAPI in Docker on **Azure Container Apps** (scales automatically, one copy always awake). Modules: advise and price, verify and consent, pay and track, hand-offs.
+4. **Data in India:** **PostgreSQL** (orders, consent, events), **Blob Storage** (document photos, private, deleted after 90 days), **Service Bus** (event queue: bursts wait, failures retry, then dead-letter) and **Key Vault** (every secret; the API reads them with its own managed identity). Redis is planned for scale.
+5. **Integrations:** UPI, WhatsApp, Firebase push, GST and Udyam registries (mock in the demo); DigiLocker planned.
+6. **AI:** Gemini (with backup models), the rules engine, OCR on the phone, Document Intelligence as backup, and the lead score.
+7. **DevOps:** infrastructure as code (`deploy/main.bicep`), Docker deployments, Log Analytics, automated tests.
 
-- `js/kyc.js`: the pipeline. Draws the image on a canvas, converts to grey, upscales small images, stretches the contrast, measures sharpness, finds and corrects tilt, runs OCR (Tesseract.js), retries a few degrees either way if the read is poor, identifies the document by its content and pulls out its fields.
-- `js/kyc_flow.js`: the eight checks on the KYC screen, the re-upload (`fix`) and the document tiles.
-- `vendor/tesseract/`: Tesseract.js 5.1.1, its LSTM core and the English data (`4.0.0_best_int`), served from this repo. No CDN; reading works with no internet. Browsers block the OCR worker on `file://`, so run it through a local server (below).
-- `docs/manifest.js`: the list of files in `docs/`, so a missing document (K05 has no Udyam image) is known without a failed request.
-- `docs/retakes/`: three synthetic replacement images for the demo, each stamped "SYNTHETIC SAMPLE" and drawn from the same applicant data: a sharp K04 GST certificate, a K05 Udyam certificate (number `UDYAM-KL-00-5521886`, which is Balaji Realty LLP in the mock Udyam registry) and a K11 electricity bill dated 2026-07-08. The KYC screen offers "Use sample retake" when one exists for the failing document.
+At rollout the same design moves to Airtel Cloud, Airtel IQ and Airtel Payments Bank.
 
-What is read from each document:
+## Tech stack
 
-| Document | Fields | Check |
-|---|---|---|
-| GST certificate | GSTIN, legal name | GSTIN in the mock registry and Active; legal name matches the registry (tolerant: one wrong letter allowed in words of 5+ letters) |
-| Udyam certificate | Udyam number (`UDYAM-XX-00-0000000`), enterprise name | Number present and in the mock Udyam registry |
-| Signatory ID | Name, business, ID number (masked at once; the full number is never kept) | Name matches the person in the registry's legal name (proprietorships); for an LLP or company, the ID must be for the registered business and the name must match the lead's signatory |
-| Electricity bill | Bill date, billed-to name | Bill date no more than 90 days before 2026-07-15 |
-
-**Sharpness.** Variance of the Laplacian, measured on a grey copy scaled to 760 px wide. A page is mostly blank paper, so the page is split into 32 px tiles and the score is the mean of the top 10% of tiles. Measured on all 47 specimen images:
-
-| Image | Score |
+| Layer | Technology |
 |---|---|
-| K04 GST certificate (the blurry one) | **196** |
-| Lowest of the other 46 images (an ID card) | 9,627 |
-| Range of the other 46 images | 9,627 to 15,852 |
-| Synthetic retakes | 21,000 to 22,207 |
+| Customer app and console | Plain HTML, CSS and JavaScript (no framework, no build step); Tesseract.js (WebAssembly) for OCR; Web Speech API for voice |
+| Android app | Installable Android app built from the same code; it opens the live site and uses the phone's own speech recognition and camera |
+| Backend | Python 3.11, FastAPI, Pydantic, SQLAlchemy (async), asyncpg; SQLite on a laptop |
+| Cloud (Azure) | Static Web Apps, Container Apps, Container Registry, PostgreSQL Flexible Server, Blob Storage, Service Bus, Web PubSub, Key Vault, AI Document Intelligence, Log Analytics |
+| AI | Google Gemini (`gemini-3.5-flash-lite`, backups `gemini-flash-lite-latest` and `gemini-3.1-flash-lite`), called only from the server |
+| Infrastructure | Bicep, Docker |
 
-**Threshold: 1,000.** About 5 times the blurry image and about 10 times below the lowest sharp one. A document below 1,000 fails as "too blurry" and the message shows the real score and the threshold. Tilt: a correction of more than 2° gives a warning, not a failure (K02 is corrected by 7°).
+## Repository layout
 
-**Tests.** Run `python -m http.server 8000` in the repo root, then open `http://localhost:8000/tests/kyc_test.html`. It reads every image and compares what it extracts with the values the team read by eye (`certGstin`, `certLegal`, `udyam`, `bill`, `contact` in `data.js`). Those stored values are an answer key for this test only; the app does not use them.
+| Path | What it is |
+|---|---|
+| `index.html`, `js/`, `css/`, `data.js` | Customer app (inside a demo frame with the sample applicants) |
+| `console/` | Company console |
+| `backend/` | FastAPI backend and its tests |
+| `deploy/` | Azure infrastructure (`main.bicep`), web build script and deploy notes |
+| `mobile/` | Android app project |
+| `apk/AccelBiz.apk` | Ready-to-install Android app |
+| `docs/` | Sample applicants' documents (K01–K12) and retakes |
+| `demo-docs/` | 40 extra synthetic documents for 10 new businesses |
+| `tests/` | Applicant, KYC and advisor test pages |
+| `analysis/` | Funnel and lead-score analysis scripts and write-ups |
+| `deck/` | Presentation deck, pitch and demo scripts, study guides, bundle explainers |
+| `design/` | Architecture diagrams and slide images |
 
-## Console events, consent log and demo tools
+## Run it locally
 
-- **Live events** (`js/events.js`): each journey writes events to `localStorage.accel_events` (newest last, at most 500) for the company console: journey_started, advisor_answered, bundle_priced, consent_given, doc_checked, verified, handoff_requested, order_placed and stalled. Identifiers are masked (first 2 and last 3 characters).
-- **Consent record**: pressing "I agree, continue" saves `{caseId, purpose, noticeVersion, language, ts}` to `localStorage.accel_consents` (notice version `v1`). "Consent log" in the top bar lists them. This log lives only in the browser; it stands in for the audit log a real rollout would have.
-- **Withdraw consent**: after consent, the documents, payment and tracker screens show "Withdraw consent and delete my documents". It deletes the photos and everything read from them from the app at once, records `action: "withdrawn"` in the consent log and sends a `consent_withdrawn` event to the console. Before payment the owner goes back to the consent screen; after payment the order stays (billing records follow Accel's legal retention).
-- **16+ staff**: the Office Plus bundle adds a soft hand-off (trigger `staff_16_plus`): a specialist call is logged and added to the case, and the order still goes through on the phone.
-- **Reset demo** (top bar): clears the event log, the consent log and the pilot metrics. Choosing another applicant never deletes them.
-- **Deep link**: `index.html?lead=K07&step=price` opens that applicant at that step (welcome, chat, price, consent). Consent always comes first, so `step=kyc` opens the consent screen; one tick and the owner is on the documents screen.
-- **No outside requests** unless an AI key is set (then only the typed sentence goes to the AI service) or the owner taps "Share on WhatsApp". Keys stay in `sessionStorage` for this tab.
+Requirements: Python 3.11.
+
+1. **Frontend:** in the repo folder, run `python -m http.server 8080` and open `http://localhost:8080/` (app) and `http://localhost:8080/console/` (console). Always use the local server; OCR does not work on `file://`.
+2. **Backend (optional):**
+   ```
+   cd backend
+   python -m venv .venv
+   .venv\Scripts\pip install -r requirements.txt
+   .venv\Scripts\uvicorn app.main:app --port 8000
+   ```
+   It uses SQLite on a laptop and needs no Azure. Without the backend, the app and console still work in one browser.
+3. On Windows, `start_all.bat` starts both.
+
+AI on a laptop: put a Gemini key in `backend/.env` (`AI_PROVIDER=gemini`, `GEMINI_API_KEY=...`); this file is never committed. Without a key the advisor uses its offline reader.
 
 ## Tests
 
-Run `python -m http.server 8000` in the repo root, then open:
+Open with the local server running:
 
-- `http://localhost:8000/tests/kyc_test.html`: reads every document image and compares the result with the answer key (about 1 to 3 minutes).
-- `http://localhost:8000/tests/applicants_test.html`: runs K01 to K12 through the full app, including the re-upload and the hand-off after two failures, and checks them against the expected results (about 2 minutes). Your event, consent and metrics logs are restored afterwards.
+- `tests/applicants_test.html`: runs the 12 sample applicants through the whole app (**12/12** match the brief's expected results).
+- `tests/kyc_test.html`: reads every document image against the answer key (**50/50**).
+- `tests/advisor_test.html`: 16 advisor scenarios and 8 English phrasings (**16/16, 8/8**).
+- Backend: `cd backend && .venv\Scripts\python -m pytest -q` (**27 tests**).
 
-## Funnel numbers
+## Deploy
 
-`analysis/FUNNEL.md` has the numbers behind the pitch (drop reasons, where the 17.6 days go, chase calls against churn, channels, and what winning back the "not now" leads is worth). Reproduce them with `python analysis/funnel.py path/to/smb_leads.csv` (the case pack's file).
+See `deploy/README.md`. In short: `python deploy/build_web.py` builds the web files for Static Web Apps; the API is a Docker image on Container Apps; all secrets live in Key Vault. Never commit `deploy/.secrets.env`.
 
-## Lead-propensity score
+## Privacy and trust
 
-`analysis/PROPENSITY.md`: a score for how likely a new lead is to become a customer, from facts known when the lead arrives. Trained on April–May leads and tested once on June leads it never saw: AUC 0.705, with the top 20% of leads converting at 1.9 times the average. The demo shows a smaller model's score (AUC 0.667, fields in `data.js` only) on each sample applicant in the applicant list and sends it to the console in `journey_started`. The owner never sees it. Reproduce with `python analysis/propensity.py path/to/smb_leads.csv --export js/propensity_model.js`.
+Consent first; only the data needed; ID numbers masked (first 2 and last 3 characters); documents read on the phone; photos deleted after 90 days; consent can be withdrawn (documents are then deleted); only masked text is sent to the AI, and owners are told not to type phone or ID numbers.
 
-## GenAI and voice
+## Analysis
 
-**Rule: GenAI where language matters, rules where money and compliance matter.** The AI never decides a pass or fail, a price or a bundle. Every feature uses the key and provider set in Settings (⚙ in the top bar), has an offline fallback, and labels its output as AI-written or not.
-
-| Feature | Where | What is sent to the AI | Without a key |
-|---|---|---|---|
-| Fix explainer | Documents screen, when a check fails | The failed check results in English, with names swapped for tokens like {1} and IDs already masked; the owner's language | A grey line says the explainer is off; the check messages stay |
-| Ask about this plan | Price screen | The owner's question (long digit runs removed) and the catalogue, bundle and add-on data | Offline lookup in the catalogue, labelled "not AI" |
-| Agent brief | "Company side" tab in the right column (not on the owner's phone); also sent to the console as `agent_brief` | Hand-off reason, masked journey events (no business name, city or contact), tokenised check results, bundle, lead score | Rule-based brief |
-| Come-back message | "Company side" box when an order stalls; console event `nudge_drafted` | The step reached, the bundle name and the owner's language. The name and link are added on the device. | Fixed template |
-| Advisor (existing) | Advisor screen | The typed or spoken sentence | Offline keyword reader |
-
-Never sent: document images, ID numbers, phone numbers, the owner's name or contact, the API key.
-
-**Come-back link:** `index.html?lead=K07&step=price&a=0010` reopens the journey with the owner's own four answers (`a`). Consent still comes first, and documents are never in the link.
-
-**Voice:** a microphone button on the advisor screen (English, Hindi, Marathi or Tamil) turns speech into the typed sentence and asks the advisor. It uses the browser's speech service (Google in Chrome), which needs internet; the app says so next to the button and does not record or keep the audio. Browsers without speech recognition show no button. The offline keyword reader understands English only, so Hindi, Marathi and Tamil speech needs an AI key.
-
-## Demo documents for the judges
-
-`demo-docs/` holds 40 extra fake KYC documents for 10 new businesses (not K01–K12), in four folders: `gst-certificate`, `udyam-certificate`, `signatory-id`, `electricity-bill`. Each is stamped "SYNTHETIC SAMPLE". Upload them on the documents screen (tap a tile) to show the app reading documents it has never seen. 38 of the 40 are read exactly; the other 2 are deliberately blurry and are rejected as blurry. `demo-docs/README.md` lists each business and what should happen.
+- `analysis/FUNNEL.md`: the numbers behind the pitch (drop reasons, where the 17.6 days go, channels). Reproduce with `python analysis/funnel.py path/to/smb_leads.csv`.
+- `analysis/PROPENSITY.md`: the lead score (trained on April–May leads, tested on June: AUC about 0.7; the top 20% of leads convert at about 1.9 times the average).
